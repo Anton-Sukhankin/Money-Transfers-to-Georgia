@@ -3,6 +3,7 @@ import { validate } from '../../app/model.mjs';
 import { PaperBack, PaperButton, PaperHeader } from './base.jsx';
 import { BudgetField, CurrencyList, QuickAmounts } from './entry.jsx';
 import { PaperNotice } from './detail.jsx';
+import { ScrollLayout } from './ScrollLayout.jsx';
 import { dismissSheet, enterPage, moveSheet } from './motion.js';
 import './amount-editor.css';
 
@@ -100,18 +101,20 @@ export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose
     }}
     onClick={event => { if (!picking && event.target === event.currentTarget) back(); }}>
     {picking ? <div ref={surface} className="paper-editor-picker">
-      <PaperHeader title="Выберите валюту" onBack={back} headingRef={pickerHeading} />
-      <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} inAmountEditor />
+      <ScrollLayout header={<PaperHeader title="Выберите валюту" onBack={back} headingRef={pickerHeading} />}>
+        <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} inAmountEditor />
+      </ScrollLayout>
     </div> : <form ref={surface} className="paper-editor-sheet" onSubmit={apply}>
-      <header><h2 id={titleId}>Изменить сумму</h2><PaperBack close onClick={back} /></header>
-      <BudgetField amount={draft} currency={currency} onAmount={changeDraft} onCurrency={() => setPicking(true)}
-        error={receiving ? '' : error} amountRef={input} currencyRef={currencyButton} />
-      {receiving
-        ? <PaperNotice>Расчёт по сумме получения пока недоступен. Укажите сумму отправки в рублях.</PaperNotice>
-        : <QuickAmounts amount={draft} onSelect={changeDraft} />}
-      <PaperButton type="submit" disabled={sendingOnly && Boolean(validate({ budget: draft }))}>
-        {receiving ? 'Выбрать валюту' : 'Применить'}
-      </PaperButton>
+      <ScrollLayout header={<header><h2 id={titleId}>Изменить сумму</h2><PaperBack close onClick={back} /></header>}>
+        <BudgetField amount={draft} currency={currency} onAmount={changeDraft} onCurrency={() => setPicking(true)}
+          error={receiving ? '' : error} amountRef={input} currencyRef={currencyButton} />
+        {receiving
+          ? <PaperNotice>Расчёт по сумме получения пока недоступен. Укажите сумму отправки в рублях.</PaperNotice>
+          : <QuickAmounts amount={draft} onSelect={changeDraft} amountRef={input} />}
+        <PaperButton type="submit" disabled={sendingOnly && Boolean(validate({ budget: draft }))}>
+          {receiving ? 'Выбрать валюту' : 'Применить'}
+        </PaperButton>
+      </ScrollLayout>
     </form>}
   </dialog>;
 }

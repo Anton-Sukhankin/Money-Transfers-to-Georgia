@@ -1,6 +1,7 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { dismissSheet, moveSheet } from './motion.js';
 import { BankMark, BankSummary, MethodMark, PaperBack, PaperHeader, PaperScreen } from './base.jsx';
+import { ScrollLayout } from './ScrollLayout.jsx';
 import { LocationPicker } from './LocationPicker.jsx';
 import { PickupMark } from './PickupMark.jsx';
 import './entry.css';
@@ -104,14 +105,15 @@ export function PaperDialog({ title, description, context, onDismiss, children, 
   return <dialog ref={node} className="pd-dialog" aria-labelledby={titleId}
     aria-describedby={context || description ? descriptionId : undefined} onClick={closeOnBackdrop}
     onCancel={event => { event.preventDefault(); dismiss(); }}>
-    <header className="pd-dialog-head" data-context={context ? '' : undefined}>
+    <ScrollLayout tabIndex={0} header={<header className="pd-dialog-head" data-context={context ? '' : undefined}>
       <div className="paper-header-copy">
         <h2 id={titleId}>{title}</h2>
         {(context || description) && <p id={descriptionId}>{context || description}</p>}
       </div>
       <PaperBack close onClick={dismiss} />
-    </header>
-    {children}
+    </header>}>
+      {children}
+    </ScrollLayout>
   </dialog>;
 }
 

@@ -94,9 +94,9 @@ export async function checkUsdtFlow(page, base) {
   await page.goto(new URL('phone/?device=iphone-14', base).href);
   const phone = page.frameLocator('iframe[title="React-прототип"]');
   const button = name => phone.getByRole('button', { name, exact: typeof name === 'string' });
-  await button(/^Банк отправителя /).click();
+  await button(/^Банк отправителя(?: |$)/).click();
   await button('Альфа-Банк').click();
-  await button(/^Банк получения в Грузии /).click();
+  await button(/^Банк получения в Грузии(?: |$)/).click();
   await button('TBC Bank').click();
   await phone.getByRole('textbox', { name: 'Сумма перевода' }).fill('350000');
   await button('Сравнить варианты').click();

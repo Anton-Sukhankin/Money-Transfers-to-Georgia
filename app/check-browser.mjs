@@ -76,7 +76,7 @@ async function checkPickupDirectory(phone) {
   try {
     await preview.evaluate(el => { el.style.height = '320px'; });
     await offices.last().scrollIntoViewIfNeeded();
-    assert.ok(await dialog.evaluate(el => el.scrollTop > 0 && el.scrollWidth <= el.clientWidth));
+    assert.ok(await dialog.locator('[data-screen-scroll]').evaluate(el => el.scrollTop > 0 && el.scrollWidth <= el.clientWidth));
     assert.ok(await offices.last().evaluate(el => el.getBoundingClientRect().bottom <= window.innerHeight + 1));
     await checkLocationMap(page, phone, dialog, offices.last(), '41.681291,44.823787', { escape: true });
   } finally {
@@ -139,15 +139,15 @@ async function checkKoronaGuides(phone, form, verified = false) {
 async function checkBudgetFocus() {
   const box = page.locator('.pe-input-box');
   const currency = box.getByRole('button');
-  const lineStyle = () => box.evaluate(node => {
-    const line = getComputedStyle(node, '::after');
+  const lineStyle = (pseudo = '::after') => box.evaluate((node, pseudo) => {
+    const line = getComputedStyle(node, pseudo);
     return [node.getBoundingClientRect().height, parseFloat(line.blockSize), line.backgroundColor];
-  });
+  }, pseudo);
   const [height] = await lineStyle();
   // The space near the field edge should accept a click just like the digits.
   await box.click({ position: { x: 6, y: 6 } });
   assert.ok(await focused(field));
-  const [activeHeight, lineHeight, lineColor] = await lineStyle();
+  const [activeHeight, lineHeight, lineColor] = await lineStyle('::before');
   assert.equal(activeHeight, height);
   assert.ok(Math.abs(lineHeight - 1.7) < 0.05);
   assert.equal(lineColor, 'rgb(48, 48, 48)');
@@ -163,7 +163,7 @@ async function checkBudgetFocus() {
   assert.ok(await focused(currency));
   await page.keyboard.press('Shift+Tab');
   assert.ok(await focused(field));
-  assert.equal((await lineStyle())[2], 'rgb(48, 48, 48)');
+  assert.equal((await lineStyle('::before'))[2], 'rgb(48, 48, 48)');
 }
 const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 async function check(name, test) {
@@ -261,6 +261,57 @@ try {
     await button('Назад').click();
   });
 
+  await check('Сброс на главной форме очищает банки, сумму и оба условия', async () => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    try {
+      await page.goto(base);
+      const footer = page.locator('.pe-footer');
+      const compare = footer.getByRole('button', { name: 'Сравнить варианты' });
+      const reset = footer.getByRole('button', { name: 'Сбросить' });
+      assert.ok(await reset.isDisabled());
+      const night = page.getByRole('switch', { name: 'Перевод ночью или в выходной' });
+      const subscription = page.getByRole('switch', { name: 'Есть подписка в банке отправителя' });
+      await night.check();
+      assert.ok(await reset.isEnabled());
+      assert.ok(await compare.isDisabled());
+      await entryBank('sender').click();
+      await choose('Альфа-Банк');
+      await selectRecipient();
+      await page.getByRole('button', { name: /^150\s000/ }).click();
+      await subscription.check();
+      await compare.focus();
+      await page.keyboard.press('Tab');
+      assert.ok(await focused(reset));
+      const layout = await reset.evaluate(node => {
+        const bounds = node.getBoundingClientRect();
+        const footer = node.closest('footer');
+        const { backgroundColor, borderTopWidth } = getComputedStyle(node);
+        return {
+          backgroundColor, borderTopWidth,
+          gap: bounds.top - node.previousElementSibling.getBoundingClientRect().bottom,
+          inset: footer.getBoundingClientRect().bottom - bounds.bottom,
+          scroll: footer.parentElement.querySelector('[data-screen-scroll]').scrollTop,
+        };
+      });
+      assert.deepEqual([layout.backgroundColor, layout.borderTopWidth, layout.gap, layout.inset],
+        ['rgba(0, 0, 0, 0)', '1px', 8, 16]);
+      assert.ok(layout.scroll > 0);
+      await page.keyboard.press('Space');
+      assert.equal(await field.inputValue(), '');
+      assert.equal(await entryBank('sender').innerText(), 'Банк отправителя');
+      assert.equal(await entryBank('recipient').innerText(), 'Банк получения в Грузии');
+      assert.ok(await focused(entryBank('sender')));
+      assert.equal(await page.locator('[data-screen-scroll]').evaluate(node => node.scrollTop), 0);
+      assert.equal(await page.locator('.pe-presets [aria-pressed="true"]').count(), 0);
+      assert.equal(await night.isChecked(), false);
+      assert.equal(await subscription.isChecked(), false);
+      assert.ok(await reset.isDisabled());
+      assert.ok(await compare.isDisabled());
+    } finally {
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+  });
+
   await check('USDT: объявления, обе формы получения, четыре окна, два офиса и проверенный набор', () => checkUsdtFlow(page, base));
 
   await check('Одна сумма на счёте и неизвестная сумма на руки относятся к разным маршрутам', async () => {
@@ -298,63 +349,91 @@ try {
     assert.equal(await cash.getByText('Сумма пока неизвестна').count(), 1);
   });
 
-  await check('Переключение набора данных пересчитывает те же параметры без подстановки учебных сумм', async () => {
-    await page.goto(new URL('phone/?view=withdrawal', base).href);
+  await check('Ветка снятия показывает учебную комиссию или пробел по прямой ссылке', async () => {
+    for (const data of ['complete', 'verified']) {
+      await page.goto(new URL('?scenario=route-data&view=withdrawal&data=' + data, base).href);
+      await entryBank('sender').click();
+      await choose('Альфа-Банк');
+      await selectRecipient();
+      await field.fill('150000');
+      await start();
+      const cash = rows.filter({ hasText: 'Зачисление и снятие наличных' });
+      await cash.waitFor();
+      if (data === 'verified') {
+        assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 2);
+        assert.doesNotMatch(await page.locator('.pr-screen').innerText(), /4\s410|4\s405|4\s636/);
+      } else {
+        assert.match(await cash.locator('.pr-amount').innerText(), /4\s405,00/);
+      }
+      await cash.click();
+      await page.getByRole('button', { name: /^Расчёт суммы/ }).click();
+      const calculation = await page.getByRole('dialog', { name: 'Расчёт суммы' }).innerText();
+      if (data === 'verified') {
+        assert.match(calculation, /Проверенные сведения.*30\.11\.2026/);
+        assert.match(calculation, /Расчёт оператора на 30\.11\.2026\s+4\s636,00 GEL/);
+        assert.match(calculation, /На счёт\s+Неизвестна/);
+        assert.doesNotMatch(calculation, /4\s410|4\s405|5,00 GEL/);
+      } else {
+        assert.match(calculation, /Комиссия за снятие\s+5,00 GEL/);
+        assert.doesNotMatch(calculation, /учебн|Набор данных/iu);
+      }
+    }
+  });
+
+  await check('В мобильном превью только устройство и набор данных, параметры сравнения сохраняются', async () => {
+    await page.goto(new URL('phone/?device=iphone-14&scenario=route-data&view=fail-first&data=partial', base).href);
     const phone = page.frameLocator('iframe[title="React-прототип"]');
     const phoneButton = name => phone.getByRole('button', { name, exact: true });
+    const device = page.getByRole('combobox', { name: 'Устройство' });
     const mode = page.getByRole('combobox', { name: 'Набор данных' });
-    const scenario = page.getByRole('combobox', { name: 'Сценарий' });
     const rows = phone.locator('.pr-row');
-    assert.equal(await mode.inputValue(), 'complete');
+    assert.equal(await page.locator('.controls select').count(), 2);
+    assert.equal(await page.getByRole('combobox', { name: 'Сценарий' }).count(), 0);
+    assert.equal(await device.inputValue(), 'iphone-14');
+    assert.equal(await mode.inputValue(), 'partial');
+    assert.ok(await mode.isEnabled());
     assert.equal(await phone.getByRole('combobox', { name: 'Набор данных' }).count(), 0);
-    await phone.getByRole('button', { name: /^Банк отправителя / }).click();
+    await phone.locator('html[data-smooth-preview-dividers]').waitFor();
+    const fields = phone.locator('.pe-bank-field[data-layout="entry"] button, .pe-budget[data-layout="entry"] .pe-input-box');
+    async function checkRestingLines() {
+      const lines = await fields.evaluateAll(nodes => nodes.map(node => {
+        const line = getComputedStyle(node, '::after');
+        return [line.backgroundColor, line.blockSize, line.filter];
+      }));
+      const expected = ['rgb(143, 149, 143)', '1px', 'blur(1px)'];
+      assert.deepEqual(lines, [expected, expected, expected]);
+    }
+    await fields.first().waitFor();
+    await checkRestingLines();
+    await phone.getByRole('button', { name: /^Банк отправителя(?: |$)/ }).click();
     await phone.getByRole('button', { name: 'Альфа-Банк', exact: true }).click();
 
-    await phone.getByRole('button', { name: /^Банк получения в Грузии / }).click();
+    await phone.getByRole('button', { name: /^Банк получения в Грузии(?: |$)/ }).click();
     await phone.getByRole('button', { name: 'TBC Bank', exact: true }).click();
 
-    await phone.getByRole('textbox', { name: 'Сумма перевода' }).fill('150000');
+    await phone.getByRole('button', { name: /^150\s000/ }).click();
+    await checkRestingLines();
     await phoneButton('Сравнить варианты').click();
-    const cash = rows.filter({ hasText: 'Зачисление и снятие наличных' });
-    await cash.waitFor();
-    assert.match(await cash.locator('.pr-amount').innerText(), /4\s405,00/);
-    await cash.click();
-    assert.match(await phone.locator('.paper-header').innerText(), /Нужен собственный счёт в банке получения/);
-    assert.doesNotMatch(await phone.locator('.pd-screen').innerText(), /учебн/iu);
-    await phone.getByRole('button', { name: /^Расчёт суммы/ }).click();
+    const crown = rows.filter({ hasText: 'Золотая Корона' });
+    const unknown = crown.getByText('Сумма пока неизвестна');
     const calculation = phone.getByRole('dialog', { name: 'Расчёт суммы' });
-    assert.match(await calculation.innerText(), /Комиссия за снятие\s+5,00 GEL/);
-    assert.doesNotMatch(await calculation.innerText(), /учебн|Набор данных/iu);
-    await calculation.getByRole('button', { name: 'Закрыть' }).click();
-    await calculation.waitFor({ state: 'hidden' });
-    await phoneButton('Назад').click();
-    await mode.selectOption('verified');
-    await cash.waitFor();
-    assert.equal(await phone.getByRole('combobox', { name: 'Набор данных' }).count(), 0);
-    assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 2);
-    assert.doesNotMatch(await phone.locator('.pr-screen').innerText(), /4\s410|4\s405|4\s636/);
-    assert.match(await phone.locator('[data-field="budget"]').innerText(), /150\s000/);
-    await cash.click();
-    assert.match(await phone.locator('.pd-notice').innerText(), /Сумма зачисления и комиссия за снятие не подтверждены/);
-    await phone.getByRole('button', { name: /^Расчёт суммы/ }).click();
-    const breakdown = await calculation.innerText();
-    assert.match(breakdown, /Проверенные сведения.*30\.11\.2026/);
-    assert.match(breakdown, /Расчёт оператора на 30\.11\.2026\s+4\s636,00 GEL/);
-    assert.match(breakdown, /На счёт\s+Неизвестна/);
-    assert.doesNotMatch(breakdown, /4\s410|4\s405|5,00 GEL/);
-    await calculation.getByRole('button', { name: 'Закрыть' }).click();
-    await calculation.waitFor({ state: 'hidden' });
-    await phoneButton('Назад').click();
-    await mode.selectOption('partial');
-    await cash.waitFor();
-    assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 1);
-    await scenario.selectOption('methods');
-    await rows.filter({ hasText: 'USDT' }).waitFor();
+    await unknown.waitFor();
     assert.equal(await rows.count(), 5);
     assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 1);
+    await device.selectOption('galaxy-s8');
+    assert.match(await page.title(), /Galaxy S8/);
+    assert.match(await phone.locator('[data-field="budget"]').innerText(), /150\s000/);
     await mode.selectOption('complete');
-    await rows.nth(4).waitFor();
+    await unknown.waitFor({ state: 'hidden' });
     await phone.getByText('Сравните суммы и сроки', { exact: true }).waitFor();
+    const query = new URL(page.url()).searchParams;
+    assert.equal(query.get('device'), 'galaxy-s8');
+    assert.equal(query.get('data'), 'complete');
+    assert.equal(query.has('scenario'), false);
+    assert.equal(query.has('view'), false);
+    for (const [role, expected] of [['sender', /Альфа-Банк/], ['bank', /TBC/], ['budget', /150\s000/]]) {
+      assert.match(await phone.locator('[data-field="' + role + '"]').innerText(), expected);
+    }
     assert.deepEqual(await rows.evaluateAll(items => items.map(item => item.dataset.method).sort()),
       ['agent', 'iban', 'interbank', 'korona', 'usdt']);
     assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 0);
@@ -388,13 +467,13 @@ try {
       assert.ok(await cashForm.isChecked());
     }
     await phoneButton('Назад').click();
-    const crown = rows.filter({ hasText: 'Золотая Корона' });
     assert.match(await crown.locator('.pr-amount').innerText(), /4\s500/);
     await crown.click();
     await cashForm.press('ArrowLeft');
     assert.ok(await accountForm.isChecked());
     assert.match(await phone.locator('.pd-money').innerText(), /4\s570,44/);
     await mode.selectOption('verified');
+    await unknown.waitFor();
     await crown.click();
     await accountForm.check();
     await checkKoronaGuides(phone, 'account', true);
@@ -412,10 +491,6 @@ try {
     assert.match(verifiedCash, /К выдаче наличными\s+Сумма пока неизвестна/);
     await calculation.getByRole('button', { name: 'Закрыть' }).click();
     await calculation.waitFor({ state: 'hidden' });
-    await scenario.selectOption('fail-first');
-    assert.ok(await mode.isDisabled());
-    await phoneButton('Сравнить варианты').waitFor();
-    assert.match(await phone.locator('body').innerText(), /Переводы в Грузию/);
   });
 
   await check('Отдельный выбор банков, поиск, выбор одним нажатием и отмена на экране 01', async () => {

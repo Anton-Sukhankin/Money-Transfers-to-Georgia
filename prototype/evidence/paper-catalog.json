@@ -1,6 +1,6 @@
 {
   "browser": "158.0.4370.45",
-  "colorChecks": 43,
+  "colorChecks": 48,
   "components": [
     "PaperScreen",
     "PaperBack",
@@ -178,17 +178,17 @@
       "story": "paper-entry--parameters",
       "selector": ".pe-bank-field button",
       "paper": [
-        384,
+        400,
         70
       ],
       "browser": [
-        384,
+        400,
         70
       ]
     },
     {
       "story": "paper-entry--parameters",
-      "selector": ".pe-footer button",
+      "selector": ".pe-footer button[type=\"submit\"]",
       "paper": [
         384,
         47
@@ -202,12 +202,24 @@
       "story": "paper-entry--parameters",
       "selector": ".pe-input-box",
       "paper": [
-        384,
+        400,
         70
       ],
       "browser": [
-        384,
+        400,
         70
+      ]
+    },
+    {
+      "story": "paper-entry--parameters",
+      "selector": ".pe-reset",
+      "paper": [
+        384,
+        47
+      ],
+      "browser": [
+        384,
+        47
       ]
     },
     {

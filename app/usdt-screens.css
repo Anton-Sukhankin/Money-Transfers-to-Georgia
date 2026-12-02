@@ -3,7 +3,6 @@
 .usdt-sender-group > .paper-bank-row { min-height: 68px; border-radius: 14px 14px 0 0; }
 .usdt-sender-group > .paper-summary-amount { min-height: 96px; border-radius: 0 0 14px 14px; }
 .usdt-purchase .paper-amount-heading .paper-edit { margin-inline-end: 2px; }
-.paper-ui.usdt-catalog { padding-block-end: 16px; }
 .usdt-catalog :is(.usdt-list, .usdt-empty) { margin-block-start: var(--paper-summary-gap); }
 .usdt-list-head, .usdt-open-terms {
   display: flex; align-items: center; justify-content: space-between;

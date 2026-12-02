@@ -16,6 +16,7 @@ const reference = [
   ['.paper-back svg path', 'stroke', '#2F4C41'],
   ['.pe-footer button:enabled', 'color', '#25332A'],
   ['.pe-footer button:disabled', 'color', '#626D63'],
+  ['.pe-reset', 'backgroundColor', 'rgba(0, 0, 0, 0)'],
   ['.pe-budget[data-layout="entry"] .pe-input-box[data-error]', 'backgroundColor', '#922F33', '::after'],
   ['.pe-field-error', 'color', '#922F33'],
   ['.pe-input-box[data-disabled]', 'backgroundColor', '#F2F3F1'],
@@ -54,7 +55,7 @@ const reference = [
 export function paperPaletteCheck() {
   const seen = new Set();
   async function check(page, story) {
-    const results = await page.evaluate(rules => rules.map(([selector, property, pseudo]) =>
+    const results = await page.evaluate(rules => rules.map(([selector, property, _target, pseudo]) =>
       [...document.querySelectorAll(selector)].map(node => getComputedStyle(node, pseudo)[property])
     ), reference);
     for (const [index, values] of results.entries()) {

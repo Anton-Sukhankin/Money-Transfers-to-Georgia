@@ -127,18 +127,18 @@ export function PaperResults({ parameters, results = [], sort = 'amount', sortOp
   if (view === 'loading') return <PaperScreen className="pr-screen pr-screen-loading">
     <PaperResultsState state="loading" />
   </PaperScreen>;
-  if (view !== 'ready') return <PaperScreen className="pr-screen pr-screen-state">
-    <PaperHeader title="Варианты перевода" onBack={onBack} />
+  if (view !== 'ready') return <PaperScreen className="pr-screen pr-screen-state"
+    pinnedHeader={<PaperHeader title="Варианты перевода" onBack={onBack} />}>
     <PaperResultsState state={view} description={stateDescription} onEdit={onEdit} onRetry={onRetry} />
   </PaperScreen>;
 
   const options = sortOptions ?? (onSort ? Object.keys(sortLabels) : ['amount']);
   const activeSort = options.includes(sort) ? sort : options[0];
   const multiple = results.length > 1;
-  return <PaperScreen className="pr-screen pr-screen-ready">
-    <PaperHeader title="Варианты перевода"
+  return <PaperScreen className="pr-screen pr-screen-ready"
+    pinnedHeader={<PaperHeader title="Варианты перевода"
       description={multiple ? 'Сравните суммы и сроки' : undefined}
-      onBack={onBack} />
+      onBack={onBack} />}>
     <div className="pr-ready-content">
       <BankSummary sender={parameters.sender} bank={parameters.bank} budget={parameters.budget} onEdit={onEdit} />
       <div className="pr-comparison">

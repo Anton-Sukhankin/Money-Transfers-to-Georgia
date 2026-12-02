@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { banks } from '../shared/banks.mjs';
 import {
   BankList, BudgetField, ConditionSwitch, CurrencyList, LariUnavailable,
@@ -41,10 +41,12 @@ function BudgetDemo() {
   const [amount, setAmount] = useState(sample.budget);
   const [currency, setCurrency] = useState('RUB');
   const [choose, setChoose] = useState(false);
+  const amountRef = useRef(null);
   return <PaperScreen><div className="pe-field-group pe-primary-fields">
-    <BudgetField variant="entry" amount={amount} currency={currency} onAmount={setAmount} onCurrency={() => setChoose(true)} />
+    <BudgetField variant="entry" amount={amount} currency={currency} onAmount={setAmount}
+      onCurrency={() => setChoose(true)} amountRef={amountRef} />
     {choose ? <CurrencyList currency={currency} onSelect={next => { setCurrency(next); setChoose(false); }} /> :
-      <QuickAmounts amount={amount} currency={currency} variant="entry" onSelect={setAmount} />}
+      <QuickAmounts amount={amount} currency={currency} variant="entry" onSelect={setAmount} amountRef={amountRef} />}
   </div></PaperScreen>;
 }
 export const Budget = { name: 'Поле бюджета и кнопка валюты', render: () => <BudgetDemo /> };

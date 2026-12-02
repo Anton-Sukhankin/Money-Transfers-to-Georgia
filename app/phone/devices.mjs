@@ -38,11 +38,12 @@ export function syncDeviceBackdrop(screen) {
   };
 }
 
-export function fitDeviceToStage(stage, shell) {
+export function fitDeviceToStage(stage, shell, onScale) {
   function fit() {
     if (!shell.offsetWidth || !shell.offsetHeight) return;
     const scale = Math.min(1, stage.clientWidth / shell.offsetWidth, stage.clientHeight / shell.offsetHeight);
     shell.style.setProperty('--scale', String(scale));
+    onScale?.(scale);
   }
   const observer = new ResizeObserver(fit);
   observer.observe(stage);

@@ -53,8 +53,8 @@ function PurchaseParameters({ parameters, onEdit, children }) {
 
 export function UsdtOffers({ parameters, catalog, onOpen, onBack, onEdit }) {
   const { offers, status, message } = catalog;
-  return <PaperScreen className="pd-screen usdt-catalog">
-    <PaperHeader title="Выбор объявления" description="Покупка USDT за рубли" onBack={onBack} />
+  return <PaperScreen className="pd-screen usdt-catalog"
+    pinnedHeader={<PaperHeader title="Выбор объявления" description="Покупка USDT за рубли" onBack={onBack} />}>
     <PurchaseParameters parameters={parameters} onEdit={onEdit} />
     {status === 'ready' ? <section className="usdt-list" aria-label="Подходящие объявления">
       <div className="usdt-list-head"><span>{offers.length} {offerNouns[plural.select(offers.length)]}</span><span>Сколько купите</span></div>

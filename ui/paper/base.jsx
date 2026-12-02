@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { recipients, senders } from '../../app/playgrounds/results-variants/banks.mjs';
 import { methodIcons } from './methodIcons.jsx';
+import { ScrollLayout } from './ScrollLayout.jsx';
 import agentArt from './payout-art/agent.png?no-inline';
 import ibanArt from './payout-art/iban.png?no-inline';
 import interbankArt from './payout-art/interbank.png?no-inline';
@@ -26,9 +27,10 @@ const payoutArt = {
 export function PaperScreen({ className = '', children, footer, pinnedHeader, ...props }) {
   const screen = useRef(null);
   const docked = Boolean(footer);
+  const scrollLayout = Boolean(pinnedHeader || footer);
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
-    if (!docked || !viewport) return;
+    if (!scrollLayout || !viewport) return;
     const style = screen.current.style;
     function resize() {
       if (viewport.scale === 1) style.setProperty('--paper-visible-height', viewport.height + 'px');
@@ -40,10 +42,10 @@ export function PaperScreen({ className = '', children, footer, pinnedHeader, ..
       viewport.removeEventListener('resize', resize);
       style.removeProperty('--paper-visible-height');
     };
-  }, [docked]);
-  return <section ref={screen} className={'paper-ui paper-screen ' + className} data-docked={docked || undefined} {...props}>
-    {pinnedHeader}
-    {docked ? <div className="paper-scroll-body" data-screen-scroll="">{children}</div> : children}
+  }, [scrollLayout]);
+  return <section ref={screen} className={'paper-ui paper-screen ' + className}
+    data-scroll-layout={scrollLayout || undefined} data-docked={docked || undefined} {...props}>
+    {scrollLayout ? <ScrollLayout header={pinnedHeader}>{children}</ScrollLayout> : children}
     {footer}
   </section>;
 }

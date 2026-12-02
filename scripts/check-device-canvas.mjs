@@ -39,16 +39,19 @@ try {
     await checkHiddenScrollbar(scope.locator('[data-screen-scroll]'));
     const samples = await footer.evaluate(el => {
       const pane = el.parentElement.querySelector('[data-screen-scroll]');
-      const button = el.querySelector('button');
+      const buttons = Array.from(el.querySelectorAll('button'));
       const max = pane.scrollHeight - pane.clientHeight;
       const original = pane.scrollTop;
       const readings = [0, max / 2, max].map(offset => {
         pane.scrollTop = offset;
         const bar = el.getBoundingClientRect();
-        const action = button.getBoundingClientRect();
-        const hit = document.elementFromPoint(action.x + action.width / 2, action.y + action.height / 2);
-        return { bottom: innerHeight - bar.bottom, buttonInset: bar.bottom - action.bottom, overlap: pane.getBoundingClientRect().bottom - bar.top,
-          clickable: button.contains(hit), scrolled: pane.scrollTop };
+        const clickable = buttons.every(button => {
+          const action = button.getBoundingClientRect();
+          const hit = document.elementFromPoint(action.x + action.width / 2, action.y + action.height / 2);
+          return button.contains(hit);
+        });
+        return { bottom: innerHeight - bar.bottom, buttonInset: bar.bottom - buttons.at(-1).getBoundingClientRect().bottom,
+          overlap: pane.getBoundingClientRect().bottom - bar.top, clickable, scrolled: pane.scrollTop };
       });
       const last = pane.lastElementChild;
       const lastFits = !last || last.getBoundingClientRect().bottom <= el.getBoundingClientRect().top + 1;
@@ -108,9 +111,10 @@ try {
       return background === 'rgb(255, 255, 255)' && bounds.height > 0
         && Math.abs(bounds.bottom - content.top) <= 1 && image.naturalWidth === 66;
     }), 'Время и индикаторы занимают отдельную область над приложением');
-    const contentTop = await story.locator('#storybook-root .paper-ui').first()
-      .evaluate(screen => screen.firstElementChild.getBoundingClientRect().top + window.scrollY);
-    assert.equal(contentTop, 16, 'Начало контента под системной строкой');
+    const [contentTop, hasHeader] = await story.locator('#storybook-root .paper-ui').first()
+      .evaluate(screen => [screen.firstElementChild.getBoundingClientRect().top + window.scrollY,
+        screen.matches('.paper-screen') && Boolean(screen.querySelector('.paper-header'))]);
+    assert.equal(contentTop, hasHeader ? 12 : 16, 'Начало контента под системной строкой');
   }
   await page.goto(catalog + '/?path=/story/paper-flow--main');
   const amount = story.getByRole('textbox', { name:'Сумма перевода' });
@@ -143,13 +147,15 @@ try {
   assert.equal(await story.getByRole('button', { name: 'Выбрать', exact: true }).count(), 0);
   await story.getByRole('button', {name:'TBC Bank', exact:true}).click();
   await story.getByRole('button',{name:/USDT через P2P/}).click();
+  await story.getByRole('button',{name:/^Bybit Atlas Desk /}).click();
   await checkDock(story, 'Перейти к обмену', true);
   await checkDeviceBackdrop(false);
-  await story.getByRole('button',{name:'Перейти к обмену'}).click();
-  assert.ok(await story.locator('dialog:modal').isVisible());
+  await story.getByRole('button',{name:/^Расчёт суммы/}).click();
+  await story.getByRole('dialog',{name:'Расчёт суммы'}).waitFor();
   await checkDeviceBackdrop(true);
   await story.getByRole('button',{name:'Закрыть'}).click();
   await checkDeviceBackdrop(false);
+  await story.getByRole('button',{name:'Назад'}).click();
   await story.getByRole('button',{name:'Назад'}).click();
   await story.getByRole('button',{name:/Золотая Корона/}).click();
   assert.equal(await story.locator('.paper-screen > footer').count(), 0);
@@ -177,26 +183,39 @@ try {
   await checkDock(large, 'Перейти к обмену', true);
   await large.goto(catalog + '/iframe.html?viewMode=story&id=paper-detail--crown');
   await large.getByRole('heading', { name: 'Золотая Корона' }).waitFor();
-  await checkHiddenScrollbar(large.locator('html'));
+  const detailPane = large.locator('.pd-screen > .paper-scroll-body');
+  const detailHeader = large.locator('.pd-screen > .paper-pinned-header');
+  await checkHiddenScrollbar(detailPane);
+  assert.equal(await detailHeader.evaluate(el => getComputedStyle(el).boxShadow), 'none');
+  const detailTop = await detailHeader.evaluate(el => el.getBoundingClientRect().top);
   await large.mouse.move(160, 220);
-  const pageScrolled = large.evaluate(() => new Promise(resolve => {
-    window.addEventListener('scrollend', () => resolve(window.scrollY), { once: true });
-  }));
   await large.mouse.wheel(0, 350);
-  assert.ok(await pageScrolled > 0);
+  await detailPane.and(large.locator('[data-scrolled]')).waitFor();
+  assert.equal(await detailHeader.evaluate(el => el.getBoundingClientRect().top), detailTop);
+  assert.notEqual(await detailHeader.evaluate(el => getComputedStyle(el).boxShadow), 'none');
   await large.getByRole('button', { name: 'Расчёт суммы' }).click();
   await large.setViewportSize({width:320,height:220});
   const dialog = large.getByRole('dialog', { name:'Расчёт суммы' });
-  await checkHiddenScrollbar(dialog);
+  const dialogPane = dialog.locator('.paper-scroll-body');
+  const dialogHeader = dialog.locator('.paper-pinned-header');
+  await checkHiddenScrollbar(dialogPane);
   await large.waitForFunction(() => {
     const panel = document.querySelector('dialog:modal');
-    return panel && panel.scrollHeight > panel.clientHeight && panel.getBoundingClientRect().bottom <= innerHeight;
+    const pane = panel?.querySelector('.paper-scroll-body');
+    return pane && pane.scrollHeight > pane.clientHeight && panel.getBoundingClientRect().bottom <= innerHeight;
   });
-  const pageOffset = await large.evaluate(() => window.scrollY);
-  await dialog.getByRole('button', { name:'Закрыть' }).focus();
+  await dialog.evaluate(el => Promise.allSettled(el.getAnimations().map(animation => animation.finished)));
+  const pageOffset = await detailPane.evaluate(el => el.scrollTop);
+  const dialogTop = await dialogHeader.evaluate(el => el.getBoundingClientRect().top);
+  await dialogPane.focus();
   await large.keyboard.press('PageDown');
-  await large.waitForFunction(() => document.querySelector('dialog:modal')?.scrollTop > 0);
-  assert.equal(await large.evaluate(() => window.scrollY), pageOffset);
+  await dialogPane.and(large.locator('[data-scrolled]')).waitFor();
+  assert.equal(await dialogHeader.evaluate(el => el.getBoundingClientRect().top), dialogTop);
+  assert.notEqual(await dialogHeader.evaluate(el => getComputedStyle(el).boxShadow), 'none');
+  assert.equal(await detailPane.evaluate(el => el.scrollTop), pageOffset);
+  await large.keyboard.press('Home');
+  await dialogPane.and(large.locator('[data-scrolled]')).waitFor({ state: 'detached' });
+  assert.equal(await dialogHeader.evaluate(el => getComputedStyle(el).boxShadow), 'none');
   assert.ok(await dialog.evaluate(el => [0, innerHeight - 1].every(y =>
     document.elementFromPoint(innerWidth / 2, y) === el
   )), 'Затемнение перекрывает первый и последний пиксель после прокрутки и изменения высоты');

@@ -215,7 +215,8 @@ try {
     }
   }
   const paperReference = {
-    'paper-entry--parameters': [['.pe-input-box',400,70], ['.pe-bank-field button',400,70], ['.pe-footer button',384,47]],
+    'paper-entry--parameters': [['.pe-input-box',400,70], ['.pe-bank-field button',400,70],
+      ['.pe-footer button[type="submit"]',384,47], ['.pe-reset',384,47]],
     'paper-results--found': [['.paper-back',50,50], ['[data-stage="sender"]',384,167], ['[data-stage="bank"]',384,68], ['.pr-row-icon',48,48]],
     'paper-detail--crown': [['[data-stage="sender"]',384,167], ['.paper-summary-amount',384,96], ['.pd-amount',384,220], ['.pd-action',384,80]],
   };
@@ -269,7 +270,7 @@ try {
           const header = screen.querySelector('.paper-header');
           const body = screen.querySelector('.paper-scroll-body');
           const form = body.querySelector('.pe-form');
-          return [header.nextElementSibling === body,
+          return [header.closest('.paper-pinned-header')?.nextElementSibling === body,
             form.getBoundingClientRect().top - header.getBoundingClientRect().bottom];
         });
         assert.deepEqual(layout, [true, id === 'paper-entry--edit' ? 16 : 24], id + ' — шапка и область формы');

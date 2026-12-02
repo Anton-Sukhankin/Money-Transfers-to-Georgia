@@ -1,6 +1,26 @@
 // Distances and durations for the web prototype. The browser owns the keyboard and edge gestures.
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = 'cubic-bezier(0.2, 0, 0, 1)';
+const presetAmountId = 'paper-preset-amount';
+
+export function stopPresetAmountMotion(input) {
+  input?.getAnimations?.().find(animation => animation.id === presetAmountId)?.cancel();
+}
+
+export function animatePresetAmount(input) {
+  if (!input?.animate) return;
+  const fade = reduced();
+  const playing = input.getAnimations().find(animation => animation.id === presetAmountId);
+  const current = playing ? getComputedStyle(input) : null;
+  const from = { opacity: current?.opacity ?? 0.58 };
+  const to = { opacity: 1 };
+  if (!fade) {
+    from.transform = current?.transform ?? 'translateX(-4px)';
+    to.transform = 'translateX(0)';
+  }
+  playing?.cancel();
+  return input.animate([from, to], { id: presetAmountId, duration: fade ? 100 : 150, easing: ease });
+}
 
 export function enterPage(node, direction = 'forward') {
   if (!node?.animate) return;

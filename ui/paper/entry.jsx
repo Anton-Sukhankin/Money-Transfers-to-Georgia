@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { BankMark, PaperButton, PaperHeader, PaperScreen } from './base.jsx';
 import { PickerDialog, PickerTools } from './PickerDialog.jsx';
+import { animatePresetAmount, stopPresetAmountMotion } from './motion.js';
 import { banks as supportedBanks } from '../../shared/banks.mjs';
 import { senders } from '../../app/playgrounds/results-variants/banks.mjs';
 import { comparisonParametersDescription } from '../../shared/comparison-copy.mjs';
@@ -46,7 +47,10 @@ export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, er
     <div className="pe-input-box" data-disabled={receiving || undefined} data-error={!!error || undefined}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.querySelector('input').focus(); }}>
       <input ref={amountRef} id={fieldId} type="text" inputMode="decimal" autoComplete="off"
-        value={receiving ? '' : amount ?? ''} onChange={event => onAmount(event.target.value)}
+        value={receiving ? '' : amount ?? ''} onChange={event => {
+          stopPresetAmountMotion(event.currentTarget);
+          onAmount(event.currentTarget.value);
+        }}
         disabled={receiving} placeholder={placeholder} aria-invalid={!!error || undefined}
         aria-describedby={[fieldId + '-currency', error && fieldId + '-error'].filter(Boolean).join(' ')} />
       <button type="button" className="pe-currency-toggle" ref={currencyRef} onClick={onCurrency}
@@ -63,7 +67,7 @@ export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, er
   </div>;
 }
 
-export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', onSelect }) {
+export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', onSelect, amountRef }) {
   const receiving = currency === 'GEL';
   const entry = variant === 'entry' && !receiving;
   const presets = receiving ? gelPresets : entry ? entryRubPresets : rubPresets;
@@ -71,7 +75,10 @@ export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', on
   return <div className="pe-presets" data-layout={entry ? 'entry' : undefined} role="group" aria-label="Быстрые суммы">
     {presets.map(preset =>
       <button key={preset} type="button" disabled={receiving} aria-pressed={!receiving && current === preset}
-        onClick={() => onSelect(money.format(preset))}>
+        onClick={() => {
+          if (current !== preset) animatePresetAmount(amountRef?.current);
+          onSelect(money.format(preset));
+        }}>
         {money.format(preset)} {receiving ? '₾' : '₽'}
       </button>)}
   </div>;
@@ -112,15 +119,13 @@ export function PaperBankPicker({ kind = 'recipient', selected, banks = bankFiel
   const visible = banks.filter(bank => bank.label.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')));
   const field = bankFields[kind];
   useLayoutEffect(() => { if (!modal) headingRef.current?.focus({ preventScroll: true }); }, [modal]);
-  const content = <PaperScreen className="pe-bank-picker" onKeyDown={event => {
+  const heading = <PickerTools headingRef={headingRef} title={field.title} description={field.description} onClose={onClose}
+    searchLabel="Поиск по названию" query={query} onQuery={setQuery} />;
+  const content = <PaperScreen className="pe-bank-picker" pinnedHeader={heading} onKeyDown={event => {
     if (!modal && event.key === 'Escape') { event.stopPropagation(); onClose(); }
   }}>
-    <div className="pe-picker-content">
-      <PickerTools headingRef={headingRef} title={field.title} description={field.description} onClose={onClose}
-        searchLabel="Поиск по названию" query={query} onQuery={setQuery} />
-      <BankList kind={kind} banks={visible} selected={selected} onSelect={onConfirm} hideLegend />
-      {visible.length === 0 && <p role="status" className="pe-no-banks">Банк не найден</p>}
-    </div>
+    <BankList kind={kind} banks={visible} selected={selected} onSelect={onConfirm} hideLegend />
+    {visible.length === 0 && <p role="status" className="pe-no-banks">Банк не найден</p>}
   </PaperScreen>;
   return modal ? <PickerDialog title={field.title} onClose={onClose}>{content}</PickerDialog> : content;
 }
@@ -187,6 +192,7 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
   const entry = !editor && !receiving;
   const fieldVariant = entry ? 'entry' : 'compact';
   const conditions = value.conditions ?? [];
+  const canReset = Boolean(value.sender || value.bank || (value.budget ?? '') !== '' || conditions.length || error);
   function openPicker(source, destination = 'currency') {
     restore.current = { source, y: screenScroller(currencyRef.current?.closest('.paper-screen')).scrollTop };
     setPicker(destination);
@@ -212,6 +218,13 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
     const other = conditions.filter(item => item !== id);
     onChange({ ...value, conditions: checked ? [...other, id] : other });
   }
+  function resetParameters() {
+    stopPresetAmountMotion(amountRef.current);
+    onChange({ ...value, sender: null, bank: null, budget: '', conditions: [] });
+    const sender = senderRef.current;
+    sender.focus({ preventScroll: true });
+    screenScroller(sender.closest('.paper-screen')).scrollTop = 0;
+  }
   let pickerView;
   if (picker === 'sender' || picker === 'recipient') {
     const fieldName = picker === 'sender' ? 'sender' : 'bank';
@@ -220,16 +233,18 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
       onConfirm={id => { onChange({ ...value, [fieldName]: id }); setPicker(null); }} />;
   }
   if (picker === 'currency') pickerView = <PickerDialog title="Выберите валюту" onClose={() => setPicker(null)}>
-    <PaperScreen className="pe-picker"><div className="pe-picker-content">
-      <PaperHeader title="Выберите валюту" headingRef={headingRef} close onBack={() => setPicker(null)} />
+    <PaperScreen className="pe-picker"
+      pinnedHeader={<PaperHeader title="Выберите валюту" headingRef={headingRef} close onBack={() => setPicker(null)} />}>
       <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} />
-    </div></PaperScreen>
+    </PaperScreen>
   </PickerDialog>;
   const heading = <PaperHeader title={editor ? 'Параметры сравнения' : 'Переводы в Грузию'}
       description={editor ? comparisonParametersDescription : 'Сравнение переводов в Грузию'}
       close={editor} onBack={editor ? onBack : undefined} />;
   const footer = !receiving && <footer className="pe-footer">
     <PaperButton type="submit" form={formId} disabled={!value.bank || !canCompare}>{editor ? 'Применить' : 'Сравнить варианты'}</PaperButton>
+    {entry && <PaperButton className="pe-reset" data-block="parameters.reset" disabled={!canReset}
+      onClick={resetParameters}>Сбросить</PaperButton>}
   </footer>;
   return <><PaperScreen className={'pe-entry' + (editor ? ' pe-editor' : entry ? ' pe-entry-underline' : '')}
     footer={footer} pinnedHeader={heading}>
@@ -241,7 +256,7 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
         <BudgetField variant={fieldVariant} amount={value.budget} currency={currency} onAmount={budget => onChange({ ...value, budget })}
           onCurrency={() => openPicker('field')} error={receiving ? '' : error}
           amountRef={amountRef} currencyRef={currencyRef} />
-        <QuickAmounts amount={value.budget} currency={currency} variant={fieldVariant}
+        <QuickAmounts amount={value.budget} currency={currency} variant={fieldVariant} amountRef={amountRef}
           onSelect={budget => onChange({ ...value, budget })} />
       </div>
       {receiving ? <LariUnavailable onCurrency={() => openPicker('lari')} buttonRef={lariButtonRef} /> : <>

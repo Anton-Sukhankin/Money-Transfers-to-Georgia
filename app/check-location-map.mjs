@@ -9,7 +9,8 @@ export async function checkLocationMap(page, phone, directory, row, coordinates,
   const phoneUrl = await directory.evaluate(() => location.href);
   const search = await directory.getByRole('searchbox').inputValue();
   await row.scrollIntoViewIfNeeded();
-  const scroll = await directory.evaluate(el => el.scrollTop);
+  const listPane = directory.locator('[data-screen-scroll]');
+  const scroll = await listPane.evaluate(el => el.scrollTop);
   const context = page.context();
   const tabs = context.pages().length;
   const match = url => url.origin === 'https://www.google.com' && url.pathname === '/maps'
@@ -30,8 +31,9 @@ export async function checkLocationMap(page, phone, directory, row, coordinates,
     }), 'Карта помещается внутри телефона');
     const spacing = await maps.evaluate(el => {
       const map = el.getBoundingClientRect();
-      const dialog = el.closest('dialog').getBoundingClientRect();
-      const header = el.previousElementSibling.getBoundingClientRect();
+      const shell = el.closest('dialog');
+      const dialog = shell.getBoundingClientRect();
+      const header = shell.querySelector('.paper-header').getBoundingClientRect();
       return [header.top - dialog.top, map.top - header.bottom, map.left - dialog.left,
         dialog.right - map.right, dialog.bottom - map.bottom].map(Math.round);
     });
@@ -44,7 +46,7 @@ export async function checkLocationMap(page, phone, directory, row, coordinates,
     await dialog.waitFor({ state: 'hidden' });
     assert.ok(await row.evaluate(el => document.activeElement === el));
     assert.equal(await directory.getByRole('searchbox').inputValue(), search);
-    assert.equal(await directory.evaluate(el => el.scrollTop), scroll);
+    assert.equal(await listPane.evaluate(el => el.scrollTop), scroll);
   } finally {
     await context.unroute(match, respond);
   }
