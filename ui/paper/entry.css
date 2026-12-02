@@ -114,11 +114,6 @@
   background-color: #8f958f;
   pointer-events: none;
 }
-/* Fractional screen pixels can concentrate one separator into a darker pixel. */
-[data-smooth-preview-dividers] .paper-ui .pe-budget[data-layout="entry"] .pe-input-box:not([data-error])::after,
-[data-smooth-preview-dividers] .paper-ui .pe-bank-field[data-layout="entry"] button::after {
-  filter: blur(1px);
-}
 .paper-ui .pe-budget[data-layout="entry"] .pe-input-box::before {
   z-index: 1;
   block-size: 1.7px;
@@ -126,6 +121,7 @@
   opacity: 0;
   transition: opacity 100ms ease-out;
 }
+.paper-ui [data-preview-rule]::after { visibility: hidden; }
 .paper-ui .pe-budget[data-layout="entry"] .pe-input-box:has(> input:focus) {
   outline: none;
 }
@@ -153,6 +149,33 @@
   background-color: #ededed;
 }
 .paper-ui .pe-bank-field[data-layout="entry"] button:focus-visible { outline-offset: -3px; }
+.paper-ui .pe-bank-field[data-layout="entry"] button { padding-block: 8px; }
+.pe-bank-copy { flex: 1; display: grid; min-width: 0; gap: 4px; }
+.pe-float-label {
+  color: var(--paper-ink);
+  font-size: .9375rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+  transform-origin: left center;
+}
+.pe-bank-copy .pe-float-label { transform: translateY(calc(.875rem + 2px)); }
+.pe-bank-copy[data-filled] .pe-float-label { transform: translateY(-5px) scale(.866667); }
+.pe-bank-choice { display: flex; align-items: center; gap: 8px; min-height: 1.75rem; overflow-wrap: anywhere; }
+.pe-bank-choice .paper-bank-mark { flex: none; }
+.pe-input-box > .pe-float-label {
+  position: absolute; inset-inline-start: var(--pe-entry-inline-inset, 16px);
+  top: 50%; transform: translateY(-50%); pointer-events: none;
+}
+.pe-input-box:has(> input:is(:focus, :not(:placeholder-shown))) > .pe-float-label {
+  transform: translateY(calc(-50% - .875rem - 5px)) scale(.866667);
+}
+.paper-ui .pe-budget[data-layout="entry"] .pe-input-box input:is(:focus, :not(:placeholder-shown)) { padding-block-start: 1rem; }
+.paper-ui .pe-budget[data-layout="entry"] .pe-input-box input::placeholder { color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .pe-float-label { transition: transform 180ms cubic-bezier(.2, 0, 0, 1); }
+  .pe-bank-copy[data-filled] .pe-bank-choice { animation: pe-bank-appear 180ms ease-out; }
+  @keyframes pe-bank-appear { from { opacity: 0; } to { opacity: 1; } }
+}
 .paper-ui.pe-entry-underline .pe-field-group,
 .paper-ui.pe-entry-underline .pe-bank-field { margin-inline: 0; }
 .paper-ui.pe-entry-underline .pe-presets[data-layout="entry"] { padding-inline: var(--pe-entry-inline-inset); }

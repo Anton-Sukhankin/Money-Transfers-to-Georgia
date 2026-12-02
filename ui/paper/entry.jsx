@@ -43,9 +43,10 @@ export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, er
   const label = receiving ? 'Сумма к получению' : 'Сумма перевода';
   const placeholder = receiving ? '—' : entry ? label : 'Введите сумму';
   return <div className="pe-budget" data-block="parameters.budget" data-layout={entry ? 'entry' : undefined}>
-    <label htmlFor={fieldId} className={entry ? 'pe-visually-hidden' : undefined}>{label}</label>
+    {!entry && <label htmlFor={fieldId}>{label}</label>}
     <div className="pe-input-box" data-disabled={receiving || undefined} data-error={!!error || undefined}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.querySelector('input').focus(); }}>
+      {entry && <label htmlFor={fieldId} className="pe-float-label">{label}</label>}
       <input ref={amountRef} id={fieldId} type="text" inputMode="decimal" autoComplete="off"
         value={receiving ? '' : amount ?? ''} onChange={event => {
           stopPresetAmountMotion(event.currentTarget);
@@ -93,10 +94,17 @@ export function PaperBankField({ kind = 'recipient', bank, onClick, buttonRef, v
   const labelledBy = entry && !current ? labelId : labelId + ' ' + valueId;
   return <div className="pe-bank-field" data-layout={entry ? 'entry' : undefined}
     data-block={kind === 'sender' ? 'parameters.senderBank' : 'parameters.bank'}>
-    <span id={labelId} className={entry ? 'pe-visually-hidden' : undefined}>{field.label}</span>
+    {!entry && <span id={labelId}>{field.label}</span>}
     <button type="button" ref={buttonRef} onClick={onClick} aria-labelledby={labelledBy}>
-      {current && <BankMark bank={current} />}
-      <span id={valueId} data-placeholder={!current || undefined}>{current?.label || (entry ? field.label : field.placeholder)}</span>
+      {entry ? <span className="pe-bank-copy" data-filled={current ? '' : undefined}>
+        <span id={labelId} className="pe-float-label">{field.label}</span>
+        <span className="pe-bank-choice" id={valueId}>
+          {current && <><BankMark bank={current} />{current.label}</>}
+        </span>
+      </span> : <>
+        {current && <BankMark bank={current} />}
+        <span id={valueId} data-placeholder={!current || undefined}>{current?.label || field.placeholder}</span>
+      </>}
       <FieldChevron />
     </button>
   </div>;

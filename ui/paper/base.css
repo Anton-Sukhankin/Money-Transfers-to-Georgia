@@ -1,4 +1,5 @@
 @import './surfaces.css';
+@import '../navigation-focus.css';
 
 @font-face {
   font-family: PaperCoFo;
@@ -47,7 +48,10 @@
 .paper-ui :where(button, input, select) { font: inherit; color: inherit; }
 .paper-ui :where(button) { cursor: pointer; }
 .paper-ui :where(button:disabled) { cursor: default; }
-.paper-ui :focus-visible { outline: 3px solid #24604a; outline-offset: 3px; }
+.paper-ui :where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid #24604a;
+  outline-offset: 3px;
+}
 .paper-picker-dialog {
   position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
   border: 0; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);

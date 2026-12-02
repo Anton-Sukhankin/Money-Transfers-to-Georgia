@@ -338,12 +338,12 @@ try {
           assert.deepEqual(boxes.map(box => box.y - boxes[0].y), [0, 0, 0]);
           const fieldInsets = await page.locator('.pe-entry-underline').evaluate(screen => {
             const { left, right } = screen.getBoundingClientRect();
-            const fields = Array.from(screen.querySelectorAll('.pe-bank-field [data-placeholder], .pe-budget input'));
+            const fields = Array.from(screen.querySelectorAll('.pe-float-label, .pe-budget input'));
             const rightControls = Array.from(screen.querySelectorAll('.pe-field-chevron, .pe-currency-toggle'));
             return [fields.map(field => Math.round(field.getBoundingClientRect().left - left)),
               rightControls.map(control => Math.round(right - control.getBoundingClientRect().right))];
           });
-          assert.deepEqual(fieldInsets, [[16, 16, 16], [16, 16, 16, 16]], 'Единые края полей и шевронов');
+          assert.deepEqual(fieldInsets, [[16, 16, 16, 16], [16, 16, 16, 16]], 'Единые края полей и шевронов');
           const fieldGaps = await page.locator('.pe-entry-underline').evaluate(screen => {
             const bounds = selector => screen.querySelector(selector).getBoundingClientRect();
             const sender = bounds('[data-block="parameters.senderBank"]');

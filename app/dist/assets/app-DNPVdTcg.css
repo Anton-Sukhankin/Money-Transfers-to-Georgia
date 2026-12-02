@@ -1,1 +1,0 @@
-html{color-scheme:light;background:var(--color-paper-screen)}body{margin:0}.paper-flow{overflow-x:clip}main{--paper-safe-y: calc(env(safe-area-inset-top) + env(safe-area-inset-bottom)) ;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}

@@ -14,6 +14,8 @@ async function checkEntryMotion(page, preference) {
     const idle = style.opacity;
     const input = node.querySelector('input');
     input.focus();
+    const label = node.querySelector('.pe-float-label');
+    const labelDuration = getComputedStyle(label).transitionDuration;
     const property = reduced ? 'opacity' : 'transform';
     style.getPropertyValue(property); // Flush the focus change before collecting CSS transitions.
     const transition = node.getAnimations({ subtree: true }).find(item => item.transitionProperty === property);
@@ -26,9 +28,10 @@ async function checkEntryMotion(page, preference) {
     input.blur();
     const reversed = node.getAnimations({ subtree: true })
       .some(item => item !== transition && item.transitionProperty === property);
-    return { idle, duration, midpoint, transform, transformOrigin, reversed };
+    return { idle, duration, midpoint, transform, transformOrigin, reversed, labelDuration };
   }, reduced);
   assert.equal(line.idle, '0');
+  assert.equal(line.labelDuration, reduced ? '0s' : '0.18s');
   assert.equal(line.duration, reduced ? 100 : 220);
   assert.ok(line.midpoint > 0 && line.midpoint < 1);
   assert.ok(line.reversed);

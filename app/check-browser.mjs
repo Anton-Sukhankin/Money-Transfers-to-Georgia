@@ -155,7 +155,7 @@ async function checkBudgetFocus() {
   assert.equal(await field.evaluate(node => getComputedStyle(node).outlineStyle), 'none');
   await page.keyboard.press('Tab');
   assert.ok(await focused(currency));
-  assert.equal(await currency.evaluate(node => getComputedStyle(node).outlineStyle), 'solid');
+  assert.equal(await currency.evaluate(node => getComputedStyle(node).outlineStyle), 'none');
   assert.deepEqual(await lineStyle(), [height, 1, 'rgb(143, 149, 143)']);
   await page.keyboard.press('Enter');
   await page.getByRole('heading', { name: 'Выберите валюту' }).waitFor();
@@ -186,7 +186,16 @@ try {
     assert.ok(await button('Сравнить варианты').isDisabled());
     await field.click();
     assert.equal(await field.evaluate(input => getComputedStyle(input, '::placeholder').color), 'rgba(0, 0, 0, 0)');
+    const amountLabelScale = () => field.evaluate(async input => {
+      const label = input.labels[0];
+      await Promise.all(label.getAnimations().map(animation => animation.finished));
+      return new DOMMatrix(getComputedStyle(label).transform).a;
+    });
+    assert.ok(await amountLabelScale() < 0.9);
+    await field.press('Tab');
+    assert.equal(await amountLabelScale(), 1);
     await page.getByRole('button', { name: /100\s000\s₽/ }).click();
+    assert.ok(await amountLabelScale() < 0.9);
     assert.match(await field.inputValue(), /^100\s000$/);
     assert.equal(await field.evaluate(input => getComputedStyle(input).fontWeight), '500');
     assert.equal(await page.locator('.pe-presets [aria-pressed="true"]').count(), 1);
@@ -196,6 +205,14 @@ try {
     await choose('Альфа-Банк');
     assert.ok(await button('Сравнить варианты').isDisabled());
     await selectRecipient();
+    for (const bank of ['sender', 'recipient']) {
+      const separation = await entryBank(bank).evaluate(async control => {
+        const label = control.querySelector('.pe-float-label');
+        await Promise.all(label.getAnimations().map(animation => animation.finished));
+        return control.querySelector('.pe-bank-choice').getBoundingClientRect().top - label.getBoundingClientRect().bottom;
+      });
+      assert.ok(separation >= 9, 'Подпись должна находиться над выбранным банком с дополнительным отступом 5 px');
+    }
     assert.ok(await button('Сравнить варианты').isEnabled());
     await button('Выбрать валюту, сейчас RUB').click();
     assert.equal(await button('Получить лари').count(), 0);
@@ -205,7 +222,19 @@ try {
     assert.ok(await button('Сравнить варианты').isDisabled());
     assert.equal(await page.getByRole('alert').count(), 0);
     await field.fill('100000');
-    await start();
+    await button('Сравнить варианты').press('Enter');
+    const resultsHeading = page.getByRole('heading', { name: 'Варианты перевода', exact: true });
+    await resultsHeading.waitFor();
+    assert.ok(await focused(resultsHeading));
+    assert.equal(await resultsHeading.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+    await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(() => document.activeElement.matches('button:focus-visible') &&
+      getComputedStyle(document.activeElement).outlineStyle === 'none'));
+    const senderRow = page.locator('.paper-bank-row[data-field="sender"]');
+    await senderRow.press('Enter');
+    await page.getByRole('dialog').getByRole('heading').press('Escape');
+    assert.ok(await focused(senderRow));
+    assert.equal(await senderRow.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     const crown = rows.filter({ hasText: 'Золотая Корона' });
     await crown.waitFor();
     assert.equal(await rows.count(), 5);
@@ -393,15 +422,41 @@ try {
     assert.equal(await mode.inputValue(), 'partial');
     assert.ok(await mode.isEnabled());
     assert.equal(await phone.getByRole('combobox', { name: 'Набор данных' }).count(), 0);
-    await phone.locator('html[data-smooth-preview-dividers]').waitFor();
     const fields = phone.locator('.pe-bank-field[data-layout="entry"] button, .pe-budget[data-layout="entry"] .pe-input-box');
     async function checkRestingLines() {
       const lines = await fields.evaluateAll(nodes => nodes.map(node => {
         const line = getComputedStyle(node, '::after');
-        return [line.backgroundColor, line.blockSize, line.filter];
+        return {
+          color: line.backgroundColor, height: parseFloat(line.blockSize), opacity: Number(line.opacity),
+          bottom: node.getBoundingClientRect().bottom / node.ownerDocument.defaultView.innerHeight,
+        };
       }));
-      const expected = ['rgb(143, 149, 143)', '1px', 'blur(1px)'];
-      assert.deepEqual(lines, [expected, expected, expected]);
+      assert.equal(lines.length, 3);
+      for (const { color, height, opacity } of lines) {
+        assert.equal(color, 'rgb(143, 149, 143)');
+        assert.ok(Math.abs(height * opacity - 1) < 0.02);
+      }
+      const frame = await page.locator('iframe[title="React-прототип"]').boundingBox();
+      const image = (await page.screenshot({ scale: 'css' })).toString('base64');
+      const profiles = await page.evaluate(async ({ image, frame, lines }) => {
+        const screenshot = new Image();
+        screenshot.src = 'data:image/png;base64,' + image;
+        await screenshot.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = screenshot.width;
+        canvas.height = screenshot.height;
+        const pixels = canvas.getContext('2d');
+        pixels.drawImage(screenshot, 0, 0);
+        return lines.map(({ bottom }) => {
+          const x = Math.round(frame.x + frame.width * 0.4);
+          const y = Math.round(frame.y + frame.height * bottom);
+          const sample = pixels.getImageData(x, y - 4, 1, 8).data;
+          return Array.from(sample.filter((_, index) => index % 4 === 0)).filter(red => red < 253);
+        });
+      }, { image, frame, lines });
+      for (const profile of profiles) {
+        assert.deepEqual(profile, [143], 'Профиль нижней линии в CSS-пикселях');
+      }
     }
     await fields.first().waitFor();
     await checkRestingLines();

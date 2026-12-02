@@ -1,0 +1,4 @@
+/* These static landmarks receive focus to announce navigation, outside the tab order. */
+:is(h1, h2, [role="status"])[tabindex="-1"]:focus {
+  outline: none;
+}
