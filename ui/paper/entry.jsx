@@ -11,7 +11,6 @@ import lariArt from '../../app/playgrounds/results/state-art/lari-budget.png';
 import './entry.css';
 
 const rubPresets = [30000, 100000, 150000, 350000];
-const entryRubPresets = [30000, 100000, 150000];
 const gelPresets = [500, 1000, 3000, 5000];
 const money = new Intl.NumberFormat('ru-RU');
 const illustratedBanks = [
@@ -36,25 +35,27 @@ function FieldChevron() {
   </svg>;
 }
 
-export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, error, amountRef, currencyRef, variant }) {
+export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, error, amountRef, currencyRef, variant, receiveTarget = false }) {
   const fieldId = useId();
   const receiving = currency === 'GEL';
-  const entry = variant === 'entry' && !receiving;
+  const entry = variant === 'entry';
+  const unavailable = receiving && !receiveTarget;
+  const floatingLabel = entry && !unavailable;
   const label = receiving ? 'Сумма к получению' : 'Сумма перевода';
-  const placeholder = receiving ? '—' : entry ? label : 'Введите сумму';
-  return <div className="pe-budget" data-block="parameters.budget" data-layout={entry ? 'entry' : undefined}>
-    {!entry && <label htmlFor={fieldId}>{label}</label>}
-    <div className="pe-input-box" data-disabled={receiving || undefined} data-error={!!error || undefined}
+  const placeholder = unavailable ? '—' : floatingLabel ? label : 'Введите сумму';
+  return <div className="pe-budget" data-block="parameters.budget" data-layout={floatingLabel ? 'entry' : undefined}>
+    {!floatingLabel && <label htmlFor={fieldId}>{label}</label>}
+    <div className="pe-input-box" data-disabled={unavailable || undefined} data-error={!!error || undefined}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.querySelector('input').focus(); }}>
-      {entry && <label htmlFor={fieldId} className="pe-float-label">{label}</label>}
+      {floatingLabel && <label htmlFor={fieldId} className="pe-float-label">{label}</label>}
       <input ref={amountRef} id={fieldId} type="text" inputMode="decimal" autoComplete="off"
-        value={receiving ? '' : amount ?? ''} onChange={event => {
+        value={unavailable ? '' : amount ?? ''} onChange={event => {
           stopPresetAmountMotion(event.currentTarget);
           onAmount(event.currentTarget.value);
         }}
-        disabled={receiving} placeholder={placeholder} aria-invalid={!!error || undefined}
+        disabled={unavailable} placeholder={placeholder} aria-invalid={!!error || undefined}
         aria-describedby={[fieldId + '-currency', error && fieldId + '-error'].filter(Boolean).join(' ')} />
-      <button type="button" className="pe-currency-toggle" ref={currencyRef} onClick={onCurrency}
+      <button type="button" className="pe-currency-toggle" data-layout={entry ? 'entry' : undefined} ref={currencyRef} onClick={onCurrency}
         aria-label={'Выбрать валюту, сейчас ' + currency}>
         <span className={'pe-flag ' + (receiving ? 'pe-flag-ge' : 'pe-flag-ru')} aria-hidden="true">
           {receiving && <img src={geFlag} alt="" />}
@@ -68,14 +69,17 @@ export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, er
   </div>;
 }
 
-export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', onSelect, amountRef }) {
+export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', onSelect, amountRef, receiveTarget = false,
+  extended = false }) {
   const receiving = currency === 'GEL';
-  const entry = variant === 'entry' && !receiving;
-  const presets = receiving ? gelPresets : entry ? entryRubPresets : rubPresets;
+  const unavailable = receiving && !receiveTarget;
+  const entry = variant === 'entry' && !unavailable;
+  const presets = receiving ? gelPresets : rubPresets;
+  const visiblePresets = entry && !extended ? presets.slice(0, 3) : presets;
   const current = Number(String(amount).replace(/\s/g, '').replace(',', '.'));
   return <div className="pe-presets" data-layout={entry ? 'entry' : undefined} role="group" aria-label="Быстрые суммы">
-    {presets.map(preset =>
-      <button key={preset} type="button" disabled={receiving} aria-pressed={!receiving && current === preset}
+    {visiblePresets.map(preset =>
+      <button key={preset} type="button" disabled={unavailable} aria-pressed={!unavailable && current === preset}
         onClick={() => {
           if (current !== preset) animatePresetAmount(amountRef?.current);
           onSelect(money.format(preset));
@@ -149,13 +153,14 @@ export function ConditionSwitch({ label, description, checked, onChange }) {
   </label>;
 }
 
-export function CurrencyList({ currency = 'RUB', onSelect, inAmountEditor = false, sendingOnly = false }) {
+export function CurrencyList({ currency = 'RUB', onSelect, inAmountEditor = false, sendingOnly = false, receiveTarget = false }) {
   return <div className="pe-currency-list" role="group" aria-label="Валюта суммы">
     {(sendingOnly ? ['RUB'] : ['RUB', 'GEL']).map(code => {
       const rub = code === 'RUB';
+      const unavailable = !rub && !receiveTarget;
       const notes = [];
-      if (currency === code && (rub || inAmountEditor)) notes.push('Выбрано');
-      if (!rub) notes.push('Расчёт пока недоступен');
+      if (currency === code && (rub || inAmountEditor || receiveTarget)) notes.push('Выбрано');
+      if (unavailable) notes.push('Расчёт пока недоступен');
       const note = notes.join(' · ');
       return <button type="button" className="pe-currency-row" key={code} onClick={() => onSelect(code)}
         aria-pressed={currency === code}>
@@ -163,8 +168,8 @@ export function CurrencyList({ currency = 'RUB', onSelect, inAmountEditor = fals
         <span className="pe-currency-copy">{rub ? 'Отправить рубли' : 'Получить лари'}
           {note && <small>{note}</small>}
         </span>
-        <svg className={rub ? 'pe-row-chevron' : 'pe-alert-icon'} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-          {rub ? <path d="m9 6 6 6-6 6" /> : <>
+        <svg className={unavailable ? 'pe-alert-icon' : 'pe-row-chevron'} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          {!unavailable ? <path d="m9 6 6 6-6 6" /> : <>
             <circle cx="12" cy="12" r="8.5" /><path d="M12 7.75v5.25" /><circle cx="12" cy="16" r=".5" />
           </>}
         </svg>
@@ -185,7 +190,7 @@ export function LariUnavailable({ onCurrency, buttonRef }) {
 }
 
 export function PaperEntry({ value, onChange, onCompare, onBack, error = '', editor = false,
-  subscriptionLimit, banks, sendingOnly = false, canCompare = true }) {
+  subscriptionLimit, banks, sendingOnly = false, canCompare = true, receiveTarget = false }) {
   const formId = useId();
   const [picker, setPicker] = useState(null);
   const currencyRef = useRef(null);
@@ -195,9 +200,10 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
   const amountRef = useRef(null);
   const headingRef = useRef(null);
   const restore = useRef(null);
+  const currencyDrafts = useRef({});
   const currency = value.currency ?? 'RUB';
-  const receiving = currency === 'GEL';
-  const entry = !editor && !receiving;
+  const unavailable = currency === 'GEL' && !receiveTarget;
+  const entry = !editor && !unavailable;
   const fieldVariant = entry ? 'entry' : 'compact';
   const conditions = value.conditions ?? [];
   const canReset = Boolean(value.sender || value.bank || (value.budget ?? '') !== '' || conditions.length || error);
@@ -206,7 +212,10 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
     setPicker(destination);
   }
   function selectCurrency(code) {
-    onChange({ ...value, currency: code });
+    if (receiveTarget && code !== currency) {
+      currencyDrafts.current[currency] = value.budget;
+      onChange({ ...value, currency: code, budget: currencyDrafts.current[code] ?? '' });
+    } else onChange({ ...value, currency: code });
     restore.current.source = 'field';
     setPicker(null);
   }
@@ -220,14 +229,15 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
     }
   }, [picker]);
   useEffect(() => {
-    if (error && !receiving) amountRef.current?.focus();
-  }, [error, receiving]);
+    if (error && !unavailable) amountRef.current?.focus();
+  }, [error, unavailable]);
   function changeCondition(id, checked) {
     const other = conditions.filter(item => item !== id);
     onChange({ ...value, conditions: checked ? [...other, id] : other });
   }
   function resetParameters() {
     stopPresetAmountMotion(amountRef.current);
+    currencyDrafts.current = {};
     onChange({ ...value, sender: null, bank: null, budget: '', conditions: [] });
     const sender = senderRef.current;
     sender.focus({ preventScroll: true });
@@ -243,13 +253,13 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
   if (picker === 'currency') pickerView = <PickerDialog title="Выберите валюту" onClose={() => setPicker(null)}>
     <PaperScreen className="pe-picker"
       pinnedHeader={<PaperHeader title="Выберите валюту" headingRef={headingRef} close onBack={() => setPicker(null)} />}>
-      <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} />
+      <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} receiveTarget={receiveTarget} />
     </PaperScreen>
   </PickerDialog>;
   const heading = <PaperHeader title={editor ? 'Параметры сравнения' : 'Переводы в Грузию'}
       description={editor ? comparisonParametersDescription : 'Сравнение переводов в Грузию'}
       close={editor} onBack={editor ? onBack : undefined} />;
-  const footer = !receiving && <footer className="pe-footer">
+  const footer = !unavailable && <footer className="pe-footer">
     <PaperButton type="submit" form={formId} disabled={!value.bank || !canCompare}>{editor ? 'Применить' : 'Сравнить варианты'}</PaperButton>
     {entry && <PaperButton className="pe-reset" data-block="parameters.reset" disabled={!canReset}
       onClick={resetParameters}>Сбросить</PaperButton>}
@@ -257,17 +267,17 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
   return <><PaperScreen className={'pe-entry' + (editor ? ' pe-editor' : entry ? ' pe-entry-underline' : '')}
     footer={footer} pinnedHeader={heading}>
     <form id={formId} className={editor ? 'pe-form' : 'pe-form pe-primary-fields'}
-      onSubmit={event => { event.preventDefault(); if (!receiving && value.bank && canCompare) onCompare(value); }}>
-      {!receiving && <PaperBankField variant={fieldVariant} kind="sender" bank={value.sender} buttonRef={senderRef}
+      onSubmit={event => { event.preventDefault(); if (!unavailable && value.bank && canCompare) onCompare(value); }}>
+      {!unavailable && <PaperBankField variant={fieldVariant} kind="sender" bank={value.sender} buttonRef={senderRef}
         onClick={() => openPicker('sender', 'sender')} />}
       <div className="pe-field-group">
-        <BudgetField variant={fieldVariant} amount={value.budget} currency={currency} onAmount={budget => onChange({ ...value, budget })}
-          onCurrency={() => openPicker('field')} error={receiving ? '' : error}
+        <BudgetField variant={editor ? 'compact' : 'entry'} amount={value.budget} currency={currency} onAmount={budget => onChange({ ...value, budget })}
+          onCurrency={() => openPicker('field')} error={unavailable ? '' : error} receiveTarget={receiveTarget}
           amountRef={amountRef} currencyRef={currencyRef} />
-        <QuickAmounts amount={value.budget} currency={currency} variant={fieldVariant} amountRef={amountRef}
+        <QuickAmounts amount={value.budget} currency={currency} variant={fieldVariant} amountRef={amountRef} receiveTarget={receiveTarget}
           onSelect={budget => onChange({ ...value, budget })} />
       </div>
-      {receiving ? <LariUnavailable onCurrency={() => openPicker('lari')} buttonRef={lariButtonRef} /> : <>
+      {unavailable ? <LariUnavailable onCurrency={() => openPicker('lari')} buttonRef={lariButtonRef} /> : <>
         <PaperBankField variant={fieldVariant} kind="recipient" bank={banks?.find(item => item.id === value.bank) ?? value.bank}
           buttonRef={recipientRef} onClick={() => openPicker('recipient', 'recipient')} />
         <div className="pe-conditions" data-block="parameters.conditions">

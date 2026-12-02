@@ -56,6 +56,7 @@ export function PaperSort({ value, options, onChange }) {
 
 export function PaperResultRow({ result, onOpen }) {
   const duration = result.listTime ?? result.time;
+  const target = result.requiredRub != null;
   return <button type="button" className="pr-row" data-block="results.method" data-method={result.id}
     onClick={event => onOpen(result.id, event.currentTarget)}>
     <span className="pr-row-icon" aria-hidden="true"><MethodMark method={result.methodId ?? result.id} /></span>
@@ -70,8 +71,8 @@ export function PaperResultRow({ result, onOpen }) {
           <path d="M7 3.5v4 M7 10h.01" stroke="#242924" strokeWidth="1.4" strokeLinecap="round" />
         </svg>}
         {result.amountUnknown ? <span className="pr-visually-hidden">Сумма пока неизвестна</span> : <>
-          <span className="pr-visually-hidden">{result.amountEstimated ? 'Ориентировочно к получению ' : 'К получению '}</span>
-          {result.amount}<span className="pr-visually-hidden"> GEL</span>
+          <span className="pr-visually-hidden">{target ? 'Ориентировочно нужно отправить ' : result.amountEstimated ? 'Ориентировочно к получению ' : 'К получению '}</span>
+          {target ? result.requiredRub : result.amount}<span className="pr-visually-hidden">{target ? ' RUB' : ' GEL'}</span>
         </>}
       </span>
       {hasValue(result.lossPercent) && <span className="pr-loss">
@@ -87,15 +88,16 @@ export function PaperLossNote() {
   </p>;
 }
 
-export function PaperResultList({ results, onOpen }) {
+export function PaperResultList({ results, onOpen, target = false }) {
   return <section className="pr-list" data-block="results.list" aria-label="Список способов перевода">
     <div className="pr-legend">
       <span><strong>{results.length}</strong> {methodForms[plural.select(results.length)]}</span>
-      <span>К получению <strong>GEL</strong></span>
+      <span>{target ? 'Нужно отправить ' : 'К получению '}<strong>{target ? 'RUB' : 'GEL'}</strong></span>
     </div>
     <ol>{results.map(result => <li key={result.id}>
       <PaperResultRow result={result} onOpen={onOpen} />
     </li>)}</ol>
+    {target && <p className="pr-loss-note">Учебная оценка. Минимум сделки может дать сумму выше цели.</p>}
     {results.some(result => hasValue(result.lossPercent)) && <PaperLossNote />}
   </section>;
 }
@@ -135,15 +137,16 @@ export function PaperResults({ parameters, results = [], sort = 'amount', sortOp
   const options = sortOptions ?? (onSort ? Object.keys(sortLabels) : ['amount']);
   const activeSort = options.includes(sort) ? sort : options[0];
   const multiple = results.length > 1;
+  const target = parameters.currency === 'GEL';
   return <PaperScreen className="pr-screen pr-screen-ready"
     pinnedHeader={<PaperHeader title="Варианты перевода"
-      description={multiple ? 'Сравните суммы и сроки' : undefined}
+      description={target ? 'Сравните бюджеты в рублях' : multiple ? 'Сравните суммы и сроки' : undefined}
       onBack={onBack} />}>
     <div className="pr-ready-content">
-      <BankSummary sender={parameters.sender} bank={parameters.bank} budget={parameters.budget} onEdit={onEdit} />
+      <BankSummary sender={parameters.sender} bank={parameters.bank} budget={parameters.budget} currency={parameters.currency} onEdit={onEdit} />
       <div className="pr-comparison">
         {multiple && onSort && <PaperSort value={activeSort} options={options} onChange={onSort} />}
-        <PaperResultList results={results} onOpen={onOpen} />
+        <PaperResultList results={results} onOpen={onOpen} target={target} />
       </div>
     </div>
   </PaperScreen>;

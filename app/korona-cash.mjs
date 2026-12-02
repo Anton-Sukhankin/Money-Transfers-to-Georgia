@@ -41,11 +41,11 @@ export function koronaCashOption(account, cashData) {
       { id: 'pickup', operation: 'cash-pickup', operatorId: 'korona', fee: receiptFee, amountOut: received },
     ],
   });
-  const costRows = [['Бюджет перевода', amountFormat.format(comparison.budget.minor / 100) + ' ₽']];
+  const costRows = [['Бюджет перевода', amountFormat.format(comparison.budget.minor / 100) + ' RUB']];
   if (quote) {
-    costRows.push(['К оплате у оператора', formatted(quote.amountIn) + ' ₽'],
+    costRows.push(['К оплате у оператора', formatted(quote.amountIn) + ' RUB'],
       ['Расчёт оператора на 30.11.2026', formatted(quote.amountOut) + ' GEL'],
-      ['Комиссия оператора за отправку', formatted(quote.fee) + ' ₽']);
+      ['Комиссия оператора за отправку', formatted(quote.fee) + ' RUB']);
   }
   costRows.push(['Получение у оператора',
     receiptFee.value.minor === 0 ? 'Бесплатно' : formatted(receiptFee) + ' ' + receiptFee.value.currency]);

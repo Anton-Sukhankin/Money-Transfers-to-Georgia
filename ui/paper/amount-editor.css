@@ -18,11 +18,12 @@ body:has(.paper-amount-editor[open]) { overflow: hidden; }
 .paper-editor-sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .paper-editor-sheet h2 { margin: 0; font-size: var(--paper-title-size); line-height: 1.5rem; font-weight: 500; }
 .paper-editor-sheet .pe-budget > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.paper-editor-sheet .pe-input-box { padding-inline: 16px 11px; }
-.paper-editor-sheet .pe-input-box[data-disabled] { padding-inline-end: 12px; }
-.paper-editor-sheet .pe-input-box:not([data-disabled]):not([data-error]) { --budget-active-border: #53725f; }
-.paper-editor-sheet .pe-presets { gap: 8px; padding: 0; }
-.paper-editor-sheet .pe-presets button { min-height: 34px; font-size: .9375rem; line-height: 1.3125rem; }
+.paper-editor-sheet .pe-input-box[data-disabled] { padding-inline: 16px 12px; }
+.paper-editor-sheet .pe-presets[data-layout="entry"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  margin-block-start: 4px;
+  padding: 0;
+}
 .paper-editor-sheet .paper-button { min-height: 47px; font-size: .9375rem; }
 .paper-amount-editor[data-picker] {
   overflow: hidden;

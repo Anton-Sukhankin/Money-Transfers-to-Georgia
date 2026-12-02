@@ -125,19 +125,19 @@ export function BankPair({ sender, bank, bankLabel, onEdit, block = 'detail.bank
   </div>;
 }
 
-export function EditableAmount({ budget, onEdit, block = 'detail.bankSummary', joined = false, showEditHint = true }) {
+export function EditableAmount({ budget, currency = 'RUB', onEdit, block = 'detail.bankSummary', joined = false }) {
   return <button type="button" className="paper-summary-amount" data-joined={joined || undefined}
-    data-field="budget" aria-haspopup="dialog" aria-description={showEditHint ? undefined : 'Открыть редактор суммы перевода'}
+    data-field="budget" aria-haspopup="dialog"
     onClick={event => onEdit?.('budget', event.currentTarget)}>
-    <span className="paper-amount-heading"><span>Сумма перевода</span>{showEditHint && <span className="paper-edit">Изменить</span>}</span>
-    <span className="paper-budget-value" data-block={block + '.budget'}><strong>{budget}</strong> <small>RUB</small></span>
+    <span className="paper-amount-heading"><span>{currency === 'GEL' ? 'Сумма к получению' : 'Сумма перевода'}</span><span className="paper-edit">Изменить</span></span>
+    <span className="paper-budget-value" data-block={block + '.budget'}><strong>{budget}</strong> <small>{currency}</small></span>
   </button>;
 }
 
-export function BankSummary({ budget, onEdit, block = 'results.bankSummary', children, ...banks }) {
+export function BankSummary({ budget, currency, onEdit, block = 'results.bankSummary', children, ...banks }) {
   return <div className="paper-summary" data-block={block}>
     <BankPair {...banks} block={block} onEdit={onEdit}
-      senderContent={<EditableAmount budget={budget} block={block} onEdit={onEdit} showEditHint={!children} />}>
+      senderContent={<EditableAmount budget={budget} currency={currency} block={block} onEdit={onEdit} />}>
       {children}
     </BankPair>
   </div>;

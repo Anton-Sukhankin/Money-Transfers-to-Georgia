@@ -31,7 +31,7 @@ const methodDetails = {
     lossAmount: '160,86', reliability: '84',
     receiptPreview: 'Отправка с карты и зачисление на счёт TBC',
     preparationPreview: 'Номер перевода и данные для зачисления',
-    costNote: 'Для перевода 150 000 ₽ разница со справочной суммой составляет 160,86 GEL. Она уже учтена в сумме к получению.',
+    costNote: 'Для перевода 150 000 RUB разница со справочной суммой составляет 160,86 GEL. Она уже учтена в сумме к получению.',
     ...koronaAccountInstructions({ id: 'tbc', label: 'TBC Bank' }),
   },
   usdt: {
@@ -41,7 +41,7 @@ const methodDetails = {
     otherBanks: 'Bank of Georgia, Credo Bank, Liberty Bank, BasisBank',
     receiptPreview: 'Выдача наличных и пополнение счёта',
     preparationPreview: 'Валюта, сумма и место выдачи',
-    costNote: 'Расчёт для 150 000 ₽. Разница с ориентиром уже учтена в сумме к получению. Размер комиссий за покупку USDT, обмен и внесение наличных неизвестен.',
+    costNote: 'Расчёт для 150 000 RUB. Разница с ориентиром уже учтена в сумме к получению. Размер комиссий за покупку USDT, обмен и внесение наличных неизвестен.',
     receipt: [
       ['Покупка USDT в России', 'Отправитель покупает USDT за рубли через P2P.'],
       ['Выдача наличных в Грузии', 'В офисе обменника в Тбилиси или Батуми выдают наличные GEL или USD. Уточните валюту до обмена.'],
@@ -63,7 +63,7 @@ const methodDetails = {
     otherBanks: 'Bank of Georgia, Credo Bank',
     receiptPreview: 'Зачисление рублей и обмен в банке',
     preparationPreview: 'Реквизиты счёта и назначение платежа',
-    costNote: 'Расчёт для 150 000 ₽. Разница с ориентиром уже учтена в сумме к получению. Размер отдельной комиссии за перевод неизвестен.',
+    costNote: 'Расчёт для 150 000 RUB. Разница с ориентиром уже учтена в сумме к получению. Размер отдельной комиссии за перевод неизвестен.',
     receipt: [
       ['На свой счёт в TBC Bank', 'Уточните в Альфа-Банке, доступен ли перевод через корсчёт на ваш рублёвый счёт в TBC. Для зачисления понадобятся реквизиты этого счёта.'],
       ['Обмен после зачисления', 'После зачисления обменяйте рубли на лари в банке. Перед обменом проверьте курс и сумму к получению.'],
@@ -82,8 +82,8 @@ const methodDetails = {
     otherBanks: 'Bank of Georgia, Credo Bank, Liberty Bank, BasisBank',
     receiptPreview: 'Перевод по СБП и зачисление партнёром',
     preparationPreview: 'Сумма, валюта и реквизиты',
-    costNote: 'Для 150 000 ₽ разница курсов уже учтена в сумме к получению. Курс округлён. Размер отдельной комиссии агента неизвестен.',
-    additionalRows: [['Эффективный курс', '0,03053 GEL за 1 ₽'], ['Спред конвертации', '3,2%']],
+    costNote: 'Для 150 000 RUB разница курсов уже учтена в сумме к получению. Курс округлён. Размер отдельной комиссии агента неизвестен.',
+    additionalRows: [['Эффективный курс', '0,03053 GEL за 1 RUB'], ['Спред конвертации', '3,2%']],
     receipt: [
       ['Отправка рублей в России', 'Согласуйте с агентом сумму, валюту и способ зачисления в Грузии. Уточните у него реквизиты для перевода рублей по СБП.'],
       ['Зачисление в Грузии', 'Местный партнёр агента зачисляет лари или доллары. Проверьте поступление в согласованной валюте на своём счёте.'],
@@ -105,7 +105,7 @@ const methodDetails = {
     otherBanks: 'Bank of Georgia, Credo Bank, Liberty Bank, BasisBank',
     receiptPreview: 'Получение по карте или IBAN, конвертация',
     preparationPreview: 'Реквизиты карты или счёта и валюта перевода',
-    costNote: 'Для перевода 150 000 ₽ разница со справочной суммой составляет 242,69 GEL. Она уже учтена в сумме к получению.',
+    costNote: 'Для перевода 150 000 RUB разница со справочной суммой составляет 242,69 GEL. Она уже учтена в сумме к получению.',
     additionalRows: [['Отдельная комиссия', 'Не указана']],
     receipt: [
       ['По номеру карты', 'Проверьте у отправляющего сервиса, поддерживает ли он карту получателя.'],
@@ -134,7 +134,7 @@ export const paperExampleItems = archiveRoutes.map(route => {
         calculation: 'Курс, потери и сумма к получению', receipt: receiptPreview, preparation: preparationPreview,
       },
       costRows: [
-        ['Справочный курс НБГ', '0,031542 GEL за 1 ₽'],
+        ['Справочный курс НБГ', '0,031542 GEL за 1 RUB'],
         ['По справочному курсу', '4 731,30 GEL'],
         ...additionalRows,
       ],
@@ -159,13 +159,13 @@ export function orderedExampleItems(order) {
 const supplemental = {
   usdt: { amount: '4 628,17', lossAmount: '84,83', rate: '0,03085', spread: '1,8%' },
   korona: { amount: '4 552,76', lossAmount: '160,24', rate: '0,03035', spread: '3,4%' },
-  iban: { amount: '4 471,25', lossAmount: '241,75', rate: '0,03007', spread: '4,3%', fee: '1 300 ₽' },
+  iban: { amount: '4 471,25', lossAmount: '241,75', rate: '0,03007', spread: '4,3%', fee: '1 300 RUB' },
 };
 
 export const paperSupplementItems = paperExampleItems.filter(item => supplemental[item.id]).map(item => {
   const sample = supplemental[item.id];
   const costRows = [
-    ['Эффективный курс', sample.rate + ' GEL за 1 ₽'],
+    ['Эффективный курс', sample.rate + ' GEL за 1 RUB'],
     ['Спред конвертации', sample.spread],
   ];
   if (sample.fee) costRows.push(['Комиссия банка РФ', sample.fee]);
@@ -176,7 +176,7 @@ export const paperSupplementItems = paperExampleItems.filter(item => supplementa
         ? { ...item.detail.actionDescriptions, calculation: 'Курс, комиссия, потери и итог в лари' }
         : item.detail.actionDescriptions,
       lossLabel: sample.fee ? 'Общие потери' : 'Разница с ориентиром',
-      costNote: sample.fee ? 'Расчёт для бюджета 150 000 ₽.' : 'Расчёт для бюджета 150 000 ₽. Сумма к получению уже учитывает спред.',
+      costNote: sample.fee ? 'Расчёт для бюджета 150 000 RUB.' : 'Расчёт для бюджета 150 000 RUB. Сумма к получению уже учитывает спред.',
     },
   };
 });

@@ -38,13 +38,14 @@ function BankRow({ field, id, onEdit }) {
 }
 
 function PurchaseParameters({ parameters, onEdit, children }) {
+  const target = parameters.currency === 'GEL';
   return <div className="usdt-purchase" data-block="offers.context">
     <div className="usdt-sender-group">
       <BankRow field="sender" id={parameters.sender} onEdit={onEdit} />
       <button type="button" className="paper-summary-amount" data-field="budget" aria-haspopup="dialog"
         onClick={event => onEdit('budget', event.currentTarget)}>
-        <span className="paper-amount-heading">Бюджет на покупку<span className="paper-edit">Изменить</span></span>
-        <span className="paper-budget-value"><strong>{parameters.budget}</strong><small>₽</small></span>
+        <span className="paper-amount-heading">{target ? 'Сумма к получению' : 'Бюджет на покупку'}<span className="paper-edit">Изменить</span></span>
+        <span className="paper-budget-value"><strong>{parameters.budget}</strong><small>{target ? 'GEL' : 'RUB'}</small></span>
       </button>
     </div>
     {children}
@@ -56,13 +57,16 @@ export function UsdtOffers({ parameters, catalog, onOpen, onBack, onEdit }) {
   return <PaperScreen className="pd-screen usdt-catalog"
     pinnedHeader={<PaperHeader title="Выбор объявления" description="Покупка USDT за рубли" onBack={onBack} />}>
     <PurchaseParameters parameters={parameters} onEdit={onEdit} />
+    {parameters.currency === 'GEL' && offers[0] && <p className="pd-time">
+      Бюджет на покупку ≈ {offers[0].budget} RUB
+    </p>}
     {status === 'ready' ? <section className="usdt-list" aria-label="Подходящие объявления">
       <div className="usdt-list-head"><span>{offers.length} {offerNouns[plural.select(offers.length)]}</span><span>Сколько купите</span></div>
       {offers.map(offer => <button type="button" key={offer.id} className="usdt-list-row" data-offer={offer.id}
         onClick={event => onOpen(offer.id, event.currentTarget)}>
         <ProviderMark id={offer.platformId} />
         <span className="usdt-offer-column"><strong>{offer.platform}</strong><small>{offer.seller}</small></span>
-        <span className="usdt-offer-column usdt-offer-price"><strong>{offer.amount} USDT</strong><small>{offer.price} ₽ за 1 USDT</small></span>
+        <span className="usdt-offer-column usdt-offer-price"><strong>{offer.amount} USDT</strong><small>{offer.price} RUB за 1 USDT</small></span>
       </button>)}
     </section> : <div role="status" className="usdt-empty"><PaperNotice>{message}</PaperNotice></div>}
   </PaperScreen>;
@@ -84,10 +88,9 @@ function OfferDialog({ panel, offer, form, route, onClose }) {
     trigger={trigger} onClose={onClose} />;
   const description = offer.platform + ' · ' + offer.seller;
   const amount = route.amount ? route.amount + ' GEL' : 'Сумма пока неизвестна';
-  return <PaperDialog title={titles[type]} context={type === 'terms' ? undefined : description}
+  return <PaperDialog title={titles[type]} context={description}
     trigger={trigger} onDismiss={onClose}>
     {type === 'terms' && <div className="usdt-terms" data-block="offers.details">
-      <strong>{description}</strong>
       {route.termsGroups.map(group => <QuoteRows key={group.title} {...group} />)}
       <div className="usdt-seller-terms"><small>Условие продавца</small>{route.sellerTerms || 'Не передано'}</div>
     </div>}
@@ -135,7 +138,7 @@ export function UsdtDetail({ offer, parameters, form, onForm, onChangeOffer, onE
             <span className="paper-edit">Изменить</span>
           </span>
           <span className="usdt-chosen-quote"><span className="paper-budget-value"><strong>{offer.amount}</strong><small>USDT</small></span>
-            <span><strong>{offer.price} ₽</strong> за 1 USDT</span></span>
+            <span><strong>{offer.price} RUB</strong> за 1 USDT</span></span>
         </button>
         <button type="button" className="usdt-open-terms" aria-haspopup="dialog" onClick={event => open('terms',event.currentTarget)}>
           Условия объявления<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -144,7 +147,7 @@ export function UsdtDetail({ offer, parameters, form, onForm, onChangeOffer, onE
         </button>
       </div>
     </PurchaseParameters>
-    <ReceiptFormControl selected={form} onChange={onForm} />
+    {onForm && <ReceiptFormControl selected={form} onChange={onForm} />}
     <div className="paper-transfer-stage usdt-destination" data-stage="bank" data-joined="true">
       {cash ? <button type="button" className="paper-bank-row" aria-haspopup="dialog" onClick={event => open('offices',event.currentTarget)}>
         <PickupMark />
@@ -152,7 +155,8 @@ export function UsdtDetail({ offer, parameters, form, onForm, onChangeOffer, onE
         <span className="paper-edit">Выбрать</span>
       </button> : <BankRow field="bank" id={parameters.bank} onEdit={onEdit} />}
       <PaperAmountCard method="usdt" quoteLabel={route.resultLabel} amount={route.amount} amountUnknown={!route.amount}
-        time={route.timing} />
+        time={route.timing} requiredRub={parameters.currency === 'GEL' ? offer.budget : undefined}
+        onEdit={trigger => onEdit('receipt', trigger, route.amount)} />
     </div>
     {route.reason && <PaperNotice>{route.reason}</PaperNotice>}
     <div className="pd-actions">{['calculation','receipt','preparation'].map((type,index) =>

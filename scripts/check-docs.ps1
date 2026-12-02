@@ -7,6 +7,7 @@ $projectRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $rootPrefix = $projectRoot + [System.IO.Path]::DirectorySeparatorChar
 $failures = [System.Collections.Generic.List[string]]::new()
 $localLinkCount = 0
+$documentAnchors = @{}
 
 function Resolve-ProjectPath([string]$BaseDirectory, [string]$RelativePath) {
     if ([System.IO.Path]::IsPathRooted($RelativePath)) {
@@ -18,6 +19,34 @@ function Resolve-ProjectPath([string]$BaseDirectory, [string]$RelativePath) {
         throw "Path leaves the repository: $RelativePath"
     }
     return $resolvedPath
+}
+
+function Remove-MarkdownCodeBlocks([string]$Markdown) {
+    return [regex]::Replace($Markdown, '(?ms)^```[^\r\n]*\r?\n.*?^```\s*$', '')
+}
+
+function Get-DocumentAnchors([string]$Path) {
+    if (-not $documentAnchors.ContainsKey($Path)) {
+        $markdown = Remove-MarkdownCodeBlocks (Get-Content -LiteralPath $Path -Raw -Encoding UTF8)
+        $anchors = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        foreach ($anchor in [regex]::Matches($markdown, '\bid\s*=\s*["''](?<id>[^"'']+)["'']')) {
+            [void]$anchors.Add($anchor.Groups['id'].Value)
+        }
+        $headings = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+        foreach ($heading in [regex]::Matches($markdown, '(?m)^ {0,3}#{1,6}[ \t]+(?<title>[^\r\n]+)')) {
+            $title = $heading.Groups['title'].Value.Trim().ToLowerInvariant()
+            $slug = ($title -replace '[^\p{L}\p{M}\p{N}_\s-]', '') -replace '\s', '-'
+            $id = $slug
+            $suffix = 0
+            while (-not $headings.Add($id)) {
+                $suffix++
+                $id = "$slug-$suffix"
+            }
+        }
+        $anchors.UnionWith($headings)
+        $documentAnchors[$Path] = $anchors
+    }
+    return ,$documentAnchors[$Path]
 }
 
 function Get-StreamSha256([System.IO.Stream]$Stream) {
@@ -32,13 +61,13 @@ function Get-StreamSha256([System.IO.Stream]$Stream) {
 
 # All current project Markdown uses inline links. External URLs are not fetched.
 $markdownFiles = @(Get-ChildItem -LiteralPath $projectRoot -File -Filter '*.md')
-foreach ($subdirectory in @('docs', 'sources', 'prototype', 'app')) {
+foreach ($subdirectory in @('docs', 'sources', 'prototype', 'app', '.agents/skills')) {
     $markdownFiles += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot $subdirectory) -Recurse -File -Filter '*.md')
 }
 $linkPattern = '!?\[[^\]\r\n]*\]\((?<target><[^>]+>|[^\s)]+)(?:\s+"[^"]*")?\)'
 foreach ($markdownFile in $markdownFiles) {
     $markdownText = Get-Content -LiteralPath $markdownFile.FullName -Raw -Encoding UTF8
-    $markdownText = [regex]::Replace($markdownText, '(?ms)^```[^\r\n]*\r?\n.*?^```\s*$', '')
+    $markdownText = Remove-MarkdownCodeBlocks $markdownText
     foreach ($link in [regex]::Matches($markdownText, $linkPattern)) {
         $target = $link.Groups['target'].Value.Trim([char[]]'<>')
         if ($target -match '^[a-zA-Z][a-zA-Z0-9+.-]*:|^//') { continue }
@@ -59,10 +88,8 @@ foreach ($markdownFile in $markdownFiles) {
                 if ([System.IO.Path]::GetExtension($destination) -ne '.md') {
                     throw "Cannot validate fragment on a non-Markdown target: $target"
                 }
-                $destinationText = Get-Content -LiteralPath $destination -Raw -Encoding UTF8
-                $explicitAnchor = '\bid\s*=\s*["'']' + [regex]::Escape($fragment) + '["'']'
-                if (-not [regex]::IsMatch($destinationText, $explicitAnchor)) {
-                    throw "Missing explicit anchor: $target"
+                if (-not (Get-DocumentAnchors $destination).Contains($fragment)) {
+                    throw "Missing anchor: $target"
                 }
             }
         }

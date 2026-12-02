@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { checkLocationMap } from './check-location-map.mjs';
+import { parseBudget } from './model.mjs';
 import { checkDialogContext, checkPickupMark, checkPayoutArt, checkReceiptSpacing, checkUsdtFlow } from './check-usdt-flow.mjs';
 
 const base = process.env.PROTOTYPE_URL || 'http://127.0.0.1:6419';
@@ -215,7 +216,7 @@ try {
     }
     assert.ok(await button('Сравнить варианты').isEnabled());
     await button('Выбрать валюту, сейчас RUB').click();
-    assert.equal(await button('Получить лари').count(), 0);
+    assert.ok(await button('Получить лари').isVisible());
     await button('Закрыть').click();
     await page.getByRole('switch', { name: /Перевод ночью/ }).check();
     await field.fill('');
@@ -539,9 +540,9 @@ try {
     await phone.getByRole('button', { name: /^Расчёт суммы/ }).click();
     const verifiedCash = await calculation.innerText();
     await checkDialogContext(calculation, 'Золотая Корона');
-    assert.match(verifiedCash, /К оплате у оператора\s+149\s995 ₽/);
+    assert.match(verifiedCash, /К оплате у оператора\s+149\s995\sRUB/);
     assert.match(verifiedCash, /Расчёт оператора на 30\.11\.2026\s+4\s636 GEL/);
-    assert.match(verifiedCash, /Комиссия оператора за отправку\s+0 ₽/);
+    assert.match(verifiedCash, /Комиссия оператора за отправку\s+0\sRUB/);
     assert.match(verifiedCash, /Получение у оператора\s+Бесплатно/);
     assert.match(verifiedCash, /К выдаче наличными\s+Сумма пока неизвестна/);
     await calculation.getByRole('button', { name: 'Закрыть' }).click();
@@ -726,6 +727,76 @@ try {
       await edit(); await noOverflow();
     }
   });
+  await check('Желаемая сумма в лари, бюджет в рублях и покупка USDT', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(base);
+    await entryBank('sender').click();
+    await choose('Альфа-Банк');
+    await selectRecipient();
+    await field.fill('150000');
+    await button('Выбрать валюту, сейчас RUB').click();
+    await button('Получить лари').click();
+    const target = page.getByRole('textbox', { name: 'Сумма к получению' });
+    assert.equal(await target.inputValue(), '');
+    await target.fill('3000');
+    await button('Выбрать валюту, сейчас GEL').click();
+    await button('Отправить рубли').click();
+    assert.equal(await field.inputValue(), '150000');
+    await button('Выбрать валюту, сейчас RUB').click();
+    await button('Получить лари').click();
+    assert.equal(await target.inputValue(), '3000');
+    await start();
+    await rows.first().waitFor();
+    assert.equal(await rows.count(), 5);
+    const budgets = await rows.locator('.pr-amount').allTextContents();
+    const minorUnits = budgets.map(text => parseBudget(text.match(/[\d\s\u00a0]+,\d{2}/u)?.[0]));
+    assert.ok(minorUnits.every(Number.isSafeInteger));
+    assert.deepEqual(minorUnits, [...minorUnits].sort((a, b) => a - b));
+    await page.locator('.pr-row[data-method="usdt"]').click();
+    await page.getByRole('heading', { name: 'Выбор объявления' }).waitFor();
+    assert.equal(await page.locator('.usdt-list-row').count(), 1);
+    await page.locator('.usdt-list-row').click();
+    await page.getByText(/Нужно отправить ≈/).waitFor();
+    await page.locator('button[data-field="budget"]').click();
+    const draft = page.getByRole('dialog', { name: 'Изменить сумму' });
+    assert.match(await draft.getByRole('textbox', { name: 'Сумма к получению' }).inputValue(), /^3\s000$/);
+    await draft.getByRole('textbox', { name: 'Сумма к получению' }).fill('4200');
+    await draft.getByRole('button', { name: 'Применить' }).click();
+    await page.getByText(/Нужно отправить ≈/).waitFor();
+    assert.match(await page.locator('button[data-field="budget"]').innerText(), /4\s200/);
+  });
+
+  await check('Отдельные маршруты мобильного просмотра полигонов', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const views = {
+      playground: 'playgrounds/',
+      flow: 'playgrounds/results/',
+      banks: 'playgrounds/banks/',
+      currency: 'playgrounds/results/',
+      conditions: 'playgrounds/results/',
+      budget: 'playgrounds/results/',
+      results: 'playgrounds/results-variants/',
+      detail: 'playgrounds/detail-variants/',
+    };
+    const phone = page.frameLocator('#page');
+    const device = page.getByRole('combobox', { name: 'Устройство' });
+    for (const [view, path] of Object.entries(views)) {
+      const url = new URL('/phone/lab.html', base);
+      url.searchParams.set('view', view);
+      url.searchParams.set('device', 'galaxy-s8');
+      await page.goto(url.href);
+      await phone.locator('main').first().waitFor();
+      assert.equal(await phone.locator('body').evaluate(body => body.ownerDocument.location.pathname), '/' + path);
+      assert.equal(await device.inputValue(), 'galaxy-s8');
+      assert.equal(await page.getByRole('combobox', { name: 'Набор данных' }).count(), 0);
+    }
+    const frameUrl = await page.locator('#page').getAttribute('src');
+    await device.selectOption('google-pixel-6-pro');
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'detail');
+    assert.equal(new URL(page.url()).searchParams.get('device'), 'google-pixel-6-pro');
+    assert.equal(await page.locator('#page').getAttribute('src'), frameUrl);
+  });
+
   assert.deepEqual(errors, []);
   await writeFile('prototype/evidence/paper-flow.json', JSON.stringify({ browser: await browser.version(), checks }, null, 2) + '\n');
 } finally {

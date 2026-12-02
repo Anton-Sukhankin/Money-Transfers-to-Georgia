@@ -7,7 +7,6 @@
   --field-border: 1px solid #858c85;
   --field-label-weight: 500;
   --field-group-gap: 24px;
-  --currency-fill: #e3e3e3;
   --currency-radius: 8px;
 }
 .paper-ui.pe-entry-underline .pe-form { --field-group-gap: 32px; }
@@ -144,10 +143,22 @@
 }
 .paper-ui .pe-budget[data-layout="entry"] input:not(:focus)::placeholder,
 .paper-ui .pe-bank-field[data-layout="entry"] [data-placeholder] { color: var(--paper-ink); }
-.paper-ui .pe-budget[data-layout="entry"] .pe-currency-toggle {
-  padding-inline: 12px 0;
-  background-color: #ededed;
+.paper-ui .pe-currency-toggle[data-layout="entry"] {
+  padding-inline: 8px 0;
+  background-color: transparent;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.125rem;
 }
+.paper-ui .pe-currency-toggle[data-layout="entry"] .pe-flag {
+  flex: none;
+  width: 19px;
+  height: 20px;
+  border: 2px solid #606060;
+  border-radius: 4px;
+}
+.paper-ui .pe-currency-toggle[data-layout="entry"] .pe-flag-ge { background-color: #fff; }
+.paper-ui .pe-currency-toggle[data-layout="entry"] .pe-flag-ge img { object-fit: contain; }
 .paper-ui .pe-bank-field[data-layout="entry"] button:focus-visible { outline-offset: -3px; }
 .paper-ui .pe-bank-field[data-layout="entry"] button { padding-block: 8px; }
 .pe-bank-copy { flex: 1; display: grid; min-width: 0; gap: 4px; }
@@ -176,9 +187,7 @@
   .pe-bank-copy[data-filled] .pe-bank-choice { animation: pe-bank-appear 180ms ease-out; }
   @keyframes pe-bank-appear { from { opacity: 0; } to { opacity: 1; } }
 }
-.paper-ui.pe-entry-underline .pe-field-group,
-.paper-ui.pe-entry-underline .pe-bank-field { margin-inline: 0; }
-.paper-ui.pe-entry-underline .pe-presets[data-layout="entry"] { padding-inline: var(--pe-entry-inline-inset); }
+.paper-ui.pe-entry-underline .pe-presets[data-layout="entry"] { padding-inline: 0; }
 @media (forced-colors: active) {
   .paper-ui .pe-budget[data-layout="entry"] .pe-input-box:has(> input:focus) {
     outline: 2px solid Highlight;
@@ -230,6 +239,7 @@
 .paper-screen > .pe-banks:first-child,
 .paper-screen > .pe-conditions:first-child { margin-top: 0; }
 .paper-ui .pe-currency-row { display: flex; align-items: center; gap: 12px; min-height: 80px; width: 100%; padding: 12px 0; text-align: left; border: 0; color: var(--paper-ink); background: none; font: inherit; cursor: pointer; }
+.paper-ui .pe-currency-row:not(:last-child) { border-bottom: 1px solid #d3d4d0; }
 .paper-ui .pe-currency-symbol { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--paper-surface); color: var(--paper-ink); font-size: 1.375rem; }
 .paper-ui .pe-currency-copy { flex: 1; display: grid; gap: 3px; font-size: 0.9375rem; line-height: 1.25rem; font-weight: 500; }
 .paper-ui .pe-currency-copy small { color: var(--paper-status-text); font-size: 0.9375rem; line-height: 1.125rem; font-weight: 400; }

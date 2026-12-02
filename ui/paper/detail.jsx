@@ -15,16 +15,20 @@ const sections = {
 
 const hasValue = value => value !== null && value !== undefined && value !== '';
 
-export function PaperAmountCard({ method, amount, amountUnknown, quoteLabel = 'К получению', time, timingNote, lossAmount, lossPercent, reliability }) {
+export function PaperAmountCard({ method, amount, amountUnknown, quoteLabel = 'К получению', time, timingNote, lossAmount, lossPercent, reliability,
+  requiredRub, onEdit }) {
   return <section className="pd-amount" aria-label="Сводка перевода">
     <div className="pd-quote" data-block="detail.quote">
       <div>
         <div className="pd-amount-heading">
           <div className="pd-amount-label">{quoteLabel}</div>
+          {onEdit && <button type="button" data-field="receipt" className="paper-edit pd-edit-amount" aria-haspopup="dialog"
+            aria-label="Изменить сумму к получению" onClick={event => onEdit(event.currentTarget)}>Изменить</button>}
           {method && <MethodMark method={method} payout className="pd-method-mark" />}
         </div>
         {amountUnknown ? <p className="pd-time">Сумма пока неизвестна</p>
           : <p className="pd-money">{amount} <small>GEL</small></p>}
+        {requiredRub && <p className="pd-time">Нужно отправить ≈ {requiredRub} RUB</p>}
         {time && <div className="pd-time pd-receipt-time">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
             <circle cx="9" cy="9" r="6.45" />
@@ -228,6 +232,7 @@ export function PaperDetail({ item, parameters, onBack, onEdit, onExternal, init
   receiptForm, onReceiptForm }) {
   const [opened, setOpened] = useState(() => sections[initialPanel] ? { item, type: initialPanel } : null);
   const panel = opened?.item === item ? opened.type : null;
+  const method = item.methodId ?? item.id;
   const detail = item.detail || {};
   const openPanel = (type, trigger) => setOpened({ item, type, trigger });
   const closePanel = () => setOpened(null);
@@ -236,13 +241,14 @@ export function PaperDetail({ item, parameters, onBack, onEdit, onExternal, init
     onContinue={event => onExternal ? onExternal(item.id) : openPanel('provider', event.currentTarget)} />;
   const heading = <PaperHeader title={item.name} description={detail.subtitle || item.description} onBack={onBack} />;
   return <PaperScreen className="pd-screen" data-method={item.id} footer={footer} pinnedHeader={heading}>
-    <BankSummary sender={parameters.sender} bank={parameters.bank} budget={parameters.budget}
+    <BankSummary sender={parameters.sender} bank={parameters.bank} budget={parameters.budget} currency={parameters.currency}
       betweenStages={onReceiptForm && <ReceiptFormControl selected={receiptForm} onChange={onReceiptForm} />}
       pickup={detail.pickupDirectory && <PickupLocation place={detail.pickupDirectory.city} onOpen={openPanel} />}
       onEdit={onEdit} block="detail.bankSummary">
-      <PaperAmountCard method={item.methodId ?? item.id} amount={item.amount} amountUnknown={item.amountUnknown}
+      <PaperAmountCard method={method} amount={item.amount} amountUnknown={item.amountUnknown}
         quoteLabel={detail.quoteLabel} time={item.time ?? item.evaluation?.duration?.reason} timingNote={detail.timingNote}
-        lossAmount={item.lossAmount} lossPercent={item.lossPercent} reliability={item.reliability} />
+        lossAmount={item.lossAmount} lossPercent={item.lossPercent} reliability={item.reliability} requiredRub={item.requiredRub}
+        onEdit={method !== 'interbank' && onEdit ? trigger => onEdit('receipt', trigger, item.amount) : undefined} />
     </BankSummary>
     {detail.resultNotice && <PaperNotice>{detail.resultNotice}</PaperNotice>}
     <div className="pd-actions">
@@ -256,7 +262,7 @@ export function PaperDetail({ item, parameters, onBack, onEdit, onExternal, init
       renderMark={point => <BankMark bank={point.bank} />} emptyText="Пункт выдачи не найден"
       onClose={closePanel} trigger={opened.trigger} />}
     {panel && panel !== 'pickup' && <PaperDialog title={sections[panel]?.title || 'Перейти к обмену'}
-      context={(item.methodId ?? item.id) === 'korona' && sections[panel] ? 'Золотая Корона' : undefined}
+      context={method === 'korona' && sections[panel] ? 'Золотая Корона' : undefined}
       onDismiss={closePanel} trigger={opened.trigger}>
       {panel === 'calculation' && <PaperCalculation item={item} />}
       {panel === 'receipt' && <PaperReceipt items={detail.receipt} link={detail.receiptLink} layout={detail.receiptLayout} />}

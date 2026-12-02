@@ -19,12 +19,16 @@ function Specimen({ children }) {
   return <div className="paper-ui paper-specimen" style={frame}>{children}</div>;
 }
 
-function SupplementalDetailExample({ item }) {
+function SupplementalDetailExample({ item, initialPanel }) {
   const [selected, setSelected] = useState(item);
   const [field, setField] = useState(null);
   const [nextFlow, setNextFlow] = useState(null);
-  function apply(value) {
+  function apply(value, currency) {
     setField(null);
+    if (field === 'receipt') {
+      setNextFlow({ initialScreen: 'results', initialParameters: { ...params, budget: value, currency } });
+      return;
+    }
     if (String(value).replace(/\s/g, '') !== String(params[field]).replace(/\s/g, '')) {
       setNextFlow({ initialScreen: 'results', initialParameters: { ...params, [field]: value } });
     }
@@ -34,11 +38,14 @@ function SupplementalDetailExample({ item }) {
     selected={params[field]} onConfirm={apply} onClose={() => setField(null)} />;
   return <>
     {selected
-      ? <PaperDetail item={selected} parameters={params} onBack={() => setSelected(null)} onEdit={setField} />
+      ? <PaperDetail item={selected} parameters={params} onBack={() => setSelected(null)} onEdit={setField}
+          initialPanel={initialPanel} />
       : <PaperResults parameters={params} results={paperSupplementItems} onEdit={setField}
           onOpen={id => setSelected(paperSupplementItems.find(quote => quote.id === id))}
           onBack={() => setNextFlow({ initialScreen: 'entry', initialParameters: params })} />}
     {field === 'budget' && <AmountEditor budget={params.budget} onApply={apply} onClose={() => setField(null)} />}
+    {field === 'receipt' && <AmountEditor budget={selected.amount} initialCurrency="GEL" receiveTarget
+      onApply={apply} onClose={() => setField(null)} />}
   </>;
 }
 
@@ -65,8 +72,7 @@ export const CrownReceipt = methodStory('korona', 'Золотая Корона �
 export const CrownPreparation = methodStory('korona', 'Золотая Корона · Что подготовить', 'preparation');
 export const CashDialogResult = {
   name: 'Золотая Корона · Расчёт выдачи наличными',
-  render: () => <PaperDetail item={referenceComparison(params).koronaForms.cash} parameters={params}
-    initialPanel="calculation" />,
+  render: () => <SupplementalDetailExample item={referenceComparison(params).koronaForms.cash} initialPanel="calculation" />,
 };
 
 export const Agent = methodStory('agent', 'Платёжный агент');
@@ -93,11 +99,22 @@ export const CurrentUsdt = { name: 'USDT · снимок 26 ноября', rende
 export const CurrentCrown = { name: 'Корона · снимок 26 ноября', render: () => <SupplementalDetailExample item={paperSupplementItems[1]} /> };
 export const CurrentCard = { name: 'Карта или IBAN · снимок 26 ноября с комиссией банка РФ', render: () => <SupplementalDetailExample item={card} /> };
 
+function AmountExample({ amount, ...props }) {
+  const [editing, setEditing] = useState(false);
+  const [comparison, setComparison] = useState(null);
+  if (comparison) return <PaperFlow reference initialScreen="results" initialParameters={comparison} />;
+  return <Specimen>
+    <PaperAmountCard amount={amount} {...props} onEdit={() => setEditing(true)} />
+    {editing && <AmountEditor budget={amount} initialCurrency="GEL" receiveTarget onClose={() => setEditing(false)}
+      onApply={(budget, currency) => setComparison({ ...params, budget, currency })} />}
+  </Specimen>;
+}
+
 export const Amount = {
   name: 'Сводка перевода',
   args: { method: korona.id, amount: korona.amount, quoteLabel: korona.detail.quoteLabel, time: korona.time,
     lossAmount: korona.lossAmount, lossPercent: korona.lossPercent, reliability: korona.reliability },
-  render: args => <Specimen><PaperAmountCard {...args} /></Specimen>,
+  render: args => <AmountExample {...args} />,
 };
 export const Metrics = {
   name: 'Потери и надёжность',

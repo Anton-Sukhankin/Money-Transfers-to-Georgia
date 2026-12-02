@@ -8,6 +8,28 @@ import { getUsdtOffers, getUsdtDetail } from './usdt-offers.mjs';
 import { readNbgSnapshot } from '../scripts/check-route-sources.mjs';
 
 const params = { bank: 'tbc', sender: 'alfa', currency: 'RUB', budget: '150000', conditions: [] };
+
+test('Учебный бюджет от суммы в GEL согласован с прямым расчётом и лимитами USDT', () => {
+  const query = { ...params, currency: 'GEL', budget: '1000' };
+  const modes = { mode: 'complete', view: 'methods' };
+  const snapshot = routeDataComparison(query, modes);
+  assert.equal(snapshot.state, 'ready');
+  assert.equal(snapshot.results.length, 5);
+  assert.equal(snapshot.parameters.currency, 'GEL');
+  assert.equal(snapshot.koronaForms.account.requiredRubMinor, 3281960);
+  assert.equal(snapshot.koronaForms.cash.requiredRubMinor, 3333334);
+  assert.equal(snapshot.usdtTargetOffer.budgetMinor, 5000078);
+  for (const result of [...snapshot.results, snapshot.koronaForms.cash]) {
+    assert.ok(parseBudget(result.amount) >= 100000);
+    assert.equal(result.evaluation.comparison.budget.minor, result.requiredRubMinor);
+  }
+  const partial = routeDataComparison(query, { ...modes, mode: 'partial' });
+  assert.equal(partial.koronaForms, undefined);
+  assert.equal(partial.results.find(item => item.id === 'korona').requiredRubMinor, 3333334);
+  assert.equal(routeDataComparison(query, { ...modes, mode: 'verified' }).state, 'unsupported');
+  assert.equal(routeDataComparison({ ...query, conditions: ['night'] }, modes).state, 'unsupported');
+  assert.equal(routeDataComparison({ ...query, budget: '20000' }, modes).results.some(item => item.id === 'usdt'), false);
+});
 const accountRoute = createRoute({ methodId: 'test', channel: 'transfer', recipientId: 'tbc', delivery: 'account' });
 const comparison = { budget: { minor: 15000000, currency: 'RUB' }, dataMode: 'verified', calculatedAt: '2026-12-01T06:00:00Z' };
 const source = { kind: 'test', reference: 'control' };
@@ -53,7 +75,7 @@ test('Пять способов, два бюджета и разный уров�
 });
 
 test('Валюту, бюджет, банк и условия проверяем до выбора источника', () => {
-  for (const change of [{ currency: 'GEL' }, { currency: null }, { budget: '-1' }, { budget: '0' }, { budget: '150000.001' }]) {
+  for (const change of [{ currency: 'USD' }, { currency: null }, { budget: '-1' }, { budget: '0' }, { budget: '150000.001' }]) {
     const wrong = { ...params, ...change };
     for (const mode of ['verified', 'partial', 'complete']) {
       for (const view of ['withdrawal', 'methods']) {

@@ -4,6 +4,30 @@ export const devices = [
   { id: 'google-pixel-6-pro', name: 'Pixel 6 Pro', width: 412 },
 ];
 
+export function mountDevicePreview(page, onScale) {
+  const device = document.querySelector('#device');
+  const stage = document.querySelector('.phone-stage');
+  const shell = document.querySelector('.device');
+  const requestedDevice = new URLSearchParams(location.search).get('device');
+
+  for (const model of devices) device.add(new Option(model.name + ' · ' + model.width + ' px', model.id));
+  if (devices.some(model => model.id === requestedDevice)) device.value = requestedDevice;
+
+  function updateDevice() {
+    const url = new URL(location.href);
+    url.searchParams.set('device', device.value);
+    history.replaceState(null, '', url);
+    shell.className = 'device device-' + device.value;
+    const model = devices.find(item => item.id === device.value);
+    document.title = page.title + ' · ' + model.name;
+  }
+
+  device.addEventListener('change', updateDevice);
+  updateDevice();
+  syncDeviceBackdrop(page.parentElement);
+  fitDeviceToStage(stage, shell, onScale);
+}
+
 // The simulated system bar lives outside the app iframe, beyond its native ::backdrop.
 export function syncDeviceBackdrop(screen) {
   let observer;

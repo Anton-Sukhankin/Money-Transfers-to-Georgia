@@ -33,6 +33,7 @@
 - числовой пример и неизвестные правила — [calculation.md](docs/calculation.md);
 - функциональная архитектура и технические решения — [architecture.md](docs/architecture.md);
 - происхождение доказательств — [sources/README.md](sources/README.md);
+- локальный запуск, маршруты и проверки — [app/README.md](app/README.md#device-preview). Исходники приложения находятся в `app/`, компоненты светлого пути — в `ui/paper/`, истории — в `catalog/`. Статический выпуск в `app/dist/` обновляется сборкой;
 - аналитика согласованного и подготовка прототипа — [prototype/README.md](prototype/README.md);
 - основания и приёмка дизайн-системы — [правила](docs/design-system.md), привязки светлых слоёв к React и превью — [реестр компонентов](docs/paper-components.md), задачи библиотеки и Storybook — [первый план](prototype/design-system-plan.md);
 - объём прототипа — [задание](prototype/brief.md), задачи приложения после приёмки библиотеки — [второй план](prototype/plan.md); перед началом проверяй [состояние перехода](prototype/design-system-plan.md#gate);

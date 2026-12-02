@@ -178,11 +178,11 @@
       "story": "paper-entry--parameters",
       "selector": ".pe-bank-field button",
       "paper": [
-        400,
+        384,
         70
       ],
       "browser": [
-        400,
+        384,
         70
       ]
     },
@@ -202,11 +202,11 @@
       "story": "paper-entry--parameters",
       "selector": ".pe-input-box",
       "paper": [
-        400,
+        384,
         70
       ],
       "browser": [
-        400,
+        384,
         70
       ]
     },

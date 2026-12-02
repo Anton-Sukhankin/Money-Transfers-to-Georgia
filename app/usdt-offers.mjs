@@ -1,9 +1,9 @@
-import { banks, parseBudget, parseRubBudget } from './model.mjs';
+import { banks, parseBudget, parseRubBudget, rublesForReceipt } from './model.mjs';
 import { archiveRoutes } from './playgrounds/results/tbc-example.mjs';
 
 const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const fixed = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const money = minor => number.format(minor / 100) + ' ₽';
+const rubles = minor => number.format(minor / 100) + ' RUB';
 const usdt = minor => number.format(minor / 100) + ' USDT';
 const controlBudget = 35000000;
 const archiveCash = archiveRoutes.find(route => route.id === 'usdt');
@@ -103,19 +103,37 @@ export function getUsdtCashPreview(parameters, mode) {
   return { amountMinor: quote?.amountMinor ?? null, reason: quote ? '' : noQuote };
 }
 
+export function getUsdtTargetQuote(parameters, target, mode) {
+  if (parameters.sender !== 'alfa' || parameters.conditions?.length) return null;
+  const atlas = examples.find(row => row.id === atlasId);
+  const minimumUnits = Math.ceil((atlas.terms.minRubMinor * 100 - 50) / atlas.priceMinor);
+  const minimumBudget = Math.ceil(minimumUnits * atlas.priceMinor / 100);
+  const scaled = rublesForReceipt(target, archiveAmountMinor, archiveBudgetMinor);
+  const suggested = scaled === null ? null : Math.max(minimumBudget, scaled);
+  // The fixed 350 000 ₽ example has its own cash quote. Try it separately
+  // from the proportional example, including the first budget after it.
+  const budgets = [suggested, controlBudget, suggested === controlBudget ? suggested + 1 : null]
+    .filter(value => value !== null).sort((a, b) => a - b);
+  for (const budget of budgets) {
+    const offer = priceOffer(atlas, budget, mode);
+    if (offer && quoteCash(offer)?.amountMinor >= target) return offer;
+  }
+  return null;
+}
+
 function termsGroups(offer) {
   const terms = offer.terms;
   const limits = terms
-    ? number.format(terms.minRubMinor / 100) + '–' + money(terms.maxRubMinor)
+    ? number.format(terms.minRubMinor / 100) + '–' + rubles(terms.maxRubMinor)
     : 'Не указаны';
   return [
-    { title: 'Покупка на ' + money(offer.budgetMinor), rows: [
-      ['К покупке', usdt(offer.amountMinor)], ['Цена за 1 USDT', offer.price + ' ₽'],
+    { title: 'Покупка на ' + rubles(offer.budgetMinor), rows: [
+      ['К покупке', usdt(offer.amountMinor)], ['Цена за 1 USDT', offer.price + ' RUB'],
       ['Лимит одной сделки', limits], ['Доступно у продавца', terms ? usdt(terms.stockMinor) : 'Не указано'],
     ] },
     { title: 'Оплата', rows: [
       ['Способ', terms?.payment ?? 'Из Альфа-Банка'], ['Срок оплаты', terms?.paymentTime ?? 'Не указан'],
-      ['Комиссия за оплату', '0 ₽'],
+      ['Комиссия за оплату', '0 RUB'],
     ] },
   ];
 }
@@ -203,9 +221,9 @@ export function getUsdtDetail(offer, form, parameters) {
   return {
     ...branch, termsGroups: termsGroups(offer), sellerTerms: offer.terms?.sellerTerms ?? null,
     purchaseRows: [
-      ['Бюджет', money(offer.budgetMinor)], ['Цена за 1 USDT', offer.price + ' ₽'],
-      ['Комиссия за оплату', '0 ₽'], ['Платёж продавцу', money(offer.paymentMinor)],
-      ['Остаток бюджета', money(offer.budgetMinor - offer.paymentMinor)], ['Купите', usdt(offer.amountMinor)],
+      ['Бюджет', rubles(offer.budgetMinor)], ['Цена за 1 USDT', offer.price + ' RUB'],
+      ['Комиссия за оплату', '0 RUB'], ['Платёж продавцу', rubles(offer.paymentMinor)],
+      ['Остаток бюджета', rubles(offer.budgetMinor - offer.paymentMinor)], ['Купите', usdt(offer.amountMinor)],
     ],
     receipt: [
       ['Купите USDT за рубли', 'По выбранному объявлению ' + offer.seller + ' вы получите ' + usdt(offer.amountMinor) + ' на ' + offer.platform + '.'],

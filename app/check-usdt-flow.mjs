@@ -123,14 +123,16 @@ export async function checkUsdtFlow(page, base) {
   for (const [platform, seller, volume, price] of examples) {
     const row = sellerButton(seller);
     const shown = normalize(await row.innerText());
-    for (const value of [platform, seller, volume, price]) assert.ok(shown.includes(value), shown);
+    for (const value of [platform, seller, volume, price + ' RUB за 1 USDT']) assert.ok(shown.includes(value), shown);
   }
   assert.equal(await phone.getByRole('radio', { name: 'Наличными' }).count(), 0);
   await sellerButton('Tilia Desk').click();
   await button(/^Условия объявления/).click();
   const terms = phone.getByRole('dialog', { name: 'Условия объявления' });
+  await checkDialogContext(terms, 'BIT.TEAM · Tilia Desk');
+  assert.equal(await terms.getByText('BIT.TEAM · Tilia Desk', { exact: true }).count(), 1);
   const termsText = normalize(await terms.innerText());
-  for (const value of ['BIT.TEAM · Tilia Desk', '4 088,78', '85,60', '220 000–450 000', '5 200', '30 минут']) {
+  for (const value of ['BIT.TEAM · Tilia Desk', '4 088,78', '85,60 RUB', '220 000–450 000 RUB', '5 200', '30 минут']) {
     assert.ok(termsText.includes(value), termsText);
   }
   await closeDialog(terms, button(/^Условия объявления/));
@@ -139,6 +141,8 @@ export async function checkUsdtFlow(page, base) {
   assert.ok(await sellerButton('Tilia Desk').evaluate(el => document.activeElement === el));
   await sellerButton('Atlas Desk').click();
   const selected = phone.locator('[data-block="detail.selectedOffer"]');
+  assert.match(normalize(await selected.innerText()), /82,50 RUB за 1 USDT/u);
+  assert.equal(await phone.locator('[data-field="budget"] .paper-budget-value small').innerText(), 'RUB');
   assert.equal(await selected.locator('.paper-bank-direction').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(237, 237, 237)');
   assert.deepEqual(await selected.locator('.usdt-chosen-copy > *').allTextContents(), ['Bybit', 'Atlas Desk']);
   const coin = selected.locator('img.usdt-coin');
@@ -176,12 +180,12 @@ export async function checkUsdtFlow(page, base) {
     const trigger = button(new RegExp('^' + title));
     await trigger.click();
     const dialog = phone.getByRole('dialog', { name: title });
+    await checkDialogContext(dialog, 'Bybit · Atlas Desk');
     const shown = normalize(await dialog.innerText());
     assert.doesNotMatch(shown, /учебн|данные условные/iu);
     if (title === 'Условия объявления') {
       for (const value of ['Atlas Desk', '82,50', '4 242,42', '8 000', 'СБП']) assert.ok(shown.includes(value), shown);
     } else {
-      await checkDialogContext(dialog, 'Bybit · Atlas Desk');
       if (title === 'Расчёт суммы') {
         for (const value of ['350 000', '4 242,42', '7,66', '4 234,76', '2,56', '10 840,99']) assert.ok(shown.includes(value), shown);
       } else if (title === 'Как получить деньги') {

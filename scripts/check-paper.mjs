@@ -56,7 +56,7 @@ try {
       assert.deepEqual(layout, [12, 32, 8, 8], name + ' — отступы полноэкранного окна');
     }
     for (const title of await page.locator('.paper-editor-sheet h2:visible, .pr-state-copy h2:visible, .pe-lari h2:visible').all()) {
-      assert.equal(await title.evaluate(el => getComputedStyle(el).fontSize), '24px', name + ' — размер заголовка состояния или редактора');
+      assert.equal(await title.evaluate(el => getComputedStyle(el).fontSize), '20px', name + ' — размер заголовка состояния или редактора');
     }
     for (const header of await headers.all()) {
       const geometry = await header.evaluate(el => {
@@ -84,7 +84,7 @@ try {
       assert.ok(geometry.correctOrder && geometry.titleFits && geometry.dialogEdges, name + ' — порядок и выравнивание заголовка и кнопки');
       if (geometry.buttonSize) assert.deepEqual(geometry.buttonSize, [50, 50], name + ' — размер кнопки навигации');
       if (geometry.iconBox) assert.deepEqual(geometry.iconBox, [20, 20, 15, 15], name + ' — пиктограмма по центру');
-      assert.equal(geometry.size, '24px', name + ' — размер заголовка');
+      assert.equal(geometry.size, '20px', name + ' — размер заголовка');
       assert.ok(Math.abs(geometry.gap - geometry.expectedGap) < 0.1, name + ' — отступ кнопки от текста');
       if (geometry.descriptionGap !== null) assert.ok(Math.abs(geometry.descriptionGap - geometry.expectedDescriptionGap) < 0.1, name + ' — отступ описания');
     }
@@ -112,7 +112,16 @@ try {
   }
   async function checkDetails(page, example) {
     const summary = page.locator('.paper-bank-pair');
-    assert.deepEqual(await summary.locator('button').evaluateAll(rows => rows.map(row => row.dataset.field)), ['sender', 'budget', 'bank']);
+    const fields = ['sender', 'budget', 'bank'];
+    if (example !== 'interbank') fields.push('receipt');
+    assert.deepEqual(await summary.locator('button').evaluateAll(rows => rows.map(row => row.dataset.field)),
+      fields);
+    const budgetEdit = summary.locator('[data-field="budget"] .paper-edit');
+    const receiptEdit = summary.getByRole('button', { name: 'Изменить сумму к получению' });
+    for (const label of example === 'interbank' ? [budgetEdit] : [budgetEdit, receiptEdit]) {
+      assert.ok(await label.isVisible(), example + ' — видно действие изменения суммы');
+      assert.equal(await label.innerText(), 'Изменить');
+    }
     const [sending, receiving] = await summary.locator('.paper-transfer-stage').all();
     const [sender, budget, bank, amount] = await Promise.all([
       sending.locator('[data-field="sender"]').boundingBox(), sending.locator('[data-field="budget"]').boundingBox(),
@@ -162,7 +171,7 @@ try {
       if (name === 'Расчёт суммы') {
         const fee = dialog.getByText('Комиссия банка РФ');
         assert.equal(await fee.count(), Number(example === 'current-card'));
-        if (example === 'current-card') assert.ok(await dialog.getByText('1 300 ₽').isVisible());
+        if (example === 'current-card') assert.ok(await dialog.getByText('1 300 RUB').isVisible());
       }
       if (name === 'Как получить деньги') {
         const branches = ['iban', 'current-card'].includes(example);
@@ -215,7 +224,7 @@ try {
     }
   }
   const paperReference = {
-    'paper-entry--parameters': [['.pe-input-box',400,70], ['.pe-bank-field button',400,70],
+    'paper-entry--parameters': [['.pe-input-box',384,70], ['.pe-bank-field button',384,70],
       ['.pe-footer button[type="submit"]',384,47], ['.pe-reset',384,47]],
     'paper-results--found': [['.paper-back',50,50], ['[data-stage="sender"]',384,167], ['[data-stage="bank"]',384,68], ['.pr-row-icon',48,48]],
     'paper-detail--crown': [['[data-stage="sender"]',384,167], ['.paper-summary-amount',384,96], ['.pd-amount',384,220], ['.pd-action',384,80]],
@@ -290,7 +299,7 @@ try {
         return {
           pages: [document.body, ...document.querySelectorAll('.paper-screen')].map(color),
           budgets: [...document.querySelectorAll('.pe-input-box:not([data-disabled]):not([data-error])')].map(box =>
-            ({ color: color(box), primary: Boolean(box.closest('.pe-primary-fields')) })),
+            ({ color: color(box), primary: Boolean(box.closest('.pe-primary-fields, .pe-budget[data-layout="entry"]')) })),
           primaryBankFields: colorsOf('.pe-primary-fields .pe-bank-field button'),
           budgetErrors: colorsOf('.pe-input-box[data-error]'),
           disabledBudgets: colorsOf('.pe-input-box[data-disabled]'),
@@ -334,7 +343,7 @@ try {
           const buttons = await page.getByRole('group', { name: 'Быстрые суммы' }).getByRole('button').all();
           const boxes = await Promise.all(buttons.map(button => button.boundingBox()));
           assert.deepEqual(boxes.map(({ x, width, height }) => [Math.round(x), Math.round(width), Math.round(height)]),
-            [[16, 117, 36], [141, 117, 36], [267, 117, 36]], 'Ряд быстрых сумм при ширине 400 px');
+            [[8, 123, 36], [139, 123, 36], [269, 123, 36]], 'Ряд быстрых сумм при ширине 400 px');
           assert.deepEqual(boxes.map(box => box.y - boxes[0].y), [0, 0, 0]);
           const fieldInsets = await page.locator('.pe-entry-underline').evaluate(screen => {
             const { left, right } = screen.getBoundingClientRect();
@@ -343,7 +352,15 @@ try {
             return [fields.map(field => Math.round(field.getBoundingClientRect().left - left)),
               rightControls.map(control => Math.round(right - control.getBoundingClientRect().right))];
           });
-          assert.deepEqual(fieldInsets, [[16, 16, 16, 16], [16, 16, 16, 16]], 'Единые края полей и шевронов');
+          assert.deepEqual(fieldInsets, [[24, 24, 24, 24], [24, 24, 24, 24]], 'Единые края подписей и шевронов');
+          const currencyAppearance = await page.locator('.pe-currency-toggle').evaluate(button => {
+            const style = getComputedStyle(button);
+            const flag = getComputedStyle(button.querySelector('.pe-flag'));
+            return [style.backgroundColor, style.paddingInlineStart, style.fontSize, style.fontWeight,
+              flag.width, flag.height, flag.borderTopWidth, flag.borderTopColor, flag.borderRadius];
+          });
+          assert.deepEqual(currencyAppearance,
+            ['rgba(0, 0, 0, 0)', '8px', '16px', '500', '19px', '20px', '2px', 'rgb(96, 96, 96)', '4px']);
           const fieldGaps = await page.locator('.pe-entry-underline').evaluate(screen => {
             const bounds = selector => screen.querySelector(selector).getBoundingClientRect();
             const sender = bounds('[data-block="parameters.senderBank"]');

@@ -10,20 +10,20 @@
 
 | Приложение | Отобрано экранов | Причина выбора | Глубина |
 | --- | ---: | --- | --- |
-| [Wise W04](https://mobbin.com/screens/e0c16456-a410-4d70-be1a-03df4958b6e3) | 7 | Суммы, валюты, расходы, таблица провайдеров | Подробно |
-| [Monzo M01](https://mobbin.com/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f) | 4 | Смысловые группы на светлом фоне и подробности перевода | Подробно |
-| [Starling S03](https://mobbin.com/screens/49bac926-d9db-485c-a460-5dc8adee87a8) | 4 | Расходы, расчёт и сравнение условий двух способов доставки | Подробно |
-| [Revolut R01](https://mobbin.com/screens/abc06a98-cba1-4309-9f09-f4aea765a76d) | 5 | Компактность, контрастная тема, локальные панели и пустое состояние | Подробно |
-| [N26 N01](https://mobbin.com/screens/22430f74-9d8c-4d75-891f-f015c5ed6878) | 1 | Ошибка непосредственно у суммы | Компонент |
-| [Lightyear L01](https://mobbin.com/screens/abe3c5dc-af06-4703-9ecb-ddc2848ddf57) | 2 | Выбор банка и альтернативная организация ввода | Компонент |
-| [Zopa Bank Z01](https://mobbin.com/screens/193480de-4479-4c22-8117-bb049964fcee) | 1 | Видимое ожидание расчёта | Состояние |
-| [Chime C01](https://mobbin.com/screens/bb5d311f-c743-4a74-aa6b-c1a39313ad08) | 1 | Сообщение о неуспехе поверх контекста | Состояние |
+| [Wise W04](https://mobbin.com/explore/screens/e0c16456-a410-4d70-be1a-03df4958b6e3) | 7 | Суммы, валюты, расходы, таблица провайдеров | Подробно |
+| [Monzo M01](https://mobbin.com/explore/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f) | 4 | Смысловые группы на светлом фоне и подробности перевода | Подробно |
+| [Starling S03](https://mobbin.com/explore/screens/49bac926-d9db-485c-a460-5dc8adee87a8) | 4 | Расходы, расчёт и сравнение условий двух способов доставки | Подробно |
+| [Revolut R01](https://mobbin.com/explore/screens/abc06a98-cba1-4309-9f09-f4aea765a76d) | 5 | Компактность, контрастная тема, локальные панели и пустое состояние | Подробно |
+| [N26 N01](https://mobbin.com/explore/screens/22430f74-9d8c-4d75-891f-f015c5ed6878) | 1 | Ошибка непосредственно у суммы | Компонент |
+| [Lightyear L01](https://mobbin.com/explore/screens/abe3c5dc-af06-4703-9ecb-ddc2848ddf57) | 2 | Выбор банка и альтернативная организация ввода | Компонент |
+| [Zopa Bank Z01](https://mobbin.com/explore/screens/193480de-4479-4c22-8117-bb049964fcee) | 1 | Видимое ожидание расчёта | Состояние |
+| [Chime C01](https://mobbin.com/explore/screens/bb5d311f-c743-4a74-aa6b-c1a39313ad08) | 1 | Сообщение о неуспехе поверх контекста | Состояние |
 
 Начальная выдача также содержала экраны других продуктов и несколько desktop web экранов. Они не стали визуальными основаниями итогового направления. Адресный запрос Remitly в iOS вернул другие приложения; делать по нему вывод о внешнем виде Remitly нельзя. Monito, MoneyTransfers.com и Zing не выдаются здесь за заново просмотренные визуальные ориентиры. Прежние исследования проекта не подменяют просмотр экрана в этой выборке.
 
 ## Wise: основа иерархии денег
 
-В [W04](https://mobbin.com/screens/e0c16456-a410-4d70-be1a-03df4958b6e3) сумма отправления и сумма получения крупные, тёмные и стоят у правого края. Валюты подписаны кодами, рядом есть отдельные элементы выбора. Ниже расположены строки способа оплаты, срока и расходов. Основное действие занимает широкую нижнюю область.
+В [W04](https://mobbin.com/explore/screens/e0c16456-a410-4d70-be1a-03df4958b6e3) сумма отправления и сумма получения крупные, тёмные и стоят у правого края. Валюты подписаны кодами, рядом есть отдельные элементы выбора. Ниже расположены строки способа оплаты, срока и расходов. Основное действие занимает широкую нижнюю область.
 
 ![Wise W04: крупные суммы, валюты и отдельная строка расходов](images/w04-amount-with-fees.jpg)
 
@@ -37,15 +37,15 @@
 | Формы и состояния | W02 показывает большую редактируемую сумму и цифровую клавиатуру; W06 показывает отдельную панель расходов | Полезны иерархия поля и компактное раскрытие; фокус, доступность и отмена не проверены |
 | Иконки и навигация | Строки имеют контурные значки; у раскрываемых расходов есть стрелка, у панели W05 есть крестик | Развести открытие раздела и закрытие слоя; назначение иконки дублировать текстом |
 
-Ссылки: [W01](https://mobbin.com/screens/fb27f401-1fd6-412f-95a9-72d4e2f044c1), [W02](https://mobbin.com/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd), [W05](https://mobbin.com/screens/583351db-e05e-4a34-aea0-8a568d1e91bb), [W06](https://mobbin.com/screens/958dfecc-8f24-4be8-ae46-7124fef12ae7), [W07](https://mobbin.com/screens/fbc2e7c1-2b32-4a3f-b464-47538434590c).
+Ссылки: [W01](https://mobbin.com/explore/screens/fb27f401-1fd6-412f-95a9-72d4e2f044c1), [W02](https://mobbin.com/explore/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd), [W05](https://mobbin.com/explore/screens/583351db-e05e-4a34-aea0-8a568d1e91bb), [W06](https://mobbin.com/explore/screens/958dfecc-8f24-4be8-ae46-7124fef12ae7), [W07](https://mobbin.com/explore/screens/fbc2e7c1-2b32-4a3f-b464-47538434590c).
 
-В [W05](https://mobbin.com/screens/583351db-e05e-4a34-aea0-8a568d1e91bb) действительно показаны разные провайдеры и итог получения. Это ближайшая визуальная опора для нашего сравнения, но в таблице нет нужного нам полного состава краткой карточки. Срок и существенное условие придётся добавить. Выделение собственной строки Wise не подходит нейтральному сравнению. Правильность сумм, порядок и методика сравнения источника не проверялись.
+В [W05](https://mobbin.com/explore/screens/583351db-e05e-4a34-aea0-8a568d1e91bb) действительно показаны разные провайдеры и итог получения. Это ближайшая визуальная опора для нашего сравнения, но в таблице нет нужного нам полного состава краткой карточки. Срок и существенное условие придётся добавить. Выделение собственной строки Wise не подходит нейтральному сравнению. Правильность сумм, порядок и методика сравнения источника не проверялись.
 
 ![Wise W05: таблица провайдеров и суммы получения](images/w05-provider-comparison.jpg)
 
 ## Monzo: спокойная группировка
 
-В [M01](https://mobbin.com/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f) белые группы отделены от светлого зеленоватого фона. Первая содержит счёт и отправляемую сумму, вторая содержит получение, валюту и срок. Между ними видны строки комиссий и курса. Нижняя навигация и кнопка продолжают ту же округлую геометрию.
+В [M01](https://mobbin.com/explore/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f) белые группы отделены от светлого зеленоватого фона. Первая содержит счёт и отправляемую сумму, вторая содержит получение, валюту и срок. Между ними видны строки комиссий и курса. Нижняя навигация и кнопка продолжают ту же округлую геометрию.
 
 ![Monzo M01: две смысловые группы и строки расчёта](images/m01-international-amount.jpg)
 
@@ -59,13 +59,13 @@
 | Формы и клавиатура | В M03 поле назначения и Review payment видны над клавиатурой | Полезное расположение для проверки на макете; адаптацию к клавиатуре нельзя признать работающей по одному кадру |
 | Иконки и действия | У навигации есть подписи; M04 показывает подписи From и To, связанные стрелкой | Подписи помогают различать роли; банковскую глобальную навигацию не переносить в узкий сервис сравнения |
 
-Ссылки: [M02](https://mobbin.com/screens/5d6819a3-1456-47f0-8e81-75bf3e002807), [M03](https://mobbin.com/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72), [M04](https://mobbin.com/screens/f316b045-bc4e-4dcd-8919-020ae196140f).
+Ссылки: [M02](https://mobbin.com/explore/screens/5d6819a3-1456-47f0-8e81-75bf3e002807), [M03](https://mobbin.com/explore/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72), [M04](https://mobbin.com/explore/screens/f316b045-bc4e-4dcd-8919-020ae196140f).
 
 M03 и M04 относятся к другим задачам перевода, а не являются доказанными следующими шагами M01. По ним можно сравнить форму, группировку и иерархию, но нельзя восстановить единый международный поток. Вынесение всех комиссий между полями M01 также не означает, что их нужно повторять в нашей краткой карточке.
 
 ## Starling: расходы и существенные условия
 
-В [S01](https://mobbin.com/screens/438892f6-0d68-48b9-ad62-8f6fb66c1676) расходы имеют краткую строку и отдельный вход в разбор. В [S02](https://mobbin.com/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd) два варианта доставки представлены вертикальными группами: название, цена, выбранный пункт и несколько условий. В [S03](https://mobbin.com/screens/49bac926-d9db-485c-a460-5dc8adee87a8) подписи расходов находятся слева, значения справа, итог отделён в собственную группу.
+В [S01](https://mobbin.com/explore/screens/438892f6-0d68-48b9-ad62-8f6fb66c1676) расходы имеют краткую строку и отдельный вход в разбор. В [S02](https://mobbin.com/explore/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd) два варианта доставки представлены вертикальными группами: название, цена, выбранный пункт и несколько условий. В [S03](https://mobbin.com/explore/screens/49bac926-d9db-485c-a460-5dc8adee87a8) подписи расходов находятся слева, значения справа, итог отделён в собственную группу.
 
 ![Starling S03: строки расходов и выделенный итог](images/s03-fee-breakdown.jpg)
 
@@ -79,13 +79,13 @@ M03 и M04 относятся к другим задачам перевода, �
 | Иконки и смысл | В S02 условия оформлены строками со стрелками; в S04 у курса есть круговой индикатор | Условия понятнее как текст; движение индикатора и реальный процесс обновления по кадру не подтверждены |
 | Читаемость | У каждой группы есть явное начало, но вторичные пояснения мелкие относительно сумм | Сохранить группировку, отдельно проверить размер пояснений и увеличение текста |
 
-Ссылки: [S02](https://mobbin.com/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd), [S04](https://mobbin.com/screens/2563cbbd-0a16-42a3-820a-ea9330a752ea).
+Ссылки: [S02](https://mobbin.com/explore/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd), [S04](https://mobbin.com/explore/screens/2563cbbd-0a16-42a3-820a-ea9330a752ea).
 
 Снимок S04 показывает разложение бюджета, но значения на фоне и в панели отличаются. Источник причины не объясняет. Поэтому изображения служат свидетельством формы представления, а не согласованным числовым примером. Предупреждения про способы доставки в S02 являются текстом референса; их применимость к переводу РФ → Грузия здесь не устанавливалась.
 
 ## Revolut: компактность и контрастная альтернатива
 
-В [R01](https://mobbin.com/screens/abc06a98-cba1-4309-9f09-f4aea765a76d) две валюты расположены в близких вертикальных блоках: слева валюта, справа сумма, ниже остаток. В [R02](https://mobbin.com/screens/fc89f975-5bd6-4bea-a648-8143caacdc24) похожая структура показана на светлом фоне. Эти два снимка не доказывают наличие переключателя темы или принадлежность одной версии.
+В [R01](https://mobbin.com/explore/screens/abc06a98-cba1-4309-9f09-f4aea765a76d) две валюты расположены в близких вертикальных блоках: слева валюта, справа сумма, ниже остаток. В [R02](https://mobbin.com/explore/screens/fc89f975-5bd6-4bea-a648-8143caacdc24) похожая структура показана на светлом фоне. Эти два снимка не доказывают наличие переключателя темы или принадлежность одной версии.
 
 | Аспект | Наблюдение на снимках | Вывод для проекта |
 | --- | --- | --- |
@@ -97,7 +97,7 @@ M03 и M04 относятся к другим задачам перевода, �
 | Панели | R03 содержит условие и Confirm; R04 содержит несколько флажков и Filter | Подходит масштаб короткого пояснения. R04 не является референсом мгновенной сортировки с одним выбором |
 | Иконки и доступность | R05 соединяет значок монет с текстом отсутствия операций; R01 использует стрелку направления | Состояние полезно объяснять словами; семантика значков и зоны нажатия требуют отдельной проверки |
 
-Ссылки: [R03](https://mobbin.com/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd), [R04](https://mobbin.com/screens/dc175146-48a3-4c07-8762-477da8fb7d88), [R05](https://mobbin.com/screens/6000b032-c861-433c-b52b-fa3b88c830e5).
+Ссылки: [R03](https://mobbin.com/explore/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd), [R04](https://mobbin.com/explore/screens/dc175146-48a3-4c07-8762-477da8fb7d88), [R05](https://mobbin.com/explore/screens/6000b032-c861-433c-b52b-fa3b88c830e5).
 
 Мой выбор для первого направления: светлая система. Она позволяет взять группировку Monzo и иерархию Wise без переноса тёмных панелей и белых кнопок Revolut. Это исследовательское предложение; превосходство темы по читаемости или удобству не измерялось.
 
@@ -107,21 +107,21 @@ M03 и M04 относятся к другим задачам перевода, �
 
 | Нужная поверхность | Свидетельство | Что покрыто и какой пробел остаётся |
 | --- | --- | --- |
-| Ввод суммы и валюты | [W02](https://mobbin.com/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd), [M01](https://mobbin.com/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f), [R01](https://mobbin.com/screens/abc06a98-cba1-4309-9f09-f4aea765a76d) | Найдены поля и клавиатуры; смысл общего бюджета нашего продукта задаётся собственной документацией |
-| Выбор банка | [L01](https://mobbin.com/screens/abe3c5dc-af06-4703-9ecb-ddc2848ddf57) | Есть названия, логотипы, стрелки и клавиатура; поле поиска и результат фильтрации на кадре не видны |
-| Форма и ошибка | [N01](https://mobbin.com/screens/22430f74-9d8c-4d75-891f-f015c5ed6878) | Есть связанная с полем ошибка; правило превышения баланса к нам не переносится |
-| Сводка применённых параметров | [W07](https://mobbin.com/screens/fbc2e7c1-2b32-4a3f-b464-47538434590c), [M04](https://mobbin.com/screens/f316b045-bc4e-4dcd-8919-020ae196140f) | Найдены сводки отдельного перевода; компактной сводки над нашим сравнением с подтверждённым состоянием нет |
-| Список сравнения | [W05](https://mobbin.com/screens/583351db-e05e-4a34-aea0-8a568d1e91bb) | Есть провайдеры и итоги; срок, существенное условие и открытие подробностей вместе не показаны |
-| Карточки с условиями | [S02](https://mobbin.com/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd) | Есть два способа и условия; главным числом служит цена доставки, а нам нужен итог получения |
-| Подробности варианта | [S01](https://mobbin.com/screens/438892f6-0d68-48b9-ad62-8f6fb66c1676), [M04](https://mobbin.com/screens/f316b045-bc4e-4dcd-8919-020ae196140f) | Есть группы и пары подпись/значение; полного нашего состава подробностей нет |
-| Расходы | [W06](https://mobbin.com/screens/958dfecc-8f24-4be8-ae46-7124fef12ae7), [S03](https://mobbin.com/screens/49bac926-d9db-485c-a460-5dc8adee87a8), [S04](https://mobbin.com/screens/2563cbbd-0a16-42a3-820a-ea9330a752ea) | Найдены разбор и итог; методика наших комиссий и потерь остаётся вне исследования |
+| Ввод суммы и валюты | [W02](https://mobbin.com/explore/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd), [M01](https://mobbin.com/explore/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f), [R01](https://mobbin.com/explore/screens/abc06a98-cba1-4309-9f09-f4aea765a76d) | Найдены поля и клавиатуры; смысл общего бюджета нашего продукта задаётся собственной документацией |
+| Выбор банка | [L01](https://mobbin.com/explore/screens/abe3c5dc-af06-4703-9ecb-ddc2848ddf57) | Есть названия, логотипы, стрелки и клавиатура; поле поиска и результат фильтрации на кадре не видны |
+| Форма и ошибка | [N01](https://mobbin.com/explore/screens/22430f74-9d8c-4d75-891f-f015c5ed6878) | Есть связанная с полем ошибка; правило превышения баланса к нам не переносится |
+| Сводка применённых параметров | [W07](https://mobbin.com/explore/screens/fbc2e7c1-2b32-4a3f-b464-47538434590c), [M04](https://mobbin.com/explore/screens/f316b045-bc4e-4dcd-8919-020ae196140f) | Найдены сводки отдельного перевода; компактной сводки над нашим сравнением с подтверждённым состоянием нет |
+| Список сравнения | [W05](https://mobbin.com/explore/screens/583351db-e05e-4a34-aea0-8a568d1e91bb) | Есть провайдеры и итоги; срок, существенное условие и открытие подробностей вместе не показаны |
+| Карточки с условиями | [S02](https://mobbin.com/explore/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd) | Есть два способа и условия; главным числом служит цена доставки, а нам нужен итог получения |
+| Подробности варианта | [S01](https://mobbin.com/explore/screens/438892f6-0d68-48b9-ad62-8f6fb66c1676), [M04](https://mobbin.com/explore/screens/f316b045-bc4e-4dcd-8919-020ae196140f) | Есть группы и пары подпись/значение; полного нашего состава подробностей нет |
+| Расходы | [W06](https://mobbin.com/explore/screens/958dfecc-8f24-4be8-ae46-7124fef12ae7), [S03](https://mobbin.com/explore/screens/49bac926-d9db-485c-a460-5dc8adee87a8), [S04](https://mobbin.com/explore/screens/2563cbbd-0a16-42a3-820a-ea9330a752ea) | Найдены разбор и итог; методика наших комиссий и потерь остаётся вне исследования |
 | Подготовка и документы | Прямого свидетельства в выборке нет | S02 даёт условия способа, но не инструкцию подготовки; аккордеон документов не выдаётся за увиденный компонент |
-| Короткая нижняя панель | [R03](https://mobbin.com/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd), [R04](https://mobbin.com/screens/dc175146-48a3-4c07-8762-477da8fb7d88) | Есть пояснение и фильтр; мгновенная сортировка с единственным выбранным пунктом не найдена |
-| Полноэкранный редактор | [W02](https://mobbin.com/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd), [M03](https://mobbin.com/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72) | Есть формы почти на всю рабочую область; черновик, применение и отмена по картинкам не установлены |
-| Загрузка | [Z01](https://mobbin.com/screens/193480de-4479-4c22-8117-bb049964fcee) | Показан расчёт с индикатором и текстом; длительность, отмена и повторный запуск неизвестны |
-| Пусто | [R05](https://mobbin.com/screens/6000b032-c861-433c-b52b-fa3b88c830e5) | Найдено отсутствие операций; отсутствие подходящих способов перевода не найдено |
-| Неуспех | [C01](https://mobbin.com/screens/bb5d311f-c743-4a74-aa6b-c1a39313ad08) | Есть сообщение о проблеме; причина сети не подтверждена, сохранение черновика не проверено |
-| Навигация и главное действие | [W04](https://mobbin.com/screens/e0c16456-a410-4d70-be1a-03df4958b6e3), [M03](https://mobbin.com/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72), [R03](https://mobbin.com/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd) | Видны возврат, закрытие и нижние действия; их фактические переходы не проверены |
+| Короткая нижняя панель | [R03](https://mobbin.com/explore/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd), [R04](https://mobbin.com/explore/screens/dc175146-48a3-4c07-8762-477da8fb7d88) | Есть пояснение и фильтр; мгновенная сортировка с единственным выбранным пунктом не найдена |
+| Полноэкранный редактор | [W02](https://mobbin.com/explore/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd), [M03](https://mobbin.com/explore/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72) | Есть формы почти на всю рабочую область; черновик, применение и отмена по картинкам не установлены |
+| Загрузка | [Z01](https://mobbin.com/explore/screens/193480de-4479-4c22-8117-bb049964fcee) | Показан расчёт с индикатором и текстом; длительность, отмена и повторный запуск неизвестны |
+| Пусто | [R05](https://mobbin.com/explore/screens/6000b032-c861-433c-b52b-fa3b88c830e5) | Найдено отсутствие операций; отсутствие подходящих способов перевода не найдено |
+| Неуспех | [C01](https://mobbin.com/explore/screens/bb5d311f-c743-4a74-aa6b-c1a39313ad08) | Есть сообщение о проблеме; причина сети не подтверждена, сохранение черновика не проверено |
+| Навигация и главное действие | [W04](https://mobbin.com/explore/screens/e0c16456-a410-4d70-be1a-03df4958b6e3), [M03](https://mobbin.com/explore/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72), [R03](https://mobbin.com/explore/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd) | Видны возврат, закрытие и нижние действия; их фактические переходы не проверены |
 
 ## Реестр просмотренных изображений
 
@@ -129,31 +129,31 @@ M03 и M04 относятся к другим задачам перевода, �
 
 | Код и Mobbin | Что видно | Локальный оригинал | Просмотр |
 | --- | --- | --- | --- |
-| [Wise W01](https://mobbin.com/screens/fb27f401-1fd6-412f-95a9-72d4e2f044c1) | Две суммы, валюты, срок, расходы и Continue | [W01](images/w01-amount-overview.jpg) | Превью |
-| [Wise W02](https://mobbin.com/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd) | Крупная редактируемая сумма, клавиатура и Done | [W02](images/w02-amount-keyboard.jpg) | Превью |
-| [Wise W03](https://mobbin.com/screens/e4f91849-9ffe-474e-8e7c-57e072c7968d) | Строки комиссии и курса над валютным полем | [W03](images/w03-conversion-arithmetic.jpg) | Превью |
-| [Wise W04](https://mobbin.com/screens/e0c16456-a410-4d70-be1a-03df4958b6e3) | Крупный итог и строка включённых расходов | [W04](images/w04-amount-with-fees.jpg) | Превью + файл |
-| [Wise W05](https://mobbin.com/screens/583351db-e05e-4a34-aea0-8a568d1e91bb) | Сравнение итогов нескольких провайдеров в панели | [W05](images/w05-provider-comparison.jpg) | Превью + файл |
-| [Wise W06](https://mobbin.com/screens/958dfecc-8f24-4be8-ae46-7124fef12ae7) | Панель состава расходов и итоговой оплаты | [W06](images/w06-fee-breakdown.jpg) | Превью |
-| [Wise W07](https://mobbin.com/screens/fbc2e7c1-2b32-4a3f-b464-47538434590c) | Сводка с датой и локальными Change | [W07](images/w07-scheduled-summary.jpg) | Превью |
-| [Monzo M01](https://mobbin.com/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f) | Международный перевод, AED, расходы и срок | [M01](images/m01-international-amount.jpg) | Превью + файл |
-| [Monzo M02](https://mobbin.com/screens/5d6819a3-1456-47f0-8e81-75bf3e002807) | Аналогичная форма с EUR и другим текстом срока | [M02](images/m02-international-amount-eur.jpg) | Превью |
-| [Monzo M03](https://mobbin.com/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72) | Поле назначения, маршрут счетов и действие над клавиатурой | [M03](images/m03-payment-keyboard.jpg) | Превью |
-| [Monzo M04](https://mobbin.com/screens/f316b045-bc4e-4dcd-8919-020ae196140f) | Сводка перевода, детали и лимиты | [M04](images/m04-transfer-details.jpg) | Превью |
-| [Starling S01](https://mobbin.com/screens/438892f6-0d68-48b9-ad62-8f6fb66c1676) | Валютная форма и вход в разбор расходов | [S01](images/s01-fx-overview.jpg) | Превью |
-| [Starling S02](https://mobbin.com/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd) | Два варианта доставки с условиями и выбором | [S02](images/s02-delivery-options.jpg) | Превью |
-| [Starling S03](https://mobbin.com/screens/49bac926-d9db-485c-a460-5dc8adee87a8) | Breakdown с расходами и итогом | [S03](images/s03-fee-breakdown.jpg) | Превью + файл |
-| [Starling S04](https://mobbin.com/screens/2563cbbd-0a16-42a3-820a-ea9330a752ea) | Calculation с последовательностью денежных строк | [S04](images/s04-calculation.jpg) | Превью + файл |
-| [Revolut R01](https://mobbin.com/screens/abc06a98-cba1-4309-9f09-f4aea765a76d) | Тёмная форма двух валют, клавиатура и пресеты | [R01](images/r01-amount-dark.jpg) | Превью + файл |
-| [Revolut R02](https://mobbin.com/screens/fc89f975-5bd6-4bea-a648-8143caacdc24) | Светлая форма двух валют и клавиатура | [R02](images/r02-amount-light.jpg) | Превью |
-| [Revolut R03](https://mobbin.com/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd) | Короткое условие и Confirm в нижней панели | [R03](images/r03-condition-sheet.jpg) | Превью |
-| [Revolut R04](https://mobbin.com/screens/dc175146-48a3-4c07-8762-477da8fb7d88) | Панель фильтра с флажками и Filter | [R04](images/r04-filter-sheet.jpg) | Превью |
-| [Revolut R05](https://mobbin.com/screens/6000b032-c861-433c-b52b-fa3b88c830e5) | Значок и текст отсутствия операций | [R05](images/r05-empty-transactions.jpg) | Превью |
-| [N26 N01](https://mobbin.com/screens/22430f74-9d8c-4d75-891f-f015c5ed6878) | Ошибка превышения баланса у поля суммы | [N01](images/n01-inline-error.jpg) | Превью + файл |
-| [Lightyear L01](https://mobbin.com/screens/abe3c5dc-af06-4703-9ecb-ddc2848ddf57) | Вертикальный список банков при открытой клавиатуре | [L01](images/l01-bank-list-keyboard.jpg) | Превью + файл |
-| [Lightyear L02](https://mobbin.com/screens/17d59564-1ee3-416a-a34f-7c10954ccd43) | Сумма, счета, собственная цифровая раскладка | [L02](images/l02-amount-keypad.jpg) | Превью |
-| [Zopa Bank Z01](https://mobbin.com/screens/193480de-4479-4c22-8117-bb049964fcee) | Индикатор и пояснение расчёта | [Z01](images/z01-calculation-loading.jpg) | Превью + файл |
-| [Chime C01](https://mobbin.com/screens/bb5d311f-c743-4a74-aa6b-c1a39313ad08) | Панель неуспеха и Start over | [C01](images/c01-transfer-error.jpg) | Превью + файл |
+| [Wise W01](https://mobbin.com/explore/screens/fb27f401-1fd6-412f-95a9-72d4e2f044c1) | Две суммы, валюты, срок, расходы и Continue | [W01](images/w01-amount-overview.jpg) | Превью |
+| [Wise W02](https://mobbin.com/explore/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd) | Крупная редактируемая сумма, клавиатура и Done | [W02](images/w02-amount-keyboard.jpg) | Превью |
+| [Wise W03](https://mobbin.com/explore/screens/e4f91849-9ffe-474e-8e7c-57e072c7968d) | Строки комиссии и курса над валютным полем | [W03](images/w03-conversion-arithmetic.jpg) | Превью |
+| [Wise W04](https://mobbin.com/explore/screens/e0c16456-a410-4d70-be1a-03df4958b6e3) | Крупный итог и строка включённых расходов | [W04](images/w04-amount-with-fees.jpg) | Превью + файл |
+| [Wise W05](https://mobbin.com/explore/screens/583351db-e05e-4a34-aea0-8a568d1e91bb) | Сравнение итогов нескольких провайдеров в панели | [W05](images/w05-provider-comparison.jpg) | Превью + файл |
+| [Wise W06](https://mobbin.com/explore/screens/958dfecc-8f24-4be8-ae46-7124fef12ae7) | Панель состава расходов и итоговой оплаты | [W06](images/w06-fee-breakdown.jpg) | Превью |
+| [Wise W07](https://mobbin.com/explore/screens/fbc2e7c1-2b32-4a3f-b464-47538434590c) | Сводка с датой и локальными Change | [W07](images/w07-scheduled-summary.jpg) | Превью |
+| [Monzo M01](https://mobbin.com/explore/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f) | Международный перевод, AED, расходы и срок | [M01](images/m01-international-amount.jpg) | Превью + файл |
+| [Monzo M02](https://mobbin.com/explore/screens/5d6819a3-1456-47f0-8e81-75bf3e002807) | Аналогичная форма с EUR и другим текстом срока | [M02](images/m02-international-amount-eur.jpg) | Превью |
+| [Monzo M03](https://mobbin.com/explore/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72) | Поле назначения, маршрут счетов и действие над клавиатурой | [M03](images/m03-payment-keyboard.jpg) | Превью |
+| [Monzo M04](https://mobbin.com/explore/screens/f316b045-bc4e-4dcd-8919-020ae196140f) | Сводка перевода, детали и лимиты | [M04](images/m04-transfer-details.jpg) | Превью |
+| [Starling S01](https://mobbin.com/explore/screens/438892f6-0d68-48b9-ad62-8f6fb66c1676) | Валютная форма и вход в разбор расходов | [S01](images/s01-fx-overview.jpg) | Превью |
+| [Starling S02](https://mobbin.com/explore/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd) | Два варианта доставки с условиями и выбором | [S02](images/s02-delivery-options.jpg) | Превью |
+| [Starling S03](https://mobbin.com/explore/screens/49bac926-d9db-485c-a460-5dc8adee87a8) | Breakdown с расходами и итогом | [S03](images/s03-fee-breakdown.jpg) | Превью + файл |
+| [Starling S04](https://mobbin.com/explore/screens/2563cbbd-0a16-42a3-820a-ea9330a752ea) | Calculation с последовательностью денежных строк | [S04](images/s04-calculation.jpg) | Превью + файл |
+| [Revolut R01](https://mobbin.com/explore/screens/abc06a98-cba1-4309-9f09-f4aea765a76d) | Тёмная форма двух валют, клавиатура и пресеты | [R01](images/r01-amount-dark.jpg) | Превью + файл |
+| [Revolut R02](https://mobbin.com/explore/screens/fc89f975-5bd6-4bea-a648-8143caacdc24) | Светлая форма двух валют и клавиатура | [R02](images/r02-amount-light.jpg) | Превью |
+| [Revolut R03](https://mobbin.com/explore/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd) | Короткое условие и Confirm в нижней панели | [R03](images/r03-condition-sheet.jpg) | Превью |
+| [Revolut R04](https://mobbin.com/explore/screens/dc175146-48a3-4c07-8762-477da8fb7d88) | Панель фильтра с флажками и Filter | [R04](images/r04-filter-sheet.jpg) | Превью |
+| [Revolut R05](https://mobbin.com/explore/screens/6000b032-c861-433c-b52b-fa3b88c830e5) | Значок и текст отсутствия операций | [R05](images/r05-empty-transactions.jpg) | Превью |
+| [N26 N01](https://mobbin.com/explore/screens/22430f74-9d8c-4d75-891f-f015c5ed6878) | Ошибка превышения баланса у поля суммы | [N01](images/n01-inline-error.jpg) | Превью + файл |
+| [Lightyear L01](https://mobbin.com/explore/screens/abe3c5dc-af06-4703-9ecb-ddc2848ddf57) | Вертикальный список банков при открытой клавиатуре | [L01](images/l01-bank-list-keyboard.jpg) | Превью + файл |
+| [Lightyear L02](https://mobbin.com/explore/screens/17d59564-1ee3-416a-a34f-7c10954ccd43) | Сумма, счета, собственная цифровая раскладка | [L02](images/l02-amount-keypad.jpg) | Превью |
+| [Zopa Bank Z01](https://mobbin.com/explore/screens/193480de-4479-4c22-8117-bb049964fcee) | Индикатор и пояснение расчёта | [Z01](images/z01-calculation-loading.jpg) | Превью + файл |
+| [Chime C01](https://mobbin.com/explore/screens/bb5d311f-c743-4a74-aa6b-c1a39313ad08) | Панель неуспеха и Start over | [C01](images/c01-transfer-error.jpg) | Превью + файл |
 
 ## Ограничения доступности и выводов
 

@@ -1,4 +1,4 @@
-import './viewer.mjs';
+import { mountDevicePreview } from './devices.mjs';
 import { variants as detailVariants } from '../playgrounds/detail-variants/variants.mjs';
 import { archiveRoutes } from '../playgrounds/results/tbc-example.mjs';
 
@@ -87,3 +87,4 @@ if (view.variant) {
 }
 
 page.src = source.href;
+mountDevicePreview(page);

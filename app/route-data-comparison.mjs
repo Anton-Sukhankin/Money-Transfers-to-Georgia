@@ -2,7 +2,7 @@ import { parseRubBudget } from './model.mjs';
 import { createRoute, evaluateRoute, unknownValue } from './route-model.mjs';
 import { readDemoRoute, readVerifiedRoute } from './route-data-sources.mjs';
 import { routeDataModes } from './preview-data.mjs';
-import { referenceComparison } from './reference-comparison.mjs';
+import { referenceComparison, referenceTargetComparison } from './reference-comparison.mjs';
 import { koronaCashOption } from './korona-cash.mjs';
 
 function verifiedUsdtResult(parameters, comparison) {
@@ -71,6 +71,11 @@ function presentRoute(evaluation, view, dataMode) {
 
 export function routeDataComparison(parameters, { mode = 'partial', view = 'withdrawal', withdrawalFee } = {}) {
   if (!Object.hasOwn(routeDataModes, mode)) throw new Error('Неизвестный набор данных');
+  if (parameters.currency === 'GEL' && view === 'methods') {
+    if (mode === 'verified') return { parameters, dataMode: mode, state: 'unsupported', results: [],
+      description: 'В проверенном наборе нет данных для расчёта бюджета от суммы получения. Выберите учебные данные или укажите сумму отправки в рублях.' };
+    return { ...referenceTargetComparison(parameters, { incomplete: mode === 'partial' }), dataMode: mode };
+  }
   const budgetMinor = parseRubBudget(parameters);
   if (budgetMinor === null) {
     return { parameters: { ...parameters }, state: 'unsupported', dataMode: mode, results: [] };

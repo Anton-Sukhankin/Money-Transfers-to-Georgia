@@ -4,7 +4,7 @@ import { exampleOrders, modelDetailItem, paperExampleItems } from '../ui/paper/d
 import { compare, initial, parseBudget, validate } from './model.mjs';
 import { screenScroller } from '../shared/screen-scroll.mjs';
 import { enterPage } from '../ui/paper/motion.js';
-import { referenceComparison } from './reference-comparison.mjs';
+import { referenceComparison, referenceTargetComparison } from './reference-comparison.mjs';
 import { routeDataComparison } from './route-data-comparison.mjs';
 import { previewDataMessage, previewDataReady, routeDataModes, routeDataViews } from './preview-data.mjs';
 import { getUsdtDetail, getUsdtOffers } from './usdt-offers.mjs';
@@ -33,8 +33,10 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
   initialScreen = 'entry', initialMethod, initialPanel, initialDataMode = 'partial', initialDataView = 'withdrawal',
   fail = '', onSubmitParameters, pageTitles = false }) {
   const [dataOptions, setDataOptions] = useState({ mode: initialDataMode, view: initialDataView });
+  const receiveTarget = !onSubmitParameters && (reference || (routeData && dataOptions.view === 'methods'));
   function compareCurrent(parameters, options = dataOptions) {
     if (routeData) return routeDataComparison(parameters, options);
+    if (reference && parameters.currency === 'GEL') return referenceTargetComparison(parameters);
     return reference ? referenceComparison(parameters) : readComparison(parameters);
   }
   const [screen, setScreen] = useState(initialScreen);
@@ -86,7 +88,7 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
   function change(next) { setDraft(next); setError(''); }
   function submit(parameters = draft, options = dataOptions, usdtOrigin = null) {
     const message = validate(parameters);
-    if (message || parameters.currency === 'GEL') {
+    if (message || (parameters.currency === 'GEL' && !receiveTarget)) {
       setError(message || 'Расчёт в лари пока недоступен.');
       container.current?.querySelector('input[inputmode="decimal"], input[inputmode="numeric"]')?.focus();
       return;
@@ -113,7 +115,7 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
       setSort('amount');
       attemptOrigin.current = null;
       if (usdtOrigin && next.results.some(item => item.id === 'usdt')) {
-        const catalog = getUsdtOffers(next.parameters, routeData ? options.mode : 'complete');
+        const catalog = offersFor(next, options.mode);
         const keepOffer = usdtOrigin === 'offer-detail' && catalog.offers.some(offer => offer.id === offerId);
         if (!keepOffer) setOfferId(null);
         setScreen(keepOffer ? 'offer-detail' : 'offers');
@@ -148,11 +150,14 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
       window.parent.postMessage({ type: previewDataReady }, window.location.origin);
     }
   }, [routeData]);
-  function edit(field, trigger) {
-    if (['sender', 'bank', 'budget'].includes(field) && snapshot) {
+  function edit(field, trigger, amount) {
+    if (['sender', 'bank', 'budget', 'receipt'].includes(field) && snapshot) {
       fieldTrigger.current = trigger ?? document.activeElement;
-      setDraft(snapshot.parameters);
-      setEditingField(field);
+      const parameters = snapshot.parameters;
+      const editReceipt = field === 'receipt';
+      const useGel = editReceipt && receiveTarget && (!routeData || dataOptions.mode !== 'verified');
+      setDraft(useGel && parameters.currency !== 'GEL' ? { ...parameters, currency: 'GEL', budget: amount ?? '' } : parameters);
+      setEditingField(editReceipt ? 'budget' : field);
       return;
     }
     rememberOrigin(field?.currentTarget || trigger);
@@ -190,11 +195,18 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
     setError('');
     setScreen('entry');
   }
+  function offersFor(comparison, mode) {
+    if (comparison.parameters.currency === 'GEL') {
+      return { status: 'ready', offers: [comparison.usdtTargetOffer].filter(Boolean), message: '' };
+    }
+    return getUsdtOffers(comparison.parameters, routeData ? mode : 'complete');
+  }
   const onUsdtPath = screen === 'offers' || screen === 'offer-detail';
+  const targetMode = snapshot?.parameters.currency === 'GEL';
   const catalog = snapshot && (onUsdtPath || offerId)
-    ? getUsdtOffers(snapshot.parameters, routeData ? dataOptions.mode : 'complete') : null;
+    ? offersFor(snapshot, dataOptions.mode) : null;
   const offer = catalog?.offers.find(item => item.id === offerId);
-  const usdtResult = screen === 'results' && offer ? getUsdtDetail(offer, usdtForm, snapshot.parameters) : null;
+  const usdtResult = screen === 'results' && offer && !targetMode ? getUsdtDetail(offer, usdtForm, snapshot.parameters) : null;
   const results = snapshot?.results.map(item => {
     if (item.id === 'korona' && snapshot.koronaForms) return snapshot.koronaForms[koronaForm];
     if (item.id === 'usdt' && usdtResult) {
@@ -232,14 +244,17 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
   const orderedResults = exampleOrder
     ? exampleOrders[sort].map(id => results.find(item => item.id === id))
     : results;
-  const displayResults = usdtResult && sort === 'amount'
+  const displayResults = targetMode && orderedResults
+    ? [...orderedResults].sort((a, b) => a.requiredRubMinor - b.requiredRubMinor)
+    : usdtResult && sort === 'amount'
     ? [...orderedResults].sort((a, b) => (parseBudget(b.amount) ?? -1) - (parseBudget(a.amount) ?? -1))
     : orderedResults;
   const loadingOrError = screen === 'loading' || screen === 'error';
   return <div ref={container} className="paper-flow">
     {isEntry && <PaperEntry key={screen} value={draft} onChange={change} onCompare={() => submit(draft)}
       onBack={screen === 'editor' ? back : undefined} editor={screen === 'editor'} error={error}
-      sendingOnly={reference || routeData} canCompare={!(reference || routeData) || Boolean(draft.sender && parseBudget(draft.budget))}
+      sendingOnly={(reference || routeData) && !receiveTarget} receiveTarget={receiveTarget}
+      canCompare={!(reference || routeData) || Boolean(draft.sender && parseBudget(draft.budget))}
       subscriptionLimit={50000} />}
     {!isEntry && <div>
       {screen !== 'detail' && !onUsdtPath && <PaperResults
@@ -253,14 +268,17 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
         receiptForm={koronaForm} onReceiptForm={selected.id === 'korona' && snapshot.koronaForms ? setKoronaForm : undefined}
         onBack={back} onEdit={edit} initialPanel={openingPanel} />}
       {onUsdtPath && (screen === 'offer-detail' && offer
-        ? <UsdtDetail offer={offer} parameters={snapshot.parameters} form={usdtForm} onForm={setUsdtForm}
+        ? <UsdtDetail offer={offer} parameters={snapshot.parameters} form={targetMode ? 'cash' : usdtForm}
+            onForm={targetMode ? undefined : setUsdtForm}
             onChangeOffer={back} onEdit={edit} onBack={back} />
         : <UsdtOffers catalog={catalog} parameters={snapshot.parameters} onEdit={edit} onOpen={openOffer} onBack={back} />)}
     </div>}
     {(editingField === 'sender' || editingField === 'bank') && <PaperBankPicker modal
       kind={editingField === 'sender' ? 'sender' : 'recipient'} selected={draft[editingField]}
       onConfirm={id => submit({ ...draft, [editingField]: id }, dataOptions, onUsdtPath ? screen : null)} onClose={cancelField} />}
-    {editingField === 'budget' && <AmountEditor budget={draft.budget} sendingOnly={reference || routeData} onClose={cancelField}
-      onApply={budget => submit({ ...draft, budget, currency: 'RUB' }, dataOptions, onUsdtPath ? screen : null)} />}
+    {editingField === 'budget' && <AmountEditor budget={draft.budget} initialCurrency={draft.currency}
+      sendingOnly={(reference || routeData) && !receiveTarget} receiveTarget={receiveTarget}
+      onClose={cancelField} onApply={(budget, currency) =>
+        submit({ ...draft, budget, currency }, dataOptions, onUsdtPath ? screen : null)} />}
   </div>;
 }

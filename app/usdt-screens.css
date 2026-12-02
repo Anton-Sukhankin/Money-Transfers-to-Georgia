@@ -56,7 +56,6 @@
 .usdt-open-terms svg { flex: none; color: #50655a; }
 .usdt-detail .pd-notice { margin-top: 12px; }
 .usdt-terms, .usdt-calculation { display: grid; gap: 12px; }
-.usdt-terms > strong { font-size: 1.0625rem; font-weight: 500; }
 .usdt-quote-group { padding-top: 8px; border-top: 1px solid #dee3de; }
 .usdt-quote-group h3, .usdt-seller-terms small {
   display: block; margin: 0 0 5px; font-weight: 400; font-size: .8125rem; line-height: 1.125rem; color: #515d56;

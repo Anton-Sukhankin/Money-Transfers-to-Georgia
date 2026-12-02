@@ -22,9 +22,18 @@ export function parseRubBudget({ budget, currency = 'RUB' }) {
   return currency === 'RUB' ? parseBudget(budget) : null;
 }
 
-export function validate({ budget }) {
+export function validate({ budget, currency = 'RUB' }) {
+  if (currency === 'GEL' && !String(budget ?? '').trim()) return 'Введите сумму к получению в лари.';
   if (!String(budget ?? '').trim()) return 'Введите общий бюджет в рублях.';
-  return parseBudget(budget) === null ? 'Введите сумму от 0,01 до 99 999 999,99 RUB, до двух знаков после запятой.' : '';
+  return parseBudget(budget) === null ? 'Введите сумму от 0,01 до 99 999 999,99 ' + currency + ', до двух знаков после запятой.' : '';
+}
+
+// Invert a demo conversion at full precision, rounding the budget up to a kopeck.
+export function rublesForReceipt(target, sampleReceipt, sampleBudget) {
+  const amount = BigInt(target) * BigInt(sampleBudget);
+  const divisor = BigInt(sampleReceipt);
+  const budget = (amount + divisor - 1n) / divisor;
+  return budget <= 9999999999n ? Number(budget) : null;
 }
 
 const digits = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
