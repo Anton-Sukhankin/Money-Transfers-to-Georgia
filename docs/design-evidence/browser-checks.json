@@ -1,0 +1,336 @@
+{
+  "browser": "158.0.4370.33",
+  "origin": "http://127.0.0.1:6418",
+  "stories": 38,
+  "results": [
+    {
+      "id": "primitives--amounts",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--buttons",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--messages",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--budget",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--budget-error",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "variants--long-input",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--bank-field",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--choices",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--facts",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--navigation",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--bank",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "variants--disabled-choices",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--conditions",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--summary",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "variants--one-result",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--order",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--order-choice",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--result",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--historical-card",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "variants--missing-amount",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--list",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--intro",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--detail",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--costs",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--bank-context",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--documents",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--form",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--editor",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--sheet",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--actions",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--waiting",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--empty",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--failure",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "variants--recovery",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "comparison--status",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--segments",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "surfaces--segments-long",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "primitives--amount-presets",
+      "overflow": [],
+      "smallTargets": [],
+      "accessibility": []
+    },
+    {
+      "id": "visual-result",
+      "equal": true
+    },
+    {
+      "id": "visual-costs",
+      "equal": true
+    }
+  ],
+  "contrasts": [
+    {
+      "fg": "--ink",
+      "bg": "--paper",
+      "min": 4.5,
+      "ratio": 15.252423792766638
+    },
+    {
+      "fg": "--secondary",
+      "bg": "--paper",
+      "min": 4.5,
+      "ratio": 7.060798975186534
+    },
+    {
+      "fg": "--secondary",
+      "bg": "--wash",
+      "min": 4.5,
+      "ratio": 6.419502184959438
+    },
+    {
+      "fg": "--secondary",
+      "bg": "--surface",
+      "min": 4.5,
+      "ratio": 7.212918784640789
+    },
+    {
+      "fg": "--on-accent",
+      "bg": "--accent",
+      "min": 4.5,
+      "ratio": 8.574752165441808
+    },
+    {
+      "fg": "--danger",
+      "bg": "--paper",
+      "min": 4.5,
+      "ratio": 7.1856817195246085
+    },
+    {
+      "fg": "--danger",
+      "bg": "--surface",
+      "min": 4.5,
+      "ratio": 7.340492037424097
+    },
+    {
+      "fg": "--warning",
+      "bg": "--surface",
+      "min": 4.5,
+      "ratio": 7.350708477311676
+    },
+    {
+      "fg": "--accent",
+      "bg": "--surface",
+      "min": 4.5,
+      "ratio": 8.574752165441808
+    },
+    {
+      "fg": "--preset-ink",
+      "bg": "--preset-soft",
+      "min": 4.5,
+      "ratio": 11.448578992274326
+    },
+    {
+      "fg": "--preset-ink",
+      "bg": "--preset-selected",
+      "min": 4.5,
+      "ratio": 9.1301732394371
+    },
+    {
+      "fg": "--edge",
+      "bg": "--surface",
+      "min": 3,
+      "ratio": 3.9653652862134434
+    },
+    {
+      "fg": "--edge",
+      "bg": "--wash",
+      "min": 3,
+      "ratio": 3.5291775602984585
+    },
+    {
+      "fg": "--focus",
+      "bg": "--paper",
+      "min": 3,
+      "ratio": 6.307829753620797
+    },
+    {
+      "fg": "--accent",
+      "bg": "--wash",
+      "min": 3,
+      "ratio": 7.631534737193174
+    }
+  ],
+  "errors": []
+}

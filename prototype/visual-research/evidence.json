@@ -1,0 +1,962 @@
+{
+  "checked_on": "2026-11-24",
+  "source": "Mobbin MCP search_screens",
+  "capture_date_known": false,
+  "app_versions_known": false,
+  "references": [
+    {
+      "code": "W01",
+      "label": "amount-overview",
+      "id": "fb27f401-1fd6-412f-95a9-72d4e2f044c1",
+      "image_url": "https://mobbin.com/api/mcp/short/gGjonRMF",
+      "mobbin_url": "https://mobbin.com/screens/fb27f401-1fd6-412f-95a9-72d4e2f044c1?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Wise",
+      "platform": "ios",
+      "search_query": "Wise international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/w01-amount-overview.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 130471,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "33f2ade373793c15c35da76c33b745fdce33336748fef9e572008e85e459683f"
+    },
+    {
+      "code": "W02",
+      "label": "amount-keyboard",
+      "id": "eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd",
+      "image_url": "https://mobbin.com/api/mcp/short/O7ktCzvV",
+      "mobbin_url": "https://mobbin.com/screens/eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Wise",
+      "platform": "ios",
+      "search_query": "Wise international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/w02-amount-keyboard.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 111855,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "e601a0c681b9dbe7b891e8f6af1977b84907c85b83bc392736b2d0bca108f27b"
+    },
+    {
+      "code": "W03",
+      "label": "conversion-arithmetic",
+      "id": "e4f91849-9ffe-474e-8e7c-57e072c7968d",
+      "image_url": "https://mobbin.com/api/mcp/short/deLN07dm",
+      "mobbin_url": "https://mobbin.com/screens/e4f91849-9ffe-474e-8e7c-57e072c7968d?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Wise",
+      "platform": "ios",
+      "search_query": "Wise international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/w03-conversion-arithmetic.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 171432,
+      "download_status": "saved_original",
+      "width_px": 1180,
+      "height_px": 2676,
+      "sha256": "856b150293414fc80f9bb0861abb767deb343fcd7b1fa1e914e48074ced3918c"
+    },
+    {
+      "code": "W04",
+      "label": "amount-with-fees",
+      "id": "e0c16456-a410-4d70-be1a-03df4958b6e3",
+      "image_url": "https://mobbin.com/api/mcp/short/MkQcsEu3",
+      "mobbin_url": "https://mobbin.com/screens/e0c16456-a410-4d70-be1a-03df4958b6e3?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Wise",
+      "platform": "ios",
+      "search_query": "Wise transfer fee breakdown",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/w04-amount-with-fees.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 145133,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "dd6aecf80e4d03a5edb841eef1e8d9b570154ff453e74739f09ab88e253ee334"
+    },
+    {
+      "code": "W05",
+      "label": "provider-comparison",
+      "id": "583351db-e05e-4a34-aea0-8a568d1e91bb",
+      "image_url": "https://mobbin.com/api/mcp/short/P3stXT0Z",
+      "mobbin_url": "https://mobbin.com/screens/583351db-e05e-4a34-aea0-8a568d1e91bb?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Wise",
+      "platform": "ios",
+      "search_query": "Wise fees breakdown bottom sheet",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/w05-provider-comparison.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 169060,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "2b48255cb3326fe4cb5fcce93ec2fda6fdb403ca049671510e8e9425486353b7"
+    },
+    {
+      "code": "W06",
+      "label": "fee-breakdown",
+      "id": "958dfecc-8f24-4be8-ae46-7124fef12ae7",
+      "image_url": "https://mobbin.com/api/mcp/short/K8sziRnf",
+      "mobbin_url": "https://mobbin.com/screens/958dfecc-8f24-4be8-ae46-7124fef12ae7?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Wise",
+      "platform": "ios",
+      "search_query": "Wise fees breakdown bottom sheet",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/w06-fee-breakdown.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 142861,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "1adeb28c734397b9c37eaaad68910ea302816d52d152c62457adf5ee2ccd2e5b"
+    },
+    {
+      "code": "W07",
+      "label": "scheduled-summary",
+      "id": "fbc2e7c1-2b32-4a3f-b464-47538434590c",
+      "image_url": "https://mobbin.com/api/mcp/short/NTpjF61J",
+      "mobbin_url": "https://mobbin.com/screens/fbc2e7c1-2b32-4a3f-b464-47538434590c?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Wise",
+      "platform": "ios",
+      "search_query": "Wise transfer fee breakdown",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/w07-scheduled-summary.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 142870,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "3988e39705088779b9af22bfa2ac1b8ea0465a4b8c1187dae2254765821d5020"
+    },
+    {
+      "code": "M01",
+      "label": "international-amount",
+      "id": "abc27712-31ea-4be8-9ac8-091d3465ba3f",
+      "image_url": "https://mobbin.com/api/mcp/short/Oc9JgHGV",
+      "mobbin_url": "https://mobbin.com/screens/abc27712-31ea-4be8-9ac8-091d3465ba3f?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Monzo",
+      "platform": "ios",
+      "search_query": "Monzo international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/m01-international-amount.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 132892,
+      "download_status": "saved_original",
+      "width_px": 1206,
+      "height_px": 2742,
+      "sha256": "a4cc9027063f1e5269be96af5bfb50a83102eb909e99f72e7c8e188c066fd2aa"
+    },
+    {
+      "code": "M02",
+      "label": "international-amount-eur",
+      "id": "5d6819a3-1456-47f0-8e81-75bf3e002807",
+      "image_url": "https://mobbin.com/api/mcp/short/UteweIKx",
+      "mobbin_url": "https://mobbin.com/screens/5d6819a3-1456-47f0-8e81-75bf3e002807?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Monzo",
+      "platform": "ios",
+      "search_query": "Monzo international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/m02-international-amount-eur.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 130649,
+      "download_status": "saved_original",
+      "width_px": 1206,
+      "height_px": 2742,
+      "sha256": "0c8604bad376ab602a023d958a852dd4831ae21b1aa3bcbd7a7577c08d1ef9e4"
+    },
+    {
+      "code": "M03",
+      "label": "payment-keyboard",
+      "id": "f374058f-c5a8-4002-a07e-9b7f5b81cf72",
+      "image_url": "https://mobbin.com/api/mcp/short/3UjDSnWi",
+      "mobbin_url": "https://mobbin.com/screens/f374058f-c5a8-4002-a07e-9b7f5b81cf72?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Monzo",
+      "platform": "ios",
+      "search_query": "Monzo international transfer review",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/m03-payment-keyboard.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 139500,
+      "download_status": "saved_original",
+      "width_px": 1206,
+      "height_px": 2742,
+      "sha256": "79e917f93a9a0767a51d6945d66886a4cc1b25b87f30c8176f70dfa61823825d"
+    },
+    {
+      "code": "M04",
+      "label": "transfer-details",
+      "id": "f316b045-bc4e-4dcd-8919-020ae196140f",
+      "image_url": "https://mobbin.com/api/mcp/short/r6BuQUL9",
+      "mobbin_url": "https://mobbin.com/screens/f316b045-bc4e-4dcd-8919-020ae196140f?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Monzo",
+      "platform": "ios",
+      "search_query": "Monzo international transfer review",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/m04-transfer-details.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 160233,
+      "download_status": "saved_original",
+      "width_px": 1206,
+      "height_px": 2742,
+      "sha256": "e6f4049fdc3113a4d7c82a6dbf64d7cc946bc5b2dfa981563f031b6bbac0170e"
+    },
+    {
+      "code": "S01",
+      "label": "fx-overview",
+      "id": "438892f6-0d68-48b9-ad62-8f6fb66c1676",
+      "image_url": "https://mobbin.com/api/mcp/short/J2jSVAVQ",
+      "mobbin_url": "https://mobbin.com/screens/438892f6-0d68-48b9-ad62-8f6fb66c1676?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Starling",
+      "platform": "ios",
+      "search_query": "Starling foreign exchange fees",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/s01-fx-overview.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 177525,
+      "download_status": "saved_original",
+      "width_px": 1180,
+      "height_px": 2676,
+      "sha256": "d0c8f348900f0de68091e8105137c98ef979ae51e23fd24cacbf3433332c6214"
+    },
+    {
+      "code": "S02",
+      "label": "delivery-options",
+      "id": "952fa9a6-6e43-4542-acd5-0a85b35a4abd",
+      "image_url": "https://mobbin.com/api/mcp/short/laLyBXH4",
+      "mobbin_url": "https://mobbin.com/screens/952fa9a6-6e43-4542-acd5-0a85b35a4abd?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Starling",
+      "platform": "ios",
+      "search_query": "Starling Bank international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/s02-delivery-options.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 175167,
+      "download_status": "saved_original",
+      "width_px": 1180,
+      "height_px": 2676,
+      "sha256": "31646634d7dc4f8554117313cad624bd158581b9a01720b5a3192bfcc87cf384"
+    },
+    {
+      "code": "S03",
+      "label": "fee-breakdown",
+      "id": "49bac926-d9db-485c-a460-5dc8adee87a8",
+      "image_url": "https://mobbin.com/api/mcp/short/eThObbgv",
+      "mobbin_url": "https://mobbin.com/screens/49bac926-d9db-485c-a460-5dc8adee87a8?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Starling",
+      "platform": "ios",
+      "search_query": "Starling foreign exchange fees",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/s03-fee-breakdown.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 151354,
+      "download_status": "saved_original",
+      "width_px": 1180,
+      "height_px": 2676,
+      "sha256": "2e8c7517f1d6412282cd5340415264fcae9a3eb8461b7f23b5e31913faca1057"
+    },
+    {
+      "code": "S04",
+      "label": "calculation",
+      "id": "2563cbbd-0a16-42a3-820a-ea9330a752ea",
+      "image_url": "https://mobbin.com/api/mcp/short/6KCBaHmk",
+      "mobbin_url": "https://mobbin.com/screens/2563cbbd-0a16-42a3-820a-ea9330a752ea?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Starling",
+      "platform": "ios",
+      "search_query": "Starling foreign exchange fees",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/s04-calculation.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 153627,
+      "download_status": "saved_original",
+      "width_px": 1180,
+      "height_px": 2676,
+      "sha256": "8f2ccc3c77728c21334636e9fca57dae6558e5de45a22aeb2763f10991501299"
+    },
+    {
+      "code": "R01",
+      "label": "amount-dark",
+      "id": "abc06a98-cba1-4309-9f09-f4aea765a76d",
+      "image_url": "https://mobbin.com/api/mcp/short/71Db7DEs",
+      "mobbin_url": "https://mobbin.com/screens/abc06a98-cba1-4309-9f09-f4aea765a76d?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Revolut",
+      "platform": "ios",
+      "search_query": "Revolut international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/r01-amount-dark.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 127557,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "693ae08bf592c95a86b549bc80d7a3e725f8dd47b9e66f31ef736cc60fab6452"
+    },
+    {
+      "code": "R02",
+      "label": "amount-light",
+      "id": "fc89f975-5bd6-4bea-a648-8143caacdc24",
+      "image_url": "https://mobbin.com/api/mcp/short/2sCcbVJK",
+      "mobbin_url": "https://mobbin.com/screens/fc89f975-5bd6-4bea-a648-8143caacdc24?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Revolut",
+      "platform": "ios",
+      "search_query": "Revolut international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/r02-amount-light.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 125607,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "30c7456b067225d807ea3590a3489f98bb4b0dba67a090dcf2a8d0f3d2e3962a"
+    },
+    {
+      "code": "R03",
+      "label": "condition-sheet",
+      "id": "fc569ad6-a597-46c5-a9dd-c328ff695ebd",
+      "image_url": "https://mobbin.com/api/mcp/short/zuSuuYzY",
+      "mobbin_url": "https://mobbin.com/screens/fc569ad6-a597-46c5-a9dd-c328ff695ebd?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Revolut",
+      "platform": "ios",
+      "search_query": "Revolut currency selection bottom sheet",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/r03-condition-sheet.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 119202,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "12dd13345f6393763bb85a673e75cb1ba0ac59590ad886d40f55914e20323685"
+    },
+    {
+      "code": "R04",
+      "label": "filter-sheet",
+      "id": "dc175146-48a3-4c07-8762-477da8fb7d88",
+      "image_url": "https://mobbin.com/api/mcp/short/a0s6KjA8",
+      "mobbin_url": "https://mobbin.com/screens/dc175146-48a3-4c07-8762-477da8fb7d88?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Revolut",
+      "platform": "ios",
+      "search_query": "Revolut currency selection bottom sheet",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/r04-filter-sheet.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 104988,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "d064f3391183ca73411f50275e58dc3008bc62260d94ce8d30148b4b61a52379"
+    },
+    {
+      "code": "R05",
+      "label": "empty-transactions",
+      "id": "6000b032-c861-433c-b52b-fa3b88c830e5",
+      "image_url": "https://mobbin.com/api/mcp/short/Ph2WzSOP",
+      "mobbin_url": "https://mobbin.com/screens/6000b032-c861-433c-b52b-fa3b88c830e5?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Revolut",
+      "platform": "ios",
+      "search_query": "Revolut transfers empty state",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/r05-empty-transactions.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 69876,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "8b114ed0ab90fd811c794eee154ea98716e39451b1b9d1c9fabfc4aab0b9825d"
+    },
+    {
+      "code": "N01",
+      "label": "inline-error",
+      "id": "22430f74-9d8c-4d75-891f-f015c5ed6878",
+      "image_url": "https://mobbin.com/api/mcp/short/1zeBBDBf",
+      "mobbin_url": "https://mobbin.com/screens/22430f74-9d8c-4d75-891f-f015c5ed6878?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "N26",
+      "platform": "ios",
+      "search_query": "N26 international transfer amount",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/n01-inline-error.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 123455,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "192fd36c8793ebb645550cbcb21715285ad6f794a4f8ef26c3555f5f61925d53"
+    },
+    {
+      "code": "L01",
+      "label": "bank-list-keyboard",
+      "id": "abe3c5dc-af06-4703-9ecb-ddc2848ddf57",
+      "image_url": "https://mobbin.com/api/mcp/short/56l2yMOO",
+      "mobbin_url": "https://mobbin.com/screens/abe3c5dc-af06-4703-9ecb-ddc2848ddf57?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Lightyear",
+      "platform": "ios",
+      "search_query": "banking app bank selection",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/l01-bank-list-keyboard.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 147607,
+      "download_status": "saved_original",
+      "width_px": 1170,
+      "height_px": 2652,
+      "sha256": "ddac342e2554faf3057472b214ac9e4f9fbf89564ff584ef7a6b025601e96126"
+    },
+    {
+      "code": "L02",
+      "label": "amount-keypad",
+      "id": "17d59564-1ee3-416a-a34f-7c10954ccd43",
+      "image_url": "https://mobbin.com/api/mcp/short/V9CZfnmE",
+      "mobbin_url": "https://mobbin.com/screens/17d59564-1ee3-416a-a34f-7c10954ccd43?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Lightyear",
+      "platform": "ios",
+      "search_query": "money transfer amount screen",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": false,
+      "file": "images/l02-amount-keypad.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 92462,
+      "download_status": "saved_original",
+      "width_px": 1170,
+      "height_px": 2652,
+      "sha256": "a9698fb80c1ec0c1f9edf1e25adf997f3c8dd4097cb78e4bcbb333b3948a21e8"
+    },
+    {
+      "code": "Z01",
+      "label": "calculation-loading",
+      "id": "193480de-4479-4c22-8117-bb049964fcee",
+      "image_url": "https://mobbin.com/api/mcp/short/w2jqiGod",
+      "mobbin_url": "https://mobbin.com/screens/193480de-4479-4c22-8117-bb049964fcee?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Zopa Bank",
+      "platform": "ios",
+      "search_query": "banking app calculation loading",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/z01-calculation-loading.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 38278,
+      "download_status": "saved_original",
+      "width_px": 828,
+      "height_px": 1912,
+      "sha256": "6057965fa76bbfa551186dbd2066ef56e3dd5347b85a0c074098b8c92df3c9b2"
+    },
+    {
+      "code": "C01",
+      "label": "transfer-error",
+      "id": "bb5d311f-c743-4a74-aa6b-c1a39313ad08",
+      "image_url": "https://mobbin.com/api/mcp/short/CXSuayiP",
+      "mobbin_url": "https://mobbin.com/screens/bb5d311f-c743-4a74-aa6b-c1a39313ad08?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp",
+      "app_name": "Chime",
+      "platform": "ios",
+      "search_query": "money transfer network error",
+      "checked_on": "2026-11-24",
+      "source_capture_date": null,
+      "app_version": null,
+      "preview_viewed": true,
+      "high_resolution_viewed": true,
+      "file": "images/c01-transfer-error.jpg",
+      "downloaded_on": "2026-11-24",
+      "format": "jpeg",
+      "size_bytes": 88934,
+      "download_status": "saved_original",
+      "width_px": 1179,
+      "height_px": 2676,
+      "sha256": "59ee56a78852ecad104730dd3421be3387bf2e82ae0990beac84786cede3cb5f"
+    }
+  ],
+  "searches": [
+    {
+      "key": "search0",
+      "query": "money transfer amount screen",
+      "screens": [
+        {
+          "id": "e20e3112-bbac-453e-b031-9f2ef3efc78c",
+          "app": "Wealthfront",
+          "platform": "ios"
+        },
+        {
+          "id": "76ea4339-06d0-4c13-9b0a-355a2777c993",
+          "app": "Venmo",
+          "platform": "ios"
+        },
+        {
+          "id": "17d59564-1ee3-416a-a34f-7c10954ccd43",
+          "app": "Lightyear",
+          "platform": "ios"
+        },
+        {
+          "id": "70e242b1-1ac5-4aab-8c40-f52f0e988b5e",
+          "app": "Fuse",
+          "platform": "ios"
+        },
+        {
+          "id": "cd8b1b56-b8b9-4302-a3ee-33a364d4c5ef",
+          "app": "Phantom",
+          "platform": "ios"
+        },
+        {
+          "id": "b8da1b28-83fb-48d6-baa0-4574053b4d7d",
+          "app": "Neo Financial",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "search1",
+      "query": "banking app bank selection",
+      "screens": [
+        {
+          "id": "f336465f-a1bc-4e66-937d-3b13e844433d",
+          "app": "Wealthfront",
+          "platform": "ios"
+        },
+        {
+          "id": "abe3c5dc-af06-4703-9ecb-ddc2848ddf57",
+          "app": "Lightyear",
+          "platform": "ios"
+        },
+        {
+          "id": "e5e165f5-9baf-4282-836a-85e1e5bb26e0",
+          "app": "Neo Financial",
+          "platform": "ios"
+        },
+        {
+          "id": "93a1f045-b0ae-41d8-a969-9c1be98cdf4a",
+          "app": "Copilot",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "search2",
+      "query": "money transfer comparison results",
+      "screens": [
+        {
+          "id": "023eb5a8-6ca0-44e5-af68-f4c3f81d1c5d",
+          "app": "PayPal",
+          "platform": "web"
+        },
+        {
+          "id": "86271bde-299f-4cdf-86b7-32e440ee30f2",
+          "app": "Airwallex",
+          "platform": "web"
+        },
+        {
+          "id": "97c937ab-d665-4607-9176-4e64aa1db767",
+          "app": "Wise",
+          "platform": "web"
+        },
+        {
+          "id": "93a85dbf-e5ed-45e2-a3f2-33a1ed0e9de9",
+          "app": "Revolut Business",
+          "platform": "web"
+        }
+      ]
+    },
+    {
+      "key": "app0",
+      "query": "Wise international transfer amount",
+      "screens": [
+        {
+          "id": "fb27f401-1fd6-412f-95a9-72d4e2f044c1",
+          "app": "Wise",
+          "platform": "ios"
+        },
+        {
+          "id": "eefb8745-d4a9-4004-a5f4-0cfb0df8ddfd",
+          "app": "Wise",
+          "platform": "ios"
+        },
+        {
+          "id": "e4f91849-9ffe-474e-8e7c-57e072c7968d",
+          "app": "Wise",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "app1",
+      "query": "Revolut international transfer amount",
+      "screens": [
+        {
+          "id": "abc06a98-cba1-4309-9f09-f4aea765a76d",
+          "app": "Revolut",
+          "platform": "ios"
+        },
+        {
+          "id": "19cdba7a-2b00-412b-810c-f63d0a7e8051",
+          "app": "Revolut",
+          "platform": "ios"
+        },
+        {
+          "id": "fc89f975-5bd6-4bea-a648-8143caacdc24",
+          "app": "Revolut",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "app2",
+      "query": "Monzo international transfer amount",
+      "screens": [
+        {
+          "id": "abc27712-31ea-4be8-9ac8-091d3465ba3f",
+          "app": "Monzo",
+          "platform": "ios"
+        },
+        {
+          "id": "5d6819a3-1456-47f0-8e81-75bf3e002807",
+          "app": "Monzo",
+          "platform": "ios"
+        },
+        {
+          "id": "9771c036-f1b6-4c16-a944-0d86288c1e06",
+          "app": "Monzo",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "app3",
+      "query": "Remitly international transfer amount",
+      "screens": [
+        {
+          "id": "945f3716-279b-457c-8db7-213354b7cbb7",
+          "app": "Wealthfront",
+          "platform": "ios"
+        },
+        {
+          "id": "76ea4339-06d0-4c13-9b0a-355a2777c993",
+          "app": "Venmo",
+          "platform": "ios"
+        },
+        {
+          "id": "17d59564-1ee3-416a-a34f-7c10954ccd43",
+          "app": "Lightyear",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "app4",
+      "query": "N26 international transfer amount",
+      "screens": [
+        {
+          "id": "22430f74-9d8c-4d75-891f-f015c5ed6878",
+          "app": "N26",
+          "platform": "ios"
+        },
+        {
+          "id": "fc266a1b-c626-4b7c-abff-0d0333ae56c4",
+          "app": "N26",
+          "platform": "ios"
+        },
+        {
+          "id": "d1b47c60-1ad0-4d2f-a8c4-3a5eea6f9d23",
+          "app": "N26",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "app5",
+      "query": "Starling Bank international transfer amount",
+      "screens": [
+        {
+          "id": "952fa9a6-6e43-4542-acd5-0a85b35a4abd",
+          "app": "Starling",
+          "platform": "ios"
+        },
+        {
+          "id": "332c96f4-b843-4d75-9db2-59cbea6b12e6",
+          "app": "Starling",
+          "platform": "ios"
+        },
+        {
+          "id": "0c2f3104-a742-4d8b-946a-fd6bb3a8f2cd",
+          "app": "Starling",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "detail0",
+      "query": "Wise transfer fee breakdown",
+      "screens": [
+        {
+          "id": "fbc2e7c1-2b32-4a3f-b464-47538434590c",
+          "app": "Wise",
+          "platform": "ios"
+        },
+        {
+          "id": "fb27f401-1fd6-412f-95a9-72d4e2f044c1",
+          "app": "Wise",
+          "platform": "ios"
+        },
+        {
+          "id": "e0c16456-a410-4d70-be1a-03df4958b6e3",
+          "app": "Wise",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "detail1",
+      "query": "Wise transfer review",
+      "screens": [
+        {
+          "id": "fc1cca97-f528-4744-a376-1ca540798052",
+          "app": "Wise",
+          "platform": "ios"
+        },
+        {
+          "id": "fbc2e7c1-2b32-4a3f-b464-47538434590c",
+          "app": "Wise",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "detail2",
+      "query": "Monzo international transfer review",
+      "screens": [
+        {
+          "id": "f374058f-c5a8-4002-a07e-9b7f5b81cf72",
+          "app": "Monzo",
+          "platform": "ios"
+        },
+        {
+          "id": "f316b045-bc4e-4dcd-8919-020ae196140f",
+          "app": "Monzo",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "detail3",
+      "query": "Starling foreign exchange fees",
+      "screens": [
+        {
+          "id": "49bac926-d9db-485c-a460-5dc8adee87a8",
+          "app": "Starling",
+          "platform": "ios"
+        },
+        {
+          "id": "2563cbbd-0a16-42a3-820a-ea9330a752ea",
+          "app": "Starling",
+          "platform": "ios"
+        },
+        {
+          "id": "438892f6-0d68-48b9-ad62-8f6fb66c1676",
+          "app": "Starling",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "detail4",
+      "query": "Revolut currency selection bottom sheet",
+      "screens": [
+        {
+          "id": "fc569ad6-a597-46c5-a9dd-c328ff695ebd",
+          "app": "Revolut",
+          "platform": "ios"
+        },
+        {
+          "id": "dc175146-48a3-4c07-8762-477da8fb7d88",
+          "app": "Revolut",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "detail5",
+      "query": "Revolut transfers empty state",
+      "screens": [
+        {
+          "id": "6000b032-c861-433c-b52b-fa3b88c830e5",
+          "app": "Revolut",
+          "platform": "ios"
+        },
+        {
+          "id": "9aa6d780-e5f9-4e2c-ad42-7a6c3a56af99",
+          "app": "Revolut",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "state0",
+      "query": "Wise fees breakdown bottom sheet",
+      "screens": [
+        {
+          "id": "583351db-e05e-4a34-aea0-8a568d1e91bb",
+          "app": "Wise",
+          "platform": "ios"
+        },
+        {
+          "id": "958dfecc-8f24-4be8-ae46-7124fef12ae7",
+          "app": "Wise",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "state1",
+      "query": "banking app calculation loading",
+      "screens": [
+        {
+          "id": "88bc22b1-38b7-497c-8ec0-82ac0462cc6e",
+          "app": "Blackbird",
+          "platform": "ios"
+        },
+        {
+          "id": "193480de-4479-4c22-8117-bb049964fcee",
+          "app": "Zopa Bank",
+          "platform": "ios"
+        }
+      ]
+    },
+    {
+      "key": "state2",
+      "query": "money transfer network error",
+      "screens": [
+        {
+          "id": "e43c2745-5059-4778-979b-243427c21a9c",
+          "app": "PayPal",
+          "platform": "ios"
+        },
+        {
+          "id": "bb5d311f-c743-4a74-aa6b-c1a39313ad08",
+          "app": "Chime",
+          "platform": "ios"
+        }
+      ]
+    }
+  ],
+  "method": {
+    "source_images_modified": false,
+    "interactive_validation": false,
+    "documentation_status": "Исследовательские предложения; утверждённой дизайн-системы и реализации нет.",
+    "observation": "Статичные скриншоты Mobbin. Просмотрены все выбранные превью; десять скачанных файлов дополнительно открыты через view_image.",
+    "platform": "ios",
+    "download_note": "Node fetch завершился ENOTFOUND. Те же предоставленные ссылки успешно скачаны разрешённой сетевой командой PowerShell.",
+    "financial_claims_verified": false
+  }
+}

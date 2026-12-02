@@ -1,0 +1,516 @@
+{
+  "checkedOn": "2026-12-01",
+  "file": "01M6J38DD9H9GFNEWH86Q7DD82",
+  "page": "p-6-0",
+  "method": "Уникальные прямые ссылки Markdown на объекты этой страницы. Фрейм входит в artboards страницы. Для вложенного слоя get_node_info вернул родителя и artboardId действующего фрейма.",
+  "artboardsOnPage": 59,
+  "referencedArtboards": 54,
+  "referencedLayers": 39,
+  "missingOrDetached": 0,
+  "targets": [
+    {
+      "id": "13BT-0",
+      "name": "01 · Параметры · Банк и сумма",
+      "kind": "artboard"
+    },
+    {
+      "id": "13CI-0",
+      "name": "Frame",
+      "kind": "layer",
+      "artboardId": "13BT-0"
+    },
+    {
+      "id": "13CJ-0",
+      "name": "Поле суммы",
+      "kind": "layer",
+      "artboardId": "13BT-0"
+    },
+    {
+      "id": "13CK-0",
+      "name": "Валюта · флаг и код",
+      "kind": "layer",
+      "artboardId": "13BT-0"
+    },
+    {
+      "id": "13HK-0",
+      "name": "02 · Выдача · Идёт расчёт",
+      "kind": "artboard"
+    },
+    {
+      "id": "13HL-0",
+      "name": "02 · Выдача · Нет вариантов",
+      "kind": "artboard"
+    },
+    {
+      "id": "13HM-0",
+      "name": "02 · Выдача · Ошибка расчёта",
+      "kind": "artboard"
+    },
+    {
+      "id": "13SK-0",
+      "name": "Кнопка сравнения",
+      "kind": "layer",
+      "artboardId": "13BT-0"
+    },
+    {
+      "id": "141D-0",
+      "name": "Золотая Корона · Расчёт суммы",
+      "kind": "artboard"
+    },
+    {
+      "id": "1435-0",
+      "name": "Золотая Корона · Получение",
+      "kind": "artboard"
+    },
+    {
+      "id": "144X-0",
+      "name": "Золотая Корона · Подготовка",
+      "kind": "artboard"
+    },
+    {
+      "id": "146Q-0",
+      "name": "Диалог · Расчёт суммы",
+      "kind": "layer",
+      "artboardId": "141D-0"
+    },
+    {
+      "id": "146T-0",
+      "name": "Закрыть",
+      "kind": "layer",
+      "artboardId": "141D-0"
+    },
+    {
+      "id": "147C-0",
+      "name": "Диалог · Как получить деньги",
+      "kind": "layer",
+      "artboardId": "1435-0"
+    },
+    {
+      "id": "151S-0",
+      "name": "Диалог · Что подготовить",
+      "kind": "layer",
+      "artboardId": "144X-0"
+    },
+    {
+      "id": "1525-0",
+      "name": "Получение на счёт TBC",
+      "kind": "layer",
+      "artboardId": "144X-0"
+    },
+    {
+      "id": "15H6-0",
+      "name": "03 · USDT через P2P и обменник · TBC",
+      "kind": "artboard"
+    },
+    {
+      "id": "15J5-0",
+      "name": "Frame",
+      "kind": "layer",
+      "artboardId": "15H6-0"
+    },
+    {
+      "id": "15JC-0",
+      "name": "03 · Рублёвый межбанк на корсчёт · TBC",
+      "kind": "artboard"
+    },
+    {
+      "id": "15LI-0",
+      "name": "03 · Платёжный агент · TBC",
+      "kind": "artboard"
+    },
+    {
+      "id": "15LJ-0",
+      "name": "Другие банки для этого способа · справка",
+      "kind": "layer",
+      "artboardId": "15LI-0"
+    },
+    {
+      "id": "15NO-0",
+      "name": "03 · По номеру карты или IBAN · TBC",
+      "kind": "artboard"
+    },
+    {
+      "id": "15V0-0",
+      "name": "03 · USDT через P2P и обменник · Расчёт",
+      "kind": "artboard"
+    },
+    {
+      "id": "15X6-0",
+      "name": "03 · USDT через P2P и обменник · Получение",
+      "kind": "artboard"
+    },
+    {
+      "id": "15ZC-0",
+      "name": "03 · USDT через P2P и обменник · Подготовка",
+      "kind": "artboard"
+    },
+    {
+      "id": "161I-0",
+      "name": "03 · Рублёвый межбанк на корсчёт · Расчёт",
+      "kind": "artboard"
+    },
+    {
+      "id": "163O-0",
+      "name": "03 · Рублёвый межбанк на корсчёт · Получение",
+      "kind": "artboard"
+    },
+    {
+      "id": "165U-0",
+      "name": "03 · Рублёвый межбанк на корсчёт · Подготовка",
+      "kind": "artboard"
+    },
+    {
+      "id": "1680-0",
+      "name": "03 · Платёжный агент · Расчёт",
+      "kind": "artboard"
+    },
+    {
+      "id": "16A6-0",
+      "name": "03 · Платёжный агент · Получение",
+      "kind": "artboard"
+    },
+    {
+      "id": "16CC-0",
+      "name": "03 · Платёжный агент · Подготовка",
+      "kind": "artboard"
+    },
+    {
+      "id": "16EI-0",
+      "name": "03 · По номеру карты или IBAN · Расчёт",
+      "kind": "artboard"
+    },
+    {
+      "id": "16GO-0",
+      "name": "03 · По номеру карты или IBAN · Получение",
+      "kind": "artboard"
+    },
+    {
+      "id": "16IU-0",
+      "name": "03 · По номеру карты или IBAN · Подготовка",
+      "kind": "artboard"
+    },
+    {
+      "id": "170U-0",
+      "name": "02 · Для выбранных условий нет расчёта",
+      "kind": "artboard"
+    },
+    {
+      "id": "171M-0",
+      "name": "02 · Найден один способ",
+      "kind": "artboard"
+    },
+    {
+      "id": "1780-0",
+      "name": "Футер · Переход к обмену",
+      "kind": "layer",
+      "artboardId": "15H6-0"
+    },
+    {
+      "id": "198S-0",
+      "name": "03 · Платёжный агент · Полный расчёт · На согласование",
+      "kind": "artboard"
+    },
+    {
+      "id": "1AEK-0",
+      "name": "01 → Выбор российского банка",
+      "kind": "artboard"
+    },
+    {
+      "id": "1AG2-0",
+      "name": "Банк отправителя",
+      "kind": "layer",
+      "artboardId": "13BT-0"
+    },
+    {
+      "id": "1AGP-0",
+      "name": "Альфа-Банк",
+      "kind": "layer",
+      "artboardId": "1AEK-0"
+    },
+    {
+      "id": "1AK6-0",
+      "name": "01 · Параметры · Оба банка выбраны",
+      "kind": "artboard"
+    },
+    {
+      "id": "1AMO-0",
+      "name": "Поле суммы",
+      "kind": "layer",
+      "artboardId": "1AK6-0"
+    },
+    {
+      "id": "1ASD-0",
+      "name": "01 → Выбор банка в Грузии",
+      "kind": "artboard"
+    },
+    {
+      "id": "1AWG-0",
+      "name": "Банк получения в Грузии",
+      "kind": "layer",
+      "artboardId": "13BT-0"
+    },
+    {
+      "id": "1BKE-0",
+      "name": "Получение · Банк и расчёт способа",
+      "kind": "layer",
+      "artboardId": "15NO-0"
+    },
+    {
+      "id": "1CCT-0",
+      "name": "02 → Изменить сумму · Цифровая клавиатура",
+      "kind": "artboard"
+    },
+    {
+      "id": "1CJK-0",
+      "name": "Есть подписка в банке отправителя",
+      "kind": "layer",
+      "artboardId": "13BT-0"
+    },
+    {
+      "id": "1CJZ-0",
+      "name": "02 → Изменить сумму → Выберите валюту · RUB",
+      "kind": "artboard"
+    },
+    {
+      "id": "1CL2-0",
+      "name": "02 → Изменить сумму · Получить лари · Нет расчёта",
+      "kind": "artboard"
+    },
+    {
+      "id": "1CQQ-0",
+      "name": "02 → Изменить сумму → Выберите валюту · GEL",
+      "kind": "artboard"
+    },
+    {
+      "id": "1D8B-0",
+      "name": "Быстрые суммы",
+      "kind": "layer",
+      "artboardId": "13BT-0"
+    },
+    {
+      "id": "1D8M-0",
+      "name": "02 · Выдача · Варианты найдены",
+      "kind": "artboard"
+    },
+    {
+      "id": "1D8N-0",
+      "name": "Шапка выдачи",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1D8V-0",
+      "name": "Два этапа · Изменить параметры сравнения",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1D8Y-0",
+      "name": "Банк отправителя",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1D97-0",
+      "name": "Банк получения",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1D9J-0",
+      "name": "Блок суммы перевода",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1D9U-0",
+      "name": "Сортировка · три сегмента",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1DA2-0",
+      "name": "Frame",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1DAE-0",
+      "name": "USDT через P2P и обменник · основная строка",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1DAG-0",
+      "name": "Знак способа",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1DBF-0",
+      "name": "Золотая Корона · основная строка",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1DC4-0",
+      "name": "Справка о потерях",
+      "kind": "layer",
+      "artboardId": "1D8M-0"
+    },
+    {
+      "id": "1DPA-0",
+      "name": "03 · Подробности · Золотая Корона",
+      "kind": "artboard"
+    },
+    {
+      "id": "1DQ8-0",
+      "name": "Блок суммы перевода",
+      "kind": "layer",
+      "artboardId": "1DPA-0"
+    },
+    {
+      "id": "1DQI-0",
+      "name": "Сводка перевода · Сумма, потери и надёжность",
+      "kind": "layer",
+      "artboardId": "1DPA-0"
+    },
+    {
+      "id": "1DQT-0",
+      "name": "Показатели перевода",
+      "kind": "layer",
+      "artboardId": "1DPA-0"
+    },
+    {
+      "id": "1DRB-0",
+      "name": "Расчёт суммы · открыть окно",
+      "kind": "layer",
+      "artboardId": "1DPA-0"
+    },
+    {
+      "id": "1E1W-0",
+      "name": "03 · Подробности · Золотая Корона",
+      "kind": "artboard"
+    },
+    {
+      "id": "1E1Z-0",
+      "name": "Назад · К вариантам",
+      "kind": "layer",
+      "artboardId": "1E1W-0"
+    },
+    {
+      "id": "1E25-0",
+      "name": "Два этапа · Изменить параметры сравнения",
+      "kind": "layer",
+      "artboardId": "1E1W-0"
+    },
+    {
+      "id": "1E29-0",
+      "name": "Логотип · Альфа-Банк",
+      "kind": "layer",
+      "artboardId": "1E1W-0"
+    },
+    {
+      "id": "1E5E-0",
+      "name": "03 · Золотая Корона · Наличными",
+      "kind": "artboard"
+    },
+    {
+      "id": "1E8Z-0",
+      "name": "Пункты выдачи · Тбилиси",
+      "kind": "artboard"
+    },
+    {
+      "id": "1EAZ-0",
+      "name": "02 · USDT · Выбор способа · 350 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1EEX-0",
+      "name": "02 · Платёжный агент · Выбор способа · 350 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1EMM-0",
+      "name": "02 → 03 · USDT · Выбор объявления · 350 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1EXN-0",
+      "name": "03 · USDT · Офисы Gaus в Тбилиси",
+      "kind": "artboard"
+    },
+    {
+      "id": "1EZS-0",
+      "name": "03 · USDT · Условия объявления · Bybit / Atlas Desk · 350 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1F5U-0",
+      "name": "03 · USDT · Расчёт суммы · Bybit / Atlas Desk · 350 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1FBF-0",
+      "name": "03 · USDT · Как получить деньги · Bybit / Atlas Desk · 350 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1FH0-0",
+      "name": "03 · USDT · Что подготовить · Bybit / Atlas Desk · 350 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1FPA-0",
+      "name": "Раздел · USDT · Наличные в обменнике",
+      "kind": "artboard"
+    },
+    {
+      "id": "1FPE-0",
+      "name": "Раздел · Золотая Корона · Наличные в пункте выдачи",
+      "kind": "artboard"
+    },
+    {
+      "id": "1FPI-0",
+      "name": "03 · Золотая Корона · Расчёт суммы · Наличными · 150 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1FT1-0",
+      "name": "03 · Золотая Корона · Как получить деньги · Наличными · 150 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1FWK-0",
+      "name": "03 · Золотая Корона · Что подготовить · Наличными · 150 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1G3P-0",
+      "name": "03 · USDT · Bybit / Atlas Desk · Наличными · 350 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1G4M-0",
+      "name": "Выбранное объявление",
+      "kind": "layer",
+      "artboardId": "1G3P-0"
+    },
+    {
+      "id": "1GBC-0",
+      "name": "02 · Рублёвый межбанк · Выбор способа · 150 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1GIM-0",
+      "name": "03 · Рублёвый межбанк · На свой счёт TBC · 150 000 ₽",
+      "kind": "artboard"
+    },
+    {
+      "id": "1GPN-0",
+      "name": "Образцы · Иконки денежных сумм",
+      "kind": "layer",
+      "artboardId": "1GLY-0"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+/* Scoped to an explicit experiment URL. The incumbent field stays unchanged. */
+.draft-money[data-currency-variant] {
+  gap: 0;
+  padding: 0;
+  min-height: 70px;
+  background: #fff;
+  cursor: text;
+}
+.draft-money[data-currency-variant]:focus-within { outline: none; }
+.draft-money[data-currency-variant]:has(input:focus) { outline: 2px solid var(--focus); outline-offset: 1px; }
+.draft-money[data-currency-variant]:has(input[aria-invalid="true"]) { border-color: var(--error); outline-color: var(--error); }
+.draft-money[data-currency-variant] input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  padding-inline: 16px 8px;
+  background: transparent;
+  caret-color: #193a2e;
+  font-variant-numeric: tabular-nums;
+}
+.draft-money[data-currency-variant] .currency-trigger {
+  flex: 0 0 auto;
+  min-width: 112px;
+  min-height: 44px;
+  margin-right: 4px;
+  padding: 0 10px;
+  color: #25332a;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-radius: 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.draft-money[data-currency-variant] .currency-trigger::before,
+.draft-money[data-currency-variant] .currency-trigger::after { flex-shrink: 0; }
+.draft-money[data-currency-variant="divider"] .currency-trigger {
+  border-left: 1px solid #8e9a91;
+  border-radius: 0;
+}
+.draft-money[data-currency-variant="segment"] {
+  padding: 12px;
+}
+.draft-money[data-currency-variant="segment"] input {
+  min-height: 44px;
+  padding-inline: 0 8px;
+}
+.draft-money[data-currency-variant="segment"] .currency-trigger {
+  min-height: 44px;
+  margin: 0;
+  background: #eef1ed;
+}
+.draft-money[data-currency-variant="segment"] .currency-trigger::after {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 0;
+  transform: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='m8 5 5 5-5 5' fill='none' stroke='%23535953' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.draft-money[data-currency-variant="button"] .currency-trigger {
+  border: 1px solid #8e9a91;
+  background: #fff;
+}
+.draft-money[data-currency-variant] .currency-trigger:focus-visible {
+  outline: 2px solid #235fa6;
+  outline-offset: 2px;
+}
+.draft-money[data-currency-variant]:has(input:disabled) { background: #f2f3f1; }
+.draft-money[data-currency-variant] .currency-trigger:active { background: #dce3da; }
+@media (hover: hover) {
+  .draft-money[data-currency-variant] .currency-trigger:hover { background: #e4e9e1; }
+}

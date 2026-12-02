@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Варианты перевода · HTML-полигон</title>
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="/assets/playgroundResults-BuniAbs9.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="/assets/comparison-copy-BEwRHzOE.js">
+  <link rel="modulepreload" crossorigin href="/assets/tbc-example-BbnzLpXb.js">
+  <link rel="modulepreload" crossorigin href="/assets/comparison-location-TnfwqeCk.js">
+  <link rel="stylesheet" crossorigin href="/assets/playgroundResults-Do1G_qFd.css">
+  <link rel="stylesheet" crossorigin href="/assets/back-navigation-C8_C06Qt.css">
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <div class="playground">
+    <aside class="row-lab" id="row-lab" aria-label="Настройки HTML-полигона" hidden>
+      <fieldset>
+        <legend>Компоновка способа</legend>
+        <div class="row-options">
+          <label><input type="radio" name="cards" value="top"><span>Сумма сверху</span></label>
+          <label><input type="radio" name="cards" value="bottom"><span>Сумма снизу</span></label>
+          <label><input type="radio" name="cards" value="adaptive"><span>По ширине</span></label>
+          <label><input type="radio" name="cards" value="sticker"><span>По ширине с плашкой</span></label>
+        </div>
+      </fieldset>
+      <label class="sample-control">Пример
+        <select id="sample">
+          <option value="long">Длинные названия и крупные суммы</option>
+          <option value="normal">Обычные названия и суммы</option>
+        </select>
+      </label>
+    </aside>
+    <main id="entry-preview" aria-labelledby="entry-title" hidden>
+      <h1 id="entry-title">Переводы в Грузию</h1>
+    </main>
+    <main id="results-preview" aria-labelledby="title">
+      <div class="context-line">
+        <span>Россия → Грузия</span>
+      </div>
+      <a class="screen-back" id="back-to-entry" href="../../" aria-label="К параметрам"></a>
+      <h1 id="title" tabindex="-1">Варианты перевода</h1>
+      <p id="results-description" hidden>Сравните суммы и сроки</p>
+
+      <button type="button" class="applied" data-edit>
+        <span class="bank-mark"><img id="applied-mark" width="24" height="24" alt=""></span>
+        <span class="applied-values">
+          <span id="applied-bank"></span>
+          <span id="budget-description">Бюджет <span class="money" id="applied-budget"></span></span>
+          <small id="applied-conditions" hidden></small>
+        </span>
+        <span class="edit-label">Изменить</span>
+      </button>
+
+      <section id="results" class="results" aria-labelledby="results-count" hidden>
+        <div class="result-legend">
+          <h2 id="results-count"></h2>
+          <p>К получению · GEL</p>
+        </div>
+        <ol class="result-list" id="result-list" aria-label="Варианты по убыванию суммы к получению"></ol>
+        <p id="loss-reference" hidden>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <circle cx="6" cy="6" r="5.15" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M6 5.6v2.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="6" cy="3.65" r=".72" fill="currentColor"/>
+          </svg>
+          <span>Потери — относительно курса Нацбанка Грузии.</span>
+        </p>
+      </section>
+
+      <section id="state" class="state" aria-labelledby="state-title" hidden>
+        <div class="state-indicator" id="state-indicator" aria-hidden="true"></div>
+        <img id="state-art" class="state-art" width="144" height="144" alt="" hidden>
+        <div>
+          <h2 id="state-title" tabindex="-1"></h2>
+          <p id="state-message"></p>
+          <div class="state-actions">
+            <button type="button" class="button primary" id="retry" hidden>Повторить</button>
+            <button type="button" class="button secondary" data-edit id="state-edit" hidden>Изменить параметры</button>
+          </div>
+        </div>
+      </section>
+      <p class="visually-hidden" aria-live="polite" id="announcement"></p>
+    </main>
+
+    <footer aria-label="Настройка состояния">
+      <details class="controls">
+        <summary>Состояния полигона</summary>
+        <label for="scenario">Что показать</label>
+        <select id="scenario">
+          <option value="auto">Результат расчёта</option>
+          <option value="loading">Идёт расчёт</option>
+          <option value="empty">Нет вариантов</option>
+          <option value="error">Ошибка расчёта</option>
+        </select>
+      </details>
+      <a class="experiment-link" id="experiment-link" href="?cards=top&amp;sample=long">Сравнить компоновки для длинных значений</a>
+    </footer>
+  </div>
+
+  <main id="comparison-loader" class="comparison-loader" hidden>
+    <span role="status" tabindex="-1">Сравниваем варианты…</span>
+  </main>
+
+  <template id="route-template">
+    <li class="result-card">
+      <div class="route-face">
+        <span class="route-icon" aria-hidden="true"></span>
+        <div class="route-main">
+          <div class="route-identity"><h3 class="route-name"></h3><p class="route-duration"></p></div>
+          <div class="route-figures">
+            <p class="route-amount money"><span class="visually-hidden">К получению </span><span class="route-value"></span><span class="route-unit visually-hidden"> GEL</span></p>
+            <p class="route-loss money" hidden><span class="visually-hidden">Потери относительно курса Нацбанка Грузии </span><span class="loss-value"></span></p>
+          </div>
+        </div>
+        <button type="button" class="route-open" aria-label="Открыть подробности"></button>
+      </div>
+    </li>
+  </template>
+
+  <template id="gel-state-template">
+    <section id="currency-feedback" class="gel-state" aria-labelledby="gel-notice-title" hidden>
+      <img class="state-art" src="/assets/lari-budget-DsOmgzgN.png" width="144" height="144" alt="">
+      <div>
+        <h2 id="gel-notice-title">Расчёт в лари пока недоступен</h2>
+        <p>Укажите бюджет в рублях, чтобы сравнить переводы</p>
+      </div>
+      <button id="choose-currency" class="button secondary" type="button" aria-haspopup="dialog">Выбрать валюту</button>
+    </section>
+  </template>
+
+  <template id="full-editor-fields">
+    <div class="draft-fields">
+      <label for="budget">Сумма отправки (RUB)</label>
+      <div class="draft-money">
+        <input id="budget" name="budget" inputmode="decimal" autocomplete="off">
+        <button type="button" class="currency-trigger" data-currency="RUB" aria-label="Выбрать валюту суммы, сейчас RUB" aria-haspopup="dialog">RUB</button>
+      </div>
+      <p class="error-message" id="budget-error" hidden></p>
+      <div class="draft-presets" aria-label="Быстрые суммы" role="group"></div>
+      <section id="currency-feedback" class="currency-feedback" aria-labelledby="gel-notice-title" hidden>
+        <img class="gel-illustration" src="/assets/lari-3d-Z7iIOr9s.png" width="240" height="160" alt="">
+        <div class="gel-notice-text">
+          <h2 id="gel-notice-title">Расчёт по сумме в лари пока недоступен</h2>
+          <p id="gel-notice-copy">Выберите «Отправить рубли» в поле суммы, чтобы узнать, сколько лари получит адресат.</p>
+        </div>
+      </section>
+      <fieldset class="draft-banks"><legend>Банк получения</legend></fieldset>
+      <fieldset class="draft-conditions" id="conditions">
+        <legend class="visually-hidden">Дополнительные условия</legend>
+        <label><span>Перевод ночью или в выходной</span><input type="checkbox" role="switch" name="condition" value="night"></label>
+        <label><span>Есть подписка в банке отправителя</span><input type="checkbox" role="switch" name="condition" value="subscription"></label>
+      </fieldset>
+    </div>
+  </template>
+  <dialog id="editor" aria-labelledby="editor-heading">
+    <form id="parameters" novalidate>
+      <div class="dialog-heading editor-heading">
+        <div><h2 id="editor-heading">Параметры сравнения</h2><p id="editor-description"></p></div>
+        <button type="button" class="close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button>
+      </div>
+      <div class="field">
+        <label for="budget">Сумма перевода, ₽</label>
+        <input id="budget" name="budget" inputmode="decimal" autocomplete="off" aria-describedby="budget-help" autofocus>
+        <p class="hint" id="budget-help">Включает расходы на перевод.</p>
+        <p class="error-message" id="budget-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="bank">Банк получения</label>
+        <select id="bank" name="bank"></select>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="button primary">Применить</button>
+        <button type="button" class="button secondary" data-close>Отменить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detail" aria-labelledby="detail-heading">
+    <div class="dialog-heading">
+      <h2 id="detail-heading" tabindex="-1"></h2>
+      <button type="button" class="close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button>
+    </div>
+    <div class="detail-summary">
+      <p id="detail-context" class="hint"></p>
+      <p id="detail-amount" class="money"></p>
+    </div>
+    <section class="detail-section">
+      <h3>Расходы и курс</h3>
+      <dl id="detail-costs" class="costs"></dl>
+    </section>
+    <section class="detail-section">
+      <h3>Условия и подготовка</h3>
+      <p id="detail-condition"></p>
+      <ol id="detail-steps"></ol>
+      <p id="detail-template" class="hint" hidden></p>
+    </section>
+    <button type="button" class="button secondary" id="open-agent-preparation" hidden aria-haspopup="dialog" aria-controls="agent-preparation">Что подготовить</button>
+  </dialog>
+  <dialog id="agent-preparation" aria-labelledby="agent-preparation-title">
+    <div class="dialog-heading">
+      <h2 id="agent-preparation-title">Что подготовить</h2>
+      <button type="button" class="close" data-close aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#close"></use></svg></button>
+    </div>
+    <aside class="agent-check" aria-labelledby="agent-check-label">
+      <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#754A12" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1" fill="#754A12" stroke="none"/></svg></span>
+      <div><h3 id="agent-check-label">Перед выбором агента</h3><p>Выбирайте агента со страховым депозитом и офисом, куда можно обратиться лично.</p></div>
+    </aside>
+    <ul class="agent-steps"><li>Перед отправкой уточните реквизиты и лимиты перевода.</li><li>Сохраните квитанцию до зачисления средств.</li></ul>
+  </dialog>
+</body>
+</html>

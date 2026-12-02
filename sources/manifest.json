@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "importedOn": "2026-11-24",
+  "archive": {
+    "path": "sources/archive/telegram-bot-project.zip",
+    "sizeBytes": 700846,
+    "sha256": "1a7f7fdba9515430cea1e775cc37c2440e2218fb1ca0a69bd72086eb7a292218"
+  },
+  "files": [
+    {
+      "archiveEntry": "Телеграм бот/README.md",
+      "path": "sources/original/Телеграм бот/README.md",
+      "sizeBytes": 6688,
+      "sha256": "f33121947b1c7719bd074b950cc1157eb95562438c6a5cfa3d25398f94273562"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/rf-ge-transfer-monitor-sources.md",
+      "path": "sources/original/Телеграм бот/Первоисточники/rf-ge-transfer-monitor-sources.md",
+      "sizeBytes": 27615,
+      "sha256": "34ceba229ed1d015d67b0f4176eeea4d198d82294dae102befee5f7704f4170f"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/01-calculator-overview.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/01-calculator-overview.png",
+      "sizeBytes": 55344,
+      "sha256": "ae96b6cdf0cae494ef5559829db87870edb2b03aa602a4baa8c6161afacba991"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/02-calculator-settings.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/02-calculator-settings.png",
+      "sizeBytes": 46893,
+      "sha256": "133f31161500252aa0c84286dd55c49aa2fa71484d61a964b8c7913782c3f767"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/03-results-usdt-and-bank-transfer.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/03-results-usdt-and-bank-transfer.png",
+      "sizeBytes": 47937,
+      "sha256": "57c80a74f3419735f1cf68bfa4786ab8d2f01a213ec5aed6ab8d034e78e6e686"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/04-results-agent-and-koronapay.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/04-results-agent-and-koronapay.png",
+      "sizeBytes": 42949,
+      "sha256": "419acd1cb03bfb7abfa633aa14af8a493b62e92f6e81a5e19e1840f254253caf"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/05-agent-instructions-expanded.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/05-agent-instructions-expanded.png",
+      "sizeBytes": 57706,
+      "sha256": "5bfbca7203896182cebe02dd0c0b0933ce46c55bec142d49419a5c94c8eba489"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/06-results-card-and-iban.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/01 Калькулятор/06-results-card-and-iban.png",
+      "sizeBytes": 30862,
+      "sha256": "c6ebbdd0d30dfeadfc4fb10e88171cef6df53b11dbcc7050ba3901d1cbf5a978"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/07-banks-bog-selection.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/07-banks-bog-selection.png",
+      "sizeBytes": 35484,
+      "sha256": "b6a9149327b46800d00ebd8e0f496bc984a21a2979b13fcf0c999fdd465b03cd"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/08-bog-card-start.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/08-bog-card-start.png",
+      "sizeBytes": 48853,
+      "sha256": "b1b7d0b05f5c410dc6037acd1a64e793cfc71fdaf10359f4da052633a2550076"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/09-bog-card-details.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/09-bog-card-details.png",
+      "sizeBytes": 42260,
+      "sha256": "0e43f78ec0a8a44a63b70a99a7c81c741f3678e334e93864c2a852a410618d45"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/10-bog-card-to-bank-matrix.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/10-bog-card-to-bank-matrix.png",
+      "sizeBytes": 40663,
+      "sha256": "c8acabc843a8633408d7fe37bb09f62cc1ab6f1476672f290cc6b26abf151e38"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/11-bank-matrix.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/02 Банки Грузии/11-bank-matrix.png",
+      "sizeBytes": 38194,
+      "sha256": "f72b5fbfdbc97315e3047c680cb8248160d1aedf105c9bf02ebe72fe5828a9ae"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/12-payment-purpose-templates.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/12-payment-purpose-templates.png",
+      "sizeBytes": 43561,
+      "sha256": "cdab68fdcf8d322188b513e4552ebd054ab53b579f3f239862b3b4779832954e"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/13-credo-template-and-compliance.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/13-credo-template-and-compliance.png",
+      "sizeBytes": 45788,
+      "sha256": "30cbe25a07b6f33145c30687a23a4a3f4dab6c9b20443ea7bccdc0a061572ebc"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/14-compliance-documents.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/14-compliance-documents.png",
+      "sizeBytes": 51065,
+      "sha256": "4e9755f7f9bc91092e1e3b2087b11b98876d360172635b1148351309962d570e"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/15-hidden-costs-conversion.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/15-hidden-costs-conversion.png",
+      "sizeBytes": 45319,
+      "sha256": "e6e7853ffbf0973d9acedd73c5289af783216d555af539fa7151dee2bf386a0d"
+    },
+    {
+      "archiveEntry": "Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/16-hidden-costs-and-returns.png",
+      "path": "sources/original/Телеграм бот/Первоисточники/Скриншоты/03 Нюансы перевода/16-hidden-costs-and-returns.png",
+      "sizeBytes": 45092,
+      "sha256": "00f6534f60834e20093bdfe32ce56b5e6c15e2d441ca23e8fa583fa48bae2fe0"
+    }
+  ]
+}

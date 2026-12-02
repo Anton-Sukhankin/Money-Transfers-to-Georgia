@@ -1,0 +1,23 @@
+{
+  "android": "14",
+  "fontScale": "2.0",
+  "cutout": "com.android.internal.display.cutout.emulation.tall",
+  "imeWasOpen": true,
+  "entry": {
+    "width": 738,
+    "height": 289,
+    "documentWidth": 738,
+    "field": 231.58523559570312,
+    "left": "0px",
+    "right": "0px"
+  },
+  "results": {
+    "width": 738,
+    "height": 289,
+    "documentWidth": 738,
+    "field": 1,
+    "left": "0px",
+    "right": "0px"
+  },
+  "observation": "Альбомный режим с системным вырезом. Видимая область браузера вмещает поле и разделы. Поле, сообщение, отмена, подробности и возврат доступны."
+}

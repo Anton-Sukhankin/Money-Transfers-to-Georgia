@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>React-прототип · РФ → Грузия</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./phone.css" />
+  <script type="module" src="./viewer.mjs"></script>
+</head>
+<body>
+  <main class="preview" aria-label="Интерактивный просмотр на телефоне">
+    <div class="controls">
+      <label>Устройство
+        <select id="device">
+        </select>
+      </label>
+      <label>Сценарий
+        <select id="scenario">
+          <option value="methods">Все виды переводов</option>
+          <option value="withdrawal">Зачисление и снятие</option>
+          <option value="diagnostic">Граничные состояния</option>
+          <option value="fail-first">Ошибка первого расчёта</option>
+          <option value="fail-edit">Ошибка повторного расчёта</option>
+        </select>
+      </label>
+      <label>Набор данных
+        <select id="data-mode"></select>
+      </label>
+    </div>
+    <div class="phone-stage">
+      <div class="device device-iphone-14">
+        <div class="device-frame">
+          <div class="device-screen">
+            <div class="phone-status" aria-hidden="true">9:41</div>
+            <iframe id="page" title="React-прототип" src="../"></iframe>
+          </div>
+        </div>
+        <div class="device-stripe" aria-hidden="true"></div>
+        <div class="device-header" aria-hidden="true"></div>
+        <div class="device-sensors" aria-hidden="true"></div>
+        <div class="device-btns" aria-hidden="true"></div>
+        <div class="device-power" aria-hidden="true"></div>
+        <div class="device-home" aria-hidden="true"></div>
+      </div>
+    </div>
+  </main>
+  <noscript>Для просмотра в рамке включите JavaScript либо откройте <a href="../">React-прототип</a>.</noscript>
+</body>
+</html>

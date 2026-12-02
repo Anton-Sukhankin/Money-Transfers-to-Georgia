@@ -1,0 +1,266 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AmountEditor, PaperBankPicker, PaperEntry, PaperResults, PaperDetail } from 'transfer-monitor-ui';
+import { exampleOrders, modelDetailItem, paperExampleItems } from '../ui/paper/data.mjs';
+import { compare, initial, parseBudget, validate } from './model.mjs';
+import { screenScroller } from '../shared/screen-scroll.mjs';
+import { enterPage } from '../ui/paper/motion.js';
+import { referenceComparison } from './reference-comparison.mjs';
+import { routeDataComparison } from './route-data-comparison.mjs';
+import { previewDataMessage, previewDataReady, routeDataModes, routeDataViews } from './preview-data.mjs';
+import { getUsdtDetail, getUsdtOffers } from './usdt-offers.mjs';
+import { UsdtOffers, UsdtDetail } from './UsdtScreens.jsx';
+
+const emptyBanks = { ...initial, sender: null, bank: null, currency: 'RUB' };
+const blankParameters = { ...emptyBanks, budget: '' };
+const wholeRubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const percent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+
+export function readComparison(parameters) {
+  const model = compare(parameters);
+  const archive = parameters.bank === 'tbc' && parseBudget(parameters.budget) === 15000000 && !parameters.conditions.length;
+  const results = archive ? paperExampleItems : model.results.map(modelDetailItem);
+  return {
+    parameters: { ...model.params, budget: model.displayBudget },
+    results,
+    exampleOrder: archive,
+    state: results.length ? 'ready' : parameters.conditions.length ? 'unsupported' : 'empty',
+    description: model.emptyKind === 'budget'
+      ? 'При таком бюджете после комиссии не остаётся денег для обмена. Попробуйте увеличить сумму.' : undefined,
+  };
+}
+
+export function PaperFlow({ reference = false, routeData = false, initialParameters = reference || routeData ? blankParameters : emptyBanks,
+  initialScreen = 'entry', initialMethod, initialPanel, initialDataMode = 'partial', initialDataView = 'withdrawal',
+  fail = '', onSubmitParameters, pageTitles = false }) {
+  const [dataOptions, setDataOptions] = useState({ mode: initialDataMode, view: initialDataView });
+  function compareCurrent(parameters, options = dataOptions) {
+    if (routeData) return routeDataComparison(parameters, options);
+    return reference ? referenceComparison(parameters) : readComparison(parameters);
+  }
+  const [screen, setScreen] = useState(initialScreen);
+  const [draft, setDraft] = useState(initialParameters);
+  const [snapshot, setSnapshot] = useState(() => ['detail', 'results'].includes(initialScreen) ? compareCurrent(initialParameters) : null);
+  const [detailId, setDetailId] = useState(initialMethod);
+  const [koronaForm, setKoronaForm] = useState('account');
+  const [offerId, setOfferId] = useState(null);
+  const [usdtForm, setUsdtForm] = useState('cash');
+  const [editingField, setEditingField] = useState(null);
+  const [openingPanel, setOpeningPanel] = useState(initialPanel);
+  const [sort, setSort] = useState('amount');
+  const [editorOrigin, setEditorOrigin] = useState('results');
+  const [attempt, setAttempt] = useState(initialParameters);
+  const [error, setError] = useState('');
+  const timer = useRef();
+  const failOnce = useRef(fail);
+  const attemptOrigin = useRef(null);
+  const container = useRef(null);
+  const returnFocus = useRef({});
+  const fieldTrigger = useRef(null);
+  const firstRender = useRef(true);
+  const direction = useRef('forward');
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useLayoutEffect(() => {
+    const scope = container.current;
+    const heading = scope?.querySelector('h1, [role="status"]');
+    if (pageTitles) document.title = heading?.textContent?.trim() || 'Переводы в Грузию';
+    if (firstRender.current) { firstRender.current = false; return; }
+    const saved = returnFocus.current[screen];
+    delete returnFocus.current[screen];
+    const buttons = scope?.querySelectorAll('button') || [];
+    const target = saved && Array.from(buttons).find(button => saved.offer ? button.dataset.offer === saved.offer :
+      saved.method ? button.dataset.method === saved.method :
+      (button.getAttribute('aria-label') || button.textContent) === saved.name);
+    screenScroller(scope).scrollTop = saved?.y ?? 0;
+    if (target) target.focus({ preventScroll: true });
+    else if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+    const animation = screen !== 'loading' && enterPage(scope.querySelector('.paper-screen'), direction.current);
+    return () => { if (animation) animation.cancel(); };
+  }, [screen, pageTitles]);
+
+  function rememberOrigin(trigger = document.activeElement) {
+    returnFocus.current[screen] = { method: trigger?.dataset.method, offer: trigger?.dataset.offer,
+      name: trigger?.getAttribute('aria-label') || trigger?.textContent,
+      y: screenScroller(container.current).scrollTop };
+  }
+  function change(next) { setDraft(next); setError(''); }
+  function submit(parameters = draft, options = dataOptions, usdtOrigin = null) {
+    const message = validate(parameters);
+    if (message || parameters.currency === 'GEL') {
+      setError(message || 'Расчёт в лари пока недоступен.');
+      container.current?.querySelector('input[inputmode="decimal"], input[inputmode="numeric"]')?.focus();
+      return;
+    }
+    if (!parameters.bank) return;
+    setEditingField(null);
+    fieldTrigger.current = null;
+    setDraft(parameters);
+    if (onSubmitParameters) { onSubmitParameters(parameters); return; }
+    clearTimeout(timer.current);
+    attemptOrigin.current = usdtOrigin;
+    setAttempt(parameters);
+    setError('');
+    direction.current = 'refresh';
+    setScreen('loading');
+    timer.current = setTimeout(() => {
+      if (failOnce.current === (snapshot ? 'edit' : 'first')) {
+        failOnce.current = '';
+        setScreen('error');
+        return;
+      }
+      const next = compareCurrent(parameters, options);
+      setSnapshot(next);
+      setSort('amount');
+      attemptOrigin.current = null;
+      if (usdtOrigin && next.results.some(item => item.id === 'usdt')) {
+        const catalog = getUsdtOffers(next.parameters, routeData ? options.mode : 'complete');
+        const keepOffer = usdtOrigin === 'offer-detail' && catalog.offers.some(offer => offer.id === offerId);
+        if (!keepOffer) setOfferId(null);
+        setScreen(keepOffer ? 'offer-detail' : 'offers');
+        return;
+      }
+      setDetailId(null);
+      setOfferId(null);
+      setUsdtForm('cash');
+      returnFocus.current = {};
+      setScreen('results');
+    }, 230);
+  }
+  useEffect(() => {
+    if (!routeData || window.parent === window) return;
+    function onPreviewData(event) {
+      if (event.source !== window.parent || event.origin !== window.location.origin ||
+          event.data?.type !== previewDataMessage) return;
+      const { mode, view } = event.data;
+      if (!Object.hasOwn(routeDataModes, mode) || !routeDataViews.includes(view) ||
+          (mode === dataOptions.mode && view === dataOptions.view)) return;
+      const options = { mode, view };
+      setDataOptions(options);
+      setKoronaForm('account');
+      if (screen === 'loading' || screen === 'error') submit(attempt, options);
+      else if (snapshot) submit(snapshot.parameters, options);
+    }
+    window.addEventListener('message', onPreviewData);
+    return () => window.removeEventListener('message', onPreviewData);
+  });
+  useEffect(() => {
+    if (routeData && window.parent !== window) {
+      window.parent.postMessage({ type: previewDataReady }, window.location.origin);
+    }
+  }, [routeData]);
+  function edit(field, trigger) {
+    if (['sender', 'bank', 'budget'].includes(field) && snapshot) {
+      fieldTrigger.current = trigger ?? document.activeElement;
+      setDraft(snapshot.parameters);
+      setEditingField(field);
+      return;
+    }
+    rememberOrigin(field?.currentTarget || trigger);
+    direction.current = 'forward';
+    setDraft(screen === 'error' ? attempt : snapshot.parameters);
+    setError('');
+    setEditorOrigin(screen === 'detail' ? 'detail' : 'results');
+    setScreen(snapshot ? 'editor' : 'entry');
+  }
+  function cancelField() {
+    setEditingField(null);
+    const trigger = fieldTrigger.current;
+    fieldTrigger.current = null;
+    requestAnimationFrame(() => trigger?.focus({ preventScroll: true }));
+  }
+  function back() {
+    direction.current = 'back';
+    clearTimeout(timer.current);
+    if ((screen === 'loading' || screen === 'error') && attemptOrigin.current && snapshot) {
+      setDraft(snapshot.parameters);
+      setError('');
+      setScreen(attemptOrigin.current);
+      attemptOrigin.current = null;
+      return;
+    }
+    if (screen === 'editor') { setScreen(editorOrigin); return; }
+    if (screen === 'offer-detail') { setScreen('offers'); return; }
+    if (screen === 'offers') { setScreen('results'); return; }
+    if (screen === 'detail' || (screen === 'error' && snapshot)) { setScreen('results'); return; }
+    setDraft(screen === 'error' ? attempt : snapshot?.parameters || draft);
+    setKoronaForm('account');
+    setOfferId(null);
+    setUsdtForm('cash');
+    setSnapshot(null);
+    setError('');
+    setScreen('entry');
+  }
+  const onUsdtPath = screen === 'offers' || screen === 'offer-detail';
+  const catalog = snapshot && (onUsdtPath || offerId)
+    ? getUsdtOffers(snapshot.parameters, routeData ? dataOptions.mode : 'complete') : null;
+  const offer = catalog?.offers.find(item => item.id === offerId);
+  const usdtResult = screen === 'results' && offer ? getUsdtDetail(offer, usdtForm, snapshot.parameters) : null;
+  const results = snapshot?.results.map(item => {
+    if (item.id === 'korona' && snapshot.koronaForms) return snapshot.koronaForms[koronaForm];
+    if (item.id === 'usdt' && usdtResult) {
+      const referenceMinor = item.evaluation?.referenceAmount?.value?.minor;
+      let lossPercent = usdtResult.amount ? item.lossPercent : null;
+      if (usdtForm === 'account') {
+        lossPercent = usdtResult.amountMinor != null && referenceMinor > 0
+          ? percent.format((referenceMinor - usdtResult.amountMinor) * 100 / referenceMinor) : null;
+      }
+      return { ...item, amount: usdtResult.amount, amountUnknown: !usdtResult.amount, listTime: usdtResult.timing,
+        lossPercent };
+    }
+    return item;
+  });
+  const selected = results?.find(item => item.id === detailId);
+  function openMethod(id, trigger) {
+    rememberOrigin(trigger);
+    direction.current = 'forward';
+    setOpeningPanel(undefined);
+    setDetailId(id);
+    if (id === 'usdt' && (reference || routeData)) {
+      setScreen('offers');
+    } else {
+      setScreen('detail');
+    }
+  }
+  function openOffer(id, trigger) {
+    rememberOrigin(trigger);
+    direction.current = 'forward';
+    setOfferId(id);
+    setScreen('offer-detail');
+  }
+  const isEntry = screen === 'entry' || screen === 'editor';
+  const exampleOrder = snapshot?.exampleOrder;
+  const orderedResults = exampleOrder
+    ? exampleOrders[sort].map(id => results.find(item => item.id === id))
+    : results;
+  const displayResults = usdtResult && sort === 'amount'
+    ? [...orderedResults].sort((a, b) => (parseBudget(b.amount) ?? -1) - (parseBudget(a.amount) ?? -1))
+    : orderedResults;
+  const loadingOrError = screen === 'loading' || screen === 'error';
+  return <div ref={container} className="paper-flow">
+    {isEntry && <PaperEntry key={screen} value={draft} onChange={change} onCompare={() => submit(draft)}
+      onBack={screen === 'editor' ? back : undefined} editor={screen === 'editor'} error={error}
+      sendingOnly={reference || routeData} canCompare={!(reference || routeData) || Boolean(draft.sender && parseBudget(draft.budget))}
+      subscriptionLimit={50000} />}
+    {!isEntry && <div>
+      {screen !== 'detail' && !onUsdtPath && <PaperResults
+        parameters={loadingOrError ? { ...attempt, budget: wholeRubles.format(parseBudget(attempt.budget) / 100) } : snapshot.parameters}
+        state={loadingOrError ? screen : snapshot.state} stateDescription={loadingOrError ? undefined : snapshot.description}
+        results={displayResults} sort={sort}
+        sortOptions={exampleOrder ? Object.keys(exampleOrders) : ['amount']} onSort={setSort}
+        onOpen={openMethod}
+        onEdit={edit} onBack={back} onRetry={() => submit(attempt, dataOptions, attemptOrigin.current)} />}
+      {screen === 'detail' && selected && <PaperDetail key={selected.id} item={selected} parameters={snapshot.parameters}
+        receiptForm={koronaForm} onReceiptForm={selected.id === 'korona' && snapshot.koronaForms ? setKoronaForm : undefined}
+        onBack={back} onEdit={edit} initialPanel={openingPanel} />}
+      {onUsdtPath && (screen === 'offer-detail' && offer
+        ? <UsdtDetail offer={offer} parameters={snapshot.parameters} form={usdtForm} onForm={setUsdtForm}
+            onChangeOffer={back} onEdit={edit} onBack={back} />
+        : <UsdtOffers catalog={catalog} parameters={snapshot.parameters} onEdit={edit} onOpen={openOffer} onBack={back} />)}
+    </div>}
+    {(editingField === 'sender' || editingField === 'bank') && <PaperBankPicker modal
+      kind={editingField === 'sender' ? 'sender' : 'recipient'} selected={draft[editingField]}
+      onConfirm={id => submit({ ...draft, [editingField]: id }, dataOptions, onUsdtPath ? screen : null)} onClose={cancelField} />}
+    {editingField === 'budget' && <AmountEditor budget={draft.budget} sendingOnly={reference || routeData} onClose={cancelField}
+      onApply={budget => submit({ ...draft, budget, currency: 'RUB' }, dataOptions, onUsdtPath ? screen : null)} />}
+  </div>;
+}

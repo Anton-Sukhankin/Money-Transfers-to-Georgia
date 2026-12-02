@@ -1,0 +1,603 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { checkLocationMap } from './check-location-map.mjs';
+import { checkDialogContext, checkPickupMark, checkPayoutArt, checkReceiptSpacing, checkUsdtFlow } from './check-usdt-flow.mjs';
+
+const base = process.env.PROTOTYPE_URL || 'http://127.0.0.1:6419';
+const diagnostic = new URL('?scenario=diagnostic', base).href;
+const browser = await chromium.launch({ channel: 'msedge' });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'ru-RU' });
+const errors = [];
+const checks = [];
+page.on('pageerror', error => errors.push(error.message));
+const field = page.getByRole('textbox', { name: 'Сумма перевода' });
+const rows = page.locator('.pr-row');
+const button = name => page.getByRole('button', { name, exact: true });
+const choose = bank => page.getByRole('button', { name: bank, exact: true }).click();
+const entryBank = kind => page.getByRole('button', { name: kind === 'sender' ? /^Банк отправителя(?: |$)/ : /^Банк получения в Грузии(?: |$)/ });
+const editBank = kind => page.locator('.paper-bank-row[data-field="' + kind + '"]');
+const editAmount = page.getByRole('button', { name: /^Сумма перевода (?:Изменить )?.+ RUB$/ });
+const amountDialog = page.getByRole('dialog', { name: 'Изменить сумму' });
+const editorAmount = amountDialog.locator('input[inputmode]');
+async function selectRecipient(bank = 'TBC Bank') {
+  await entryBank('bank').click();
+  await choose(bank);
+}
+const start = () => button('Сравнить варианты').click();
+const edit = async () => {
+  await editAmount.click();
+  await amountDialog.waitFor();
+};
+const apply = () => button('Применить').click();
+const back = () => button('Назад').click();
+const closeAmount = async () => {
+  await amountDialog.getByRole('button', { name: 'Закрыть', exact: true }).click();
+  await amountDialog.waitFor({ state: 'hidden' });
+};
+const focused = element => element.evaluate(node => node === document.activeElement);
+async function checkPickupDirectory(phone) {
+  const trigger = phone.getByRole('button', { name: /^Пункт выдачи Тбилиси Выбрать$/ });
+  await checkPickupMark(trigger);
+  await trigger.click();
+  const dialog = phone.getByRole('dialog', { name: 'Пункты выдачи в Тбилиси' });
+  assert.ok(await focused(dialog.getByRole('heading')));
+  await dialog.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+  await dialog.getByText('Выберите пункт, чтобы открыть карту', { exact: true }).waitFor();
+  const offices = dialog.locator('.pe-banks').getByRole('button');
+  assert.deepEqual(await offices.locator('.pd-pickup-copy > span').allTextContents(), [
+    'TBC Bank · Центральное отделение', 'TBC Bank · Марджанишвили', 'TBC Bank · Дидубе',
+    'TBC Bank · Мтацминда', 'TBC Bank · Ортачала',
+  ]);
+  assert.ok(await offices.evaluateAll(elements => elements.every(el =>
+    el.getBoundingClientRect().height === 72 && getComputedStyle(el).borderBottomWidth === '1px')));
+  assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+  const search = dialog.getByRole('searchbox', { name: 'Поиск по названию или адресу' });
+  await search.fill('ДИДУБЕ');
+  assert.equal(await offices.count(), 1);
+  await offices.getByText('проспект Акакия Церетели, 117', { exact: true }).waitFor();
+  await search.fill('нет такого адреса');
+  assert.equal(await offices.count(), 0);
+  await dialog.getByRole('status').getByText('Пункт выдачи не найден').waitFor();
+  for (const [street, coordinates] of [
+    ['чавчавадзе', '41.709057,44.773011'], ['агмашенебели', '41.706944,44.799864'],
+    ['церетели', '41.746028,44.778311'], ['руставели', '41.69905,44.798285'], ['горгасали', '41.681291,44.823787'],
+  ]) {
+    await search.fill(street);
+    await checkLocationMap(page, phone, dialog, offices, coordinates);
+  }
+  await dialog.getByRole('button', { name: 'Закрыть' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  assert.ok(await focused(trigger));
+  await trigger.click();
+  assert.equal(await offices.count(), 5);
+  const preview = page.locator('iframe[title="React-прототип"]');
+  const originalHeight = await preview.evaluate(el => el.style.height);
+  try {
+    await preview.evaluate(el => { el.style.height = '320px'; });
+    await offices.last().scrollIntoViewIfNeeded();
+    assert.ok(await dialog.evaluate(el => el.scrollTop > 0 && el.scrollWidth <= el.clientWidth));
+    assert.ok(await offices.last().evaluate(el => el.getBoundingClientRect().bottom <= window.innerHeight + 1));
+    await checkLocationMap(page, phone, dialog, offices.last(), '41.681291,44.823787', { escape: true });
+  } finally {
+    await preview.evaluate((el, height) => { el.style.height = height; }, originalHeight);
+  }
+  await dialog.getByRole('heading').press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.ok(await focused(trigger));
+}
+
+async function checkKoronaGuides(phone, form, verified = false) {
+  const cash = form === 'cash';
+  const receiptTrigger = phone.getByRole('button', { name: /^Как получить деньги/ });
+  const receipt = phone.getByRole('dialog', { name: 'Как получить деньги' });
+  await receiptTrigger.click();
+  const guide = await receipt.innerText();
+  await checkDialogContext(receipt, 'Золотая Корона');
+  if (cash) {
+    assert.match(guide, /готовность перевода/iu);
+    assert.match(guide, /номер[ау]? перевода/iu);
+    assert.match(guide, /приложении Korona/iu);
+    assert.match(guide, /предъявите удостоверение личности/iu);
+    if (verified) assert.doesNotMatch(guide, /4\s?500|4\s?636/);
+    else assert.match(guide, /К выдаче наличными\s+4\s?500\s*GEL/iu);
+    assert.doesNotMatch(guide, /Mobilebank|сняти|зачислен/iu);
+  } else {
+    assert.match(guide, /Когда перевод появится в TBC Mobilebank, откройте его и выберите свой счёт в подходящей валюте/);
+    assert.doesNotMatch(guide, /пункт выдачи/iu);
+  }
+  const link = receipt.getByRole('link');
+  assert.equal(await link.getAttribute('href'), cash ? 'https://koronapay.com/transfers/locations/?country=GE'
+    : 'https://tbcbank.ge/en/other-products/money-transfers');
+  await link.scrollIntoViewIfNeeded();
+  assert.ok(await receipt.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await link.press('Escape');
+  await receipt.waitFor({ state: 'hidden' });
+  assert.ok(await focused(receiptTrigger));
+  const prepTrigger = phone.getByRole('button', { name: /^Что подготовить/ });
+  const prep = phone.getByRole('dialog', { name: 'Что подготовить' });
+  await prepTrigger.click();
+  const checklist = await prep.innerText();
+  await checkDialogContext(prep, 'Золотая Корона');
+  if (cash) {
+    assert.match(checklist, /номер перевода/iu);
+    assert.match(checklist, /удостоверение личности/iu);
+    assert.match(checklist, /перечень.*в отделении/iu);
+    assert.doesNotMatch(checklist, /Mobilebank|счёт/iu);
+  } else {
+    assert.match(checklist, /номер перевода, имя и фамилию отправителя/);
+    assert.match(checklist, /сумму, валюту и страну отправления/);
+    assert.match(checklist, /доступно ли зачисление этого перевода/);
+  }
+  assert.doesNotMatch(checklist, /4\s?500|4\s?570|4\s?636/);
+  assert.doesNotMatch(guide + checklist, /учебн|данные условные/iu);
+  assert.ok(await prep.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await prep.getByRole('button', { name: 'Закрыть' }).click();
+  await prep.waitFor({ state: 'hidden' });
+  assert.ok(await focused(prepTrigger));
+}
+async function checkBudgetFocus() {
+  const box = page.locator('.pe-input-box');
+  const currency = box.getByRole('button');
+  const lineStyle = () => box.evaluate(node => {
+    const line = getComputedStyle(node, '::after');
+    return [node.getBoundingClientRect().height, parseFloat(line.blockSize), line.backgroundColor];
+  });
+  const [height] = await lineStyle();
+  // The space near the field edge should accept a click just like the digits.
+  await box.click({ position: { x: 6, y: 6 } });
+  assert.ok(await focused(field));
+  const [activeHeight, lineHeight, lineColor] = await lineStyle();
+  assert.equal(activeHeight, height);
+  assert.ok(Math.abs(lineHeight - 1.7) < 0.05);
+  assert.equal(lineColor, 'rgb(48, 48, 48)');
+  assert.equal(await box.evaluate(node => getComputedStyle(node).outlineStyle), 'none');
+  assert.equal(await field.evaluate(node => getComputedStyle(node).outlineStyle), 'none');
+  await page.keyboard.press('Tab');
+  assert.ok(await focused(currency));
+  assert.equal(await currency.evaluate(node => getComputedStyle(node).outlineStyle), 'solid');
+  assert.deepEqual(await lineStyle(), [height, 1, 'rgb(143, 149, 143)']);
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'Выберите валюту' }).waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await focused(currency));
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await focused(field));
+  assert.equal((await lineStyle())[2], 'rgb(48, 48, 48)');
+}
+const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+async function check(name, test) {
+  await test();
+  checks.push(name);
+  console.log('PASS', name);
+}
+
+try {
+  await check('Эталонный путь от пустой формы до получения', async () => {
+    await page.goto(base);
+    assert.equal(await entryBank('sender').innerText(), 'Банк отправителя');
+    assert.equal(await entryBank('recipient').innerText(), 'Банк получения в Грузии');
+    assert.equal(await field.inputValue(), '');
+    assert.equal(await field.getAttribute('placeholder'), 'Сумма перевода');
+    const presets = page.getByRole('group', { name: 'Быстрые суммы' }).getByRole('button');
+    assert.deepEqual((await presets.allTextContents()).map(value => value.replace(/\s/g, '')),
+      ['30000₽', '100000₽', '150000₽']);
+    assert.equal(await page.locator('.pe-presets [aria-pressed="true"]').count(), 0);
+    assert.ok(await button('Сравнить варианты').isDisabled());
+    await field.click();
+    assert.equal(await field.evaluate(input => getComputedStyle(input, '::placeholder').color), 'rgba(0, 0, 0, 0)');
+    await page.getByRole('button', { name: /100\s000\s₽/ }).click();
+    assert.match(await field.inputValue(), /^100\s000$/);
+    assert.equal(await field.evaluate(input => getComputedStyle(input).fontWeight), '500');
+    assert.equal(await page.locator('.pe-presets [aria-pressed="true"]').count(), 1);
+    assert.ok(await button('Сравнить варианты').isDisabled());
+    await entryBank('sender').click();
+    assert.equal(await page.getByRole('dialog').locator('[aria-current=true]').count(), 0);
+    await choose('Альфа-Банк');
+    assert.ok(await button('Сравнить варианты').isDisabled());
+    await selectRecipient();
+    assert.ok(await button('Сравнить варианты').isEnabled());
+    await button('Выбрать валюту, сейчас RUB').click();
+    assert.equal(await button('Получить лари').count(), 0);
+    await button('Закрыть').click();
+    await page.getByRole('switch', { name: /Перевод ночью/ }).check();
+    await field.fill('');
+    assert.ok(await button('Сравнить варианты').isDisabled());
+    assert.equal(await page.getByRole('alert').count(), 0);
+    await field.fill('100000');
+    await start();
+    const crown = rows.filter({ hasText: 'Золотая Корона' });
+    await crown.waitFor();
+    assert.equal(await rows.count(), 5);
+    assert.match(await crown.locator('.pr-amount').innerText(), /3\s046,96/);
+    await page.locator('[data-field="bank"]').click();
+    await choose('Liberty Bank');
+    await crown.waitFor();
+    const methods = await rows.evaluateAll(items => items.map(item => item.dataset.method));
+    assert.equal(methods.length, 5);
+    for (const method of methods) {
+      const row = page.locator('.pr-row[data-method="' + method + '"]');
+      if (method === 'usdt') {
+        await row.click();
+        await page.getByRole('heading', { name: 'Выбор объявления' }).waitFor();
+        assert.match(await page.locator('[data-block="offers.context"]').innerText(), /100\s000/);
+        await back();
+        continue;
+      }
+      const quoted = (await row.locator('.pr-amount').innerText()).replace(/К получению|GEL|\s/g, '');
+      await row.click();
+      const sender = page.locator('[data-stage="sender"]');
+      const recipient = page.locator('[data-stage="bank"]');
+      await checkPayoutArt(recipient, method);
+      assert.match(await sender.innerText(), /Альфа-Банк/);
+      assert.match(await sender.locator('[data-field="budget"]').innerText(), /100\s000/);
+      assert.match(await recipient.innerText(), /Liberty Bank/);
+      assert.equal((await recipient.locator('.pd-money').innerText()).replace(/GEL|\s/g, ''), quoted);
+      assert.equal(await recipient.locator('.pd-metric').count(), 2);
+      const duration = recipient.locator('.pd-receipt-time');
+      assert.match(await duration.innerText(), /\d/);
+      assert.equal(await duration.locator('svg[aria-hidden="true"] + span').evaluate(el => getComputedStyle(el).fontWeight), '500');
+      if (method === 'iban') {
+        const warning = recipient.getByText('Возможны задержки', { exact: true });
+        assert.equal(await warning.evaluate(el => getComputedStyle(el).fontWeight), '400');
+      }
+      assert.doesNotMatch(await recipient.innerText(), /нет данных|неизвестн|не указан/iu);
+      await back();
+    }
+    await crown.click();
+    assert.match(await page.locator('.paper-bank-pair').innerText(), /Liberty Bank/);
+    assert.match(await page.locator('.pd-money').innerText(), /3\s046,96/);
+    await page.getByRole('button', { name: /^Расчёт суммы/ }).click();
+    const calculation = page.getByRole('dialog', { name: 'Расчёт суммы' });
+    assert.match(await calculation.innerText(), /Расчёт для суммы.*100\s000/);
+    await page.keyboard.press('Escape');
+    await calculation.waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: /^Как получить деньги/ }).click();
+    const receipt = page.getByRole('dialog', { name: 'Как получить деньги' });
+    assert.match(await receipt.innerText(), /Liberty Bank/);
+    assert.doesNotMatch(await receipt.innerText(), /TBC/);
+    await page.keyboard.press('Escape');
+    await receipt.waitFor({ state: 'hidden' });
+    await button('Назад').click();
+  });
+
+  await check('USDT: объявления, обе формы получения, четыре окна, два офиса и проверенный набор', () => checkUsdtFlow(page, base));
+
+  await check('Одна сумма на счёте и неизвестная сумма на руки относятся к разным маршрутам', async () => {
+    await page.goto(new URL('?scenario=route-data', base).href);
+    await entryBank('sender').click();
+    await choose('Альфа-Банк');
+    await selectRecipient();
+    await field.fill('150000');
+    await start();
+    const account = rows.filter({ hasText: 'Зачисление на счёт' });
+    const cash = rows.filter({ hasText: 'Зачисление и снятие наличных' });
+    await account.waitFor();
+    assert.equal(await rows.count(), 2);
+    const cashRouteId = await cash.getAttribute('data-method');
+    assert.notEqual(await account.getAttribute('data-method'), cashRouteId);
+    assert.match(await account.locator('.pr-amount').innerText(), /4\s410,00/);
+    assert.equal(await cash.getByText('Сумма пока неизвестна').count(), 1);
+    assert.equal(await cash.locator('.pr-loss').count(), 0);
+    await cash.click();
+    assert.match(await page.locator('.pd-amount').innerText(), /На руки после снятия/);
+    assert.match(await page.locator('.pd-notice').innerText(), /Комиссия за снятие неизвестна/);
+    await page.getByRole('button', { name: /^Расчёт суммы/ }).click();
+    const calculation = page.getByRole('dialog', { name: 'Расчёт суммы' });
+    assert.match(await calculation.innerText(), /На счёт\s+4\s410,00 GEL/);
+    assert.match(await calculation.innerText(), /Комиссия за снятие\s+Неизвестна/);
+    await page.keyboard.press('Escape');
+    await calculation.waitFor({ state: 'hidden' });
+    await back();
+    await edit();
+    await editorAmount.fill('100000');
+    await apply();
+    await account.waitFor();
+    assert.match(await account.locator('.pr-amount').innerText(), /2\s910,00/);
+    assert.equal(await cash.getAttribute('data-method'), cashRouteId);
+    assert.equal(await cash.getByText('Сумма пока неизвестна').count(), 1);
+  });
+
+  await check('Переключение набора данных пересчитывает те же параметры без подстановки учебных сумм', async () => {
+    await page.goto(new URL('phone/?view=withdrawal', base).href);
+    const phone = page.frameLocator('iframe[title="React-прототип"]');
+    const phoneButton = name => phone.getByRole('button', { name, exact: true });
+    const mode = page.getByRole('combobox', { name: 'Набор данных' });
+    const scenario = page.getByRole('combobox', { name: 'Сценарий' });
+    const rows = phone.locator('.pr-row');
+    assert.equal(await mode.inputValue(), 'complete');
+    assert.equal(await phone.getByRole('combobox', { name: 'Набор данных' }).count(), 0);
+    await phone.getByRole('button', { name: /^Банк отправителя / }).click();
+    await phone.getByRole('button', { name: 'Альфа-Банк', exact: true }).click();
+
+    await phone.getByRole('button', { name: /^Банк получения в Грузии / }).click();
+    await phone.getByRole('button', { name: 'TBC Bank', exact: true }).click();
+
+    await phone.getByRole('textbox', { name: 'Сумма перевода' }).fill('150000');
+    await phoneButton('Сравнить варианты').click();
+    const cash = rows.filter({ hasText: 'Зачисление и снятие наличных' });
+    await cash.waitFor();
+    assert.match(await cash.locator('.pr-amount').innerText(), /4\s405,00/);
+    await cash.click();
+    assert.match(await phone.locator('.paper-header').innerText(), /Нужен собственный счёт в банке получения/);
+    assert.doesNotMatch(await phone.locator('.pd-screen').innerText(), /учебн/iu);
+    await phone.getByRole('button', { name: /^Расчёт суммы/ }).click();
+    const calculation = phone.getByRole('dialog', { name: 'Расчёт суммы' });
+    assert.match(await calculation.innerText(), /Комиссия за снятие\s+5,00 GEL/);
+    assert.doesNotMatch(await calculation.innerText(), /учебн|Набор данных/iu);
+    await calculation.getByRole('button', { name: 'Закрыть' }).click();
+    await calculation.waitFor({ state: 'hidden' });
+    await phoneButton('Назад').click();
+    await mode.selectOption('verified');
+    await cash.waitFor();
+    assert.equal(await phone.getByRole('combobox', { name: 'Набор данных' }).count(), 0);
+    assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 2);
+    assert.doesNotMatch(await phone.locator('.pr-screen').innerText(), /4\s410|4\s405|4\s636/);
+    assert.match(await phone.locator('[data-field="budget"]').innerText(), /150\s000/);
+    await cash.click();
+    assert.match(await phone.locator('.pd-notice').innerText(), /Сумма зачисления и комиссия за снятие не подтверждены/);
+    await phone.getByRole('button', { name: /^Расчёт суммы/ }).click();
+    const breakdown = await calculation.innerText();
+    assert.match(breakdown, /Проверенные сведения.*30\.11\.2026/);
+    assert.match(breakdown, /Расчёт оператора на 30\.11\.2026\s+4\s636,00 GEL/);
+    assert.match(breakdown, /На счёт\s+Неизвестна/);
+    assert.doesNotMatch(breakdown, /4\s410|4\s405|5,00 GEL/);
+    await calculation.getByRole('button', { name: 'Закрыть' }).click();
+    await calculation.waitFor({ state: 'hidden' });
+    await phoneButton('Назад').click();
+    await mode.selectOption('partial');
+    await cash.waitFor();
+    assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 1);
+    await scenario.selectOption('methods');
+    await rows.filter({ hasText: 'USDT' }).waitFor();
+    assert.equal(await rows.count(), 5);
+    assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 1);
+    await mode.selectOption('complete');
+    await rows.nth(4).waitFor();
+    await phone.getByText('Сравните суммы и сроки', { exact: true }).waitFor();
+    assert.deepEqual(await rows.evaluateAll(items => items.map(item => item.dataset.method).sort()),
+      ['agent', 'iban', 'interbank', 'korona', 'usdt']);
+    assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 0);
+    assert.doesNotMatch(await phone.locator('.pr-screen').innerText(), /учебн/iu);
+    await rows.filter({ hasText: 'Золотая Корона' }).click();
+    await phone.getByText('Зачисление на счёт TBC', { exact: true }).waitFor();
+    assert.doesNotMatch(await phone.locator('.pd-screen').innerText(), /учебн/iu);
+    const cashForm = phone.getByRole('radio', { name: 'Наличными' });
+    const accountForm = phone.getByRole('radio', { name: 'На счёт' });
+    await checkReceiptSpacing(phone);
+    await checkKoronaGuides(phone, 'account');
+    assert.equal(await phone.getByRole('button', { name: /^Пункт выдачи/ }).count(), 0);
+    await cashForm.check();
+    await checkPayoutArt(phone.locator('.pd-amount'), 'korona');
+    await checkReceiptSpacing(phone);
+    await checkKoronaGuides(phone, 'cash');
+    await checkPickupDirectory(phone);
+    assert.match(await phone.locator('.pd-money').innerText(), /4\s500/);
+    await phone.getByText('Срок зависит от пункта выдачи', { exact: true }).waitFor();
+    for (const [title, expected] of [
+      ['Расчёт суммы', /К выдаче наличными\s+4\s500 GEL/],
+      ['Как получить деньги', /Выберите пункт в Тбилиси/],
+      ['Что подготовить', /Удостоверение личности/],
+    ]) {
+      await phone.getByRole('button', { name: new RegExp('^' + title) }).click();
+      const dialog = phone.getByRole('dialog', { name: title });
+      assert.match(await dialog.innerText(), expected);
+      assert.doesNotMatch(await dialog.innerText(), /TBC|зачислен|сняти/iu);
+      await dialog.getByRole('button', { name: 'Закрыть' }).click();
+      await dialog.waitFor({ state: 'hidden' });
+      assert.ok(await cashForm.isChecked());
+    }
+    await phoneButton('Назад').click();
+    const crown = rows.filter({ hasText: 'Золотая Корона' });
+    assert.match(await crown.locator('.pr-amount').innerText(), /4\s500/);
+    await crown.click();
+    await cashForm.press('ArrowLeft');
+    assert.ok(await accountForm.isChecked());
+    assert.match(await phone.locator('.pd-money').innerText(), /4\s570,44/);
+    await mode.selectOption('verified');
+    await crown.click();
+    await accountForm.check();
+    await checkKoronaGuides(phone, 'account', true);
+    await cashForm.check();
+    await checkKoronaGuides(phone, 'cash', true);
+    await checkPickupDirectory(phone);
+    assert.equal(await phone.locator('.pd-money').count(), 0);
+    await phone.getByRole('button', { name: /^Расчёт суммы/ }).click();
+    const verifiedCash = await calculation.innerText();
+    await checkDialogContext(calculation, 'Золотая Корона');
+    assert.match(verifiedCash, /К оплате у оператора\s+149\s995 ₽/);
+    assert.match(verifiedCash, /Расчёт оператора на 30\.11\.2026\s+4\s636 GEL/);
+    assert.match(verifiedCash, /Комиссия оператора за отправку\s+0 ₽/);
+    assert.match(verifiedCash, /Получение у оператора\s+Бесплатно/);
+    assert.match(verifiedCash, /К выдаче наличными\s+Сумма пока неизвестна/);
+    await calculation.getByRole('button', { name: 'Закрыть' }).click();
+    await calculation.waitFor({ state: 'hidden' });
+    await scenario.selectOption('fail-first');
+    assert.ok(await mode.isDisabled());
+    await phoneButton('Сравнить варианты').waitFor();
+    assert.match(await phone.locator('body').innerText(), /Переводы в Грузию/);
+  });
+
+  await check('Отдельный выбор банков, поиск, выбор одним нажатием и отмена на экране 01', async () => {
+    await page.goto(diagnostic);
+    assert.ok(await button('Сравнить варианты').isDisabled());
+    await entryBank('sender').click();
+    assert.equal(await page.getByRole('dialog').locator('.pe-bank').count(), 10);
+    const search = page.getByRole('searchbox', { name: 'Поиск по названию' });
+    await search.fill('несуществующий');
+    await page.getByText('Банк не найден').waitFor();
+    await search.fill('альфа');
+    assert.equal(await page.locator('.pe-bank').count(), 1);
+    assert.equal(await button('Выбрать').count(), 0);
+    await button('Закрыть').click();
+    assert.equal(await entryBank('sender').innerText(), 'Банк отправителя');
+    assert.ok(await focused(entryBank('sender')));
+    await entryBank('sender').click();
+    await choose('Альфа-Банк');
+    assert.ok(await button('Сравнить варианты').isDisabled());
+    await selectRecipient();
+    assert.ok(await button('Сравнить варианты').isEnabled());
+    assert.ok(await focused(entryBank('bank')));
+  });
+  await check('Ввод, ошибка, быстрые суммы, GEL и сохранение бюджета при возврате к RUB', async () => {
+    await checkBudgetFocus();
+    await field.fill('');
+    await start();
+    assert.equal(await field.getAttribute('aria-invalid'), 'true');
+    assert.ok(await focused(field));
+    assert.equal(await page.locator('.pe-input-box').evaluate(node => getComputedStyle(node, '::after').backgroundColor), 'rgb(146, 47, 51)');
+    await page.getByRole('button', { name: /100\s000\s₽/ }).click();
+    assert.match(await field.inputValue(), /100\s000/);
+    await page.getByRole('button', { name: /Выбрать валюту, сейчас RUB/ }).click();
+    await page.getByRole('button', { name: /Получить лари/ }).click();
+    assert.ok(await page.getByRole('heading', { name: 'Расчёт в лари пока недоступен' }).isVisible());
+    assert.equal(await button('Сравнить варианты').count(), 0);
+    await button('Выбрать валюту').click();
+    await page.getByRole('button', { name: /Отправить рубли/ }).click();
+    assert.match(await field.inputValue(), /100\s000/);
+  });
+
+  await check('Пять способов, порядок, согласованный итог, четыре состояния футера и возврат фокуса', async () => {
+    await field.fill('150000');
+    await start();
+    await rows.first().waitFor();
+    assert.equal(await rows.count(), 5);
+    const description = page.locator('.paper-header p');
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await description.evaluate(el => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      const lines = text.getClientRects();
+      const box = el.getBoundingClientRect();
+      return lines.length === 1 && lines[0].left >= box.left && lines[0].right <= box.right + 1;
+    }), 'Описание выдачи целиком помещается в одну строку при ширине 320 px');
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const [sort, firstMethod] of [['Выгоднее', 'usdt'], ['Быстрее', 'korona'], ['Надёжнее', 'usdt'], ['Быстрее', 'korona']]) {
+      await page.locator('.pr-sort-segments label').filter({ hasText: sort }).click();
+      assert.ok(await page.getByRole('radio', { name: sort, exact: true }).isChecked());
+      assert.equal(await rows.first().getAttribute('data-method'), firstMethod);
+      assert.equal(await description.innerText(), 'Сравните суммы и сроки');
+    }
+    for (const [name, provider] of [['Золотая Корона',null],['Платёжный агент','агенту'],['USDT','обменнику'],['По номеру карты',null],['Рублёвый межбанк',null]]) {
+      const row = rows.filter({ hasText: name });
+      const amount = await row.locator('.pr-amount').innerText();
+      await row.click();
+      const displayed = await page.locator('.pd-money').innerText();
+      assert.ok(displayed.replace(/\s/g, '').includes(amount.replace(/К получению|GEL|\s/g, '')));
+      assert.equal(await button('Перейти к обмену').count(), Number(!!provider));
+      if (provider) {
+        assert.equal((await page.locator('.pd-provider').innerText()).trim(), 'Перейти к обмену');
+        assert.match(await button('Перейти к обмену').getAttribute('aria-description'), new RegExp(provider));
+        await button('Перейти к обмену').click();
+        await page.getByText('Адрес исполнителя пока уточняется.').waitFor();
+        await page.keyboard.press('Escape');
+      }
+      for (const title of ['Расчёт суммы','Как получить деньги','Что подготовить']) {
+        const action = page.getByRole('button', { name: title });
+        await action.click();
+        await page.getByRole('dialog', { name: title, exact: true }).waitFor();
+        await page.keyboard.press('Escape');
+        await page.getByRole('dialog').waitFor({ state: 'hidden' });
+        assert.ok(await focused(action));
+      }
+      await edit();
+      await editorAmount.fill('76543');
+      await closeAmount();
+      await page.locator('.pd-screen').waitFor();
+      await page.waitForFunction(() => document.activeElement?.dataset.field === 'budget');
+      assert.equal(await page.locator('.pd-money').innerText(), displayed);
+      await back();
+      assert.ok(await focused(row));
+      assert.ok(await page.getByRole('radio', { name: 'Быстрее' }).isChecked());
+    }
+  });
+
+  await check('Редактор, отмена, транзитный банк, отсутствие расчёта и пустой список', async () => {
+    await edit();
+    assert.ok(await focused(editorAmount));
+    await editorAmount.fill('75000');
+    await amountDialog.getByRole('button', { name: /Выбрать валюту/ }).click();
+    await page.getByRole('button', { name: /Получить лари/ }).click();
+    await amountDialog.getByText(/Расчёт по сумме получения пока недоступен/).waitFor();
+    await amountDialog.getByRole('button', { name: 'Выбрать валюту', exact: true }).click();
+    assert.match(await page.getByRole('button', { name: /Получить лари/ }).innerText(), /Выбрано · Расчёт пока недоступен/);
+    await page.keyboard.press('Escape');
+    await amountDialog.getByRole('button', { name: /Выбрать валюту, сейчас GEL/ }).waitFor();
+    assert.ok(await focused(amountDialog.getByRole('button', { name: /Выбрать валюту, сейчас GEL/ })));
+    await amountDialog.getByRole('button', { name: 'Выбрать валюту', exact: true }).click();
+    await page.getByRole('button', { name: /Отправить рубли/ }).click();
+    assert.equal((await editorAmount.inputValue()).replace(/\s/g, ''), '75000');
+    await closeAmount();
+    await editBank('sender').click();
+    await page.getByRole('heading', { name: 'Выбор российского банка' }).waitFor();
+    assert.ok(await page.getByRole('button', { name: 'Альфа-Банк', exact: true, current: true }).isVisible());
+    await page.keyboard.press('Escape');
+    await editBank('bank').click();
+    await button('Закрыть').click();
+    await page.waitForFunction(() => document.activeElement?.dataset.field === 'bank');
+    assert.equal(await rows.count(), 5);
+    await editBank('bank').click();
+    assert.ok(await page.getByRole('button', { name: 'TBC Bank', exact: true, current: true }).isVisible());
+    await choose('Credo Bank');
+    await rows.first().waitFor();
+    assert.equal(await rows.count(), 1);
+    await rows.first().click();
+    assert.equal(await page.locator('.pd-metrics').count(), 0);
+    await page.getByRole('button', { name: 'Что подготовить' }).click();
+    assert.match(await page.getByRole('dialog').innerText(), /Транзит \[промежуточный банк\]/);
+    await page.keyboard.press('Escape');
+    await back();
+    await editBank('bank').click();
+    await choose('Liberty Bank');
+    await page.getByRole('heading', { name: 'Нет подходящих способов' }).waitFor();
+    await button('Изменить параметры').click();
+    await page.getByRole('switch', { name: /Есть подписка/ }).check();
+    await apply();
+    await page.getByRole('heading', { name: 'Для этих условий пока нет расчёта' }).waitFor();
+  });
+
+  await check('Ошибка первоначального и повторного расчёта, сохранение попытки и результата', async () => {
+    await page.goto(base + '/?fail=first');
+    await selectRecipient();
+    await field.fill('75000');
+    await start();
+    await button('Изменить параметры').click();
+    assert.equal(await field.inputValue(), '75000');
+    await start();
+    await rows.first().waitFor();
+    await page.goto(base + '/?fail=edit');
+    await selectRecipient();
+    await start();
+    await edit(); await editorAmount.fill('50000'); await apply();
+    await button('Изменить параметры').click();
+    assert.equal(await field.inputValue(), '50000');
+    await page.locator('.pe-editor').getByRole('button', { name: 'Закрыть' }).click();
+    assert.equal(await rows.count(), 5);
+    await edit(); await editorAmount.fill('50000'); await apply();
+    await rows.first().waitFor();
+    assert.equal(await rows.count(), 2);
+    assert.match(await rows.first().innerText(), /1\s430,75/);
+    await page.goto(base + '/?fail=first');
+    await selectRecipient();
+    await start(); await button('Повторить').click(); await rows.first().waitFor();
+    assert.equal(await rows.count(), 5);
+  });
+
+  await check('Три экрана, редактор и модальное окно на ширинах 320, 390, 430 и 1024 при тексте 200%', async () => {
+    for (const width of [320,390,430,1024]) {
+      await page.setViewportSize({ width, height: 790 });
+      await page.goto(diagnostic); await field.waitFor();
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      assert.equal(await field.evaluate(el => getComputedStyle(el).fontSize), '48px');
+      await noOverflow(); await selectRecipient(); await start(); await rows.first().waitFor(); await noOverflow();
+      await rows.last().click(); await page.locator('.pd-screen').waitFor(); await noOverflow();
+      await page.getByRole('button', { name: 'Расчёт суммы' }).click(); await noOverflow(); await page.keyboard.press('Escape');
+      await edit(); await noOverflow();
+    }
+  });
+  assert.deepEqual(errors, []);
+  await writeFile('prototype/evidence/paper-flow.json', JSON.stringify({ browser: await browser.version(), checks }, null, 2) + '\n');
+} finally {
+  await browser.close();
+}

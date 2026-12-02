@@ -1,0 +1,8 @@
+@import "../ui/paper/surfaces.css";
+
+:root {
+  --bank-card-fill: #ddf1cc;
+  --bank-card-shadow: 0 2px 6px #162f260f, 0 2px 6px #162f260f;
+  --payout-card-fill: var(--color-paper-detail-card);
+  --payout-card-edge: #cadbce;
+}

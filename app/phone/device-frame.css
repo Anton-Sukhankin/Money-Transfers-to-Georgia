@@ -1,0 +1,62 @@
+@import "devices.css/dist/devices.css";
+@import "../../ui/paper/surfaces.css";
+
+.phone-stage { width: 100%; height: 100%; position: relative; }
+.phone-stage > .device {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--scale, .7));
+}
+.phone-stage .device > [aria-hidden] { pointer-events: none; }
+.phone-stage .device .device-screen {
+  isolation: isolate;
+  overflow: clip;
+  background: var(--color-paper-screen);
+  border: 0;
+  padding: var(--inset-top, 0px) 0 var(--inset-bottom, 0px);
+}
+.phone-stage .device-iphone-14 { --inset-top: 44px; --inset-bottom: 20px; }
+.phone-stage .device-galaxy-s8 { --inset-top: 26px; }
+.phone-status { display: none; }
+.phone-stage .device .phone-status {
+  display: flex;
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--inset-top);
+  padding: 0 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-paper-screen);
+  color: #202028;
+  font: 500 14px/20px Arial, sans-serif;
+  pointer-events: none;
+  user-select: none;
+}
+.phone-stage .device-iphone-14 .phone-status {
+  padding-inline: 28px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.phone-status::after {
+  content: "";
+  width: 66px;
+  height: 16px;
+  background: url("./status-indicators.svg") center / contain no-repeat;
+}
+.phone-stage .device .phone-status::before,
+.phone-stage .device .device-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--device-modal-shade, transparent);
+}
+.phone-stage .device .phone-status::before { z-index: 1; }
+/* Paint to the display edges behind the iframe, including any device safe area. */
+.phone-stage .device .device-screen::before { z-index: -1; }
+.phone-stage .device-iphone-14, .phone-stage .device-iphone-14 .device-frame { height: 884px; }
+.phone-stage .device-iphone-14 .device-screen { height: 844px; }
+.phone-stage .device-google-pixel-6-pro { --inset-top: 30px; --inset-bottom: 12px; width: 440px; height: 938px; }
+.phone-stage .device-google-pixel-6-pro .device-frame { width: 436px; height: 938px; }
+.phone-stage .device-google-pixel-6-pro .device-screen { width: 412px; height: 892px; }

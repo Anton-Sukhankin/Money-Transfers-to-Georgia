@@ -1,0 +1,20 @@
+{
+  "android": "14",
+  "browser": "113.0.5672.136",
+  "touch": {
+    "selected": "Условия",
+    "viewport": 393
+  },
+  "talkback": {
+    "fragments": [
+      "TalkBack on",
+      "selected, ",
+      "Расходы",
+      "keyboard hidden",
+      "Chrome",
+      "selected, ",
+      "Условия"
+    ],
+    "selected": "true"
+  }
+}

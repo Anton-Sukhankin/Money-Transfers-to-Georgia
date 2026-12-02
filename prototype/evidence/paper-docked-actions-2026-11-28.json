@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-28",
+  "surface": "Paper",
+  "fileId": "01M6J38DD9H9GFNEWH86Q7DD82",
+  "pageId": "p-6-0",
+  "method": "Независимая сверка position:absolute и bottom:0 через find_nodes, затем нижних границ каждой панели и её родительского экранного контейнера через get_node_info.",
+  "expectedCount": 18,
+  "actualCount": 18,
+  "tolerancePx": 1,
+  "passed": true,
+  "checks": [
+    {
+      "id": "13SJ-0",
+      "parent": "01 · Параметры · Банк и сумма",
+      "height": 79.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "16VN-0",
+      "parent": "01 · Проверка ввода · Пустая сумма",
+      "height": 79.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "1780-0",
+      "parent": "03 · USDT через P2P и обменник · Пример TBC",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "1787-0",
+      "parent": "03 · Платёжный агент · Пример TBC",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "17QO-0",
+      "parent": "03 · USDT через P2P и обменник · Расчёт",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "17QU-0",
+      "parent": "03 · USDT через P2P и обменник · Получение",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "17R0-0",
+      "parent": "03 · USDT через P2P и обменник · Подготовка",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "17R6-0",
+      "parent": "03 · Платёжный агент · Расчёт",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "198T-0",
+      "parent": "03 · Платёжный агент · Полный расчёт · На согласование",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "17RC-0",
+      "parent": "03 · Платёжный агент · Получение",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "17RI-0",
+      "parent": "03 · Платёжный агент · Подготовка",
+      "height": 80.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "1AFX-0",
+      "parent": "01 → Выбор российского банка",
+      "height": 80,
+      "bottomGap": 0,
+      "pass": true
+    },
+    {
+      "id": "1AKK-0",
+      "parent": "01 · Параметры · Оба банка выбраны",
+      "height": 79.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "1ANF-0",
+      "parent": "01 → Выбор российского банка · Сделан выбор",
+      "height": 80,
+      "bottomGap": 0,
+      "pass": true
+    },
+    {
+      "id": "1ASE-0",
+      "parent": "01 → Выбор банка в Грузии",
+      "height": 80,
+      "bottomGap": 0,
+      "pass": true
+    },
+    {
+      "id": "1AX4-0",
+      "parent": "01 → Выбор банка в Грузии · После выбора",
+      "height": 80,
+      "bottomGap": 0,
+      "pass": true
+    },
+    {
+      "id": "15PW-0",
+      "parent": "Редактор параметров",
+      "height": 79.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    },
+    {
+      "id": "15SH-0",
+      "parent": "Редактор параметров",
+      "height": 79.796875,
+      "bottomGap": 0.003,
+      "pass": true
+    }
+  ],
+  "limitations": [
+    "Paper содержит статичные состояния: реальный жест прокрутки, Tab-фокус и системная клавиатура здесь не проверялись.",
+    "Оформление BudgetField React/Storybook в этой задаче не переносилось."
+  ]
+}

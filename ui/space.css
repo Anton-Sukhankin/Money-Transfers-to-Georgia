@@ -1,0 +1,14 @@
+.tm {
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --inset: var(--s5); --group-gap: var(--s3); --section-gap: var(--s6);
+  --control-pad: var(--s4); --card-pad: var(--s5); --target: 44px;
+}
+.tm, .tm *, .tm *::before, .tm *::after { box-sizing: border-box; }
+.tm .stack { display: grid; align-content: start; gap: var(--group-gap); min-width: 0; }
+.tm .sections { display: grid; align-content: start; gap: var(--section-gap); min-width: 0; }
+.tm .pair { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.tm .pair > * { min-width: 0; max-width: 100%; }
+.tm .pair > :last-child { margin-inline-start: auto; text-align: end; }
+.tm .panel { padding: var(--card-pad); }
+.tm .action-area { display: grid; gap: var(--s2); padding-block: var(--s4) max(var(--s4), env(safe-area-inset-bottom)); }
+.tm .page { margin-inline: auto; width: min(100%, 36rem); padding: var(--section-gap) var(--inset); }

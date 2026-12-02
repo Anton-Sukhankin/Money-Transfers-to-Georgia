@@ -1,0 +1,207 @@
+{
+  "browser": "158.0.4370.45",
+  "colorChecks": 34,
+  "components": [
+    "PaperScreen",
+    "PaperBack",
+    "PaperHeader",
+    "PaperButton",
+    "BankMark",
+    "MethodMark",
+    "BankSummary",
+    "BudgetField",
+    "QuickAmounts",
+    "BankList",
+    "ConditionSwitch",
+    "CurrencyList",
+    "LariUnavailable",
+    "PaperEntry",
+    "PaperSort",
+    "PaperResultRow",
+    "PaperLossNote",
+    "PaperResultList",
+    "PaperResultsState",
+    "PaperResults",
+    "PaperAmountCard",
+    "PaperMetrics",
+    "PaperDetailAction",
+    "PaperDialog",
+    "PaperCalculation",
+    "PaperReceipt",
+    "PaperNotice",
+    "PaperPreparation",
+    "PaperOtherBanks",
+    "PaperProviderFooter",
+    "PaperDetail"
+  ],
+  "stories": [
+    "paper-base--marks",
+    "paper-base--navigation",
+    "paper-base--screen",
+    "paper-base--summary",
+    "paper-detail--agent",
+    "paper-detail--amount",
+    "paper-detail--calculation",
+    "paper-detail--crown",
+    "paper-detail--current-card",
+    "paper-detail--current-crown",
+    "paper-detail--current-usdt",
+    "paper-detail--dialog",
+    "paper-detail--iban",
+    "paper-detail--interbank",
+    "paper-detail--metrics",
+    "paper-detail--notice",
+    "paper-detail--other-banks",
+    "paper-detail--preparation",
+    "paper-detail--provider",
+    "paper-detail--receipt",
+    "paper-detail--usdt",
+    "paper-entry--bank-choices",
+    "paper-entry--budget",
+    "paper-entry--currencies",
+    "paper-entry--edit",
+    "paper-entry--empty",
+    "paper-entry--lari-state",
+    "paper-entry--parameters",
+    "paper-entry--presets",
+    "paper-entry--receive-lari",
+    "paper-entry--subscription",
+    "paper-flow--main",
+    "paper-flow--retry",
+    "paper-results--empty",
+    "paper-results--error-state",
+    "paper-results--found",
+    "paper-results--loading",
+    "paper-results--loss-reference",
+    "paper-results--result-list",
+    "paper-results--row",
+    "paper-results--single",
+    "paper-results--sorting",
+    "paper-results--state-content",
+    "paper-results--unsupported"
+  ],
+  "accessibility": [
+    {
+      "story": "paper-detail--crown",
+      "issues": []
+    },
+    {
+      "story": "paper-entry--parameters",
+      "issues": []
+    },
+    {
+      "story": "paper-results--found",
+      "issues": []
+    }
+  ],
+  "geometry": [
+    {
+      "story": "paper-detail--crown",
+      "selector": ".paper-summary",
+      "paper": [
+        368,
+        80
+      ],
+      "browser": [
+        368,
+        80
+      ]
+    },
+    {
+      "story": "paper-detail--crown",
+      "selector": ".pd-action",
+      "paper": [
+        368,
+        80
+      ],
+      "browser": [
+        368,
+        80
+      ]
+    },
+    {
+      "story": "paper-detail--crown",
+      "selector": ".pd-amount",
+      "paper": [
+        368,
+        224
+      ],
+      "browser": [
+        368,
+        225
+      ]
+    },
+    {
+      "story": "paper-entry--parameters",
+      "selector": ".pe-bank",
+      "paper": [
+        368,
+        72
+      ],
+      "browser": [
+        368,
+        72
+      ]
+    },
+    {
+      "story": "paper-entry--parameters",
+      "selector": ".pe-footer button",
+      "paper": [
+        368,
+        47
+      ],
+      "browser": [
+        368,
+        47
+      ]
+    },
+    {
+      "story": "paper-entry--parameters",
+      "selector": ".pe-input-box",
+      "paper": [
+        368,
+        70
+      ],
+      "browser": [
+        368,
+        70
+      ]
+    },
+    {
+      "story": "paper-results--found",
+      "selector": ".paper-back",
+      "paper": [
+        50,
+        50
+      ],
+      "browser": [
+        50,
+        50
+      ]
+    },
+    {
+      "story": "paper-results--found",
+      "selector": ".paper-summary",
+      "paper": [
+        368,
+        80
+      ],
+      "browser": [
+        368,
+        80
+      ]
+    },
+    {
+      "story": "paper-results--found",
+      "selector": ".pr-row-icon",
+      "paper": [
+        48,
+        48
+      ],
+      "browser": [
+        48,
+        48
+      ]
+    }
+  ]
+}

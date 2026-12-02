@@ -1,0 +1,32 @@
+{
+  "name": "transfer-monitor-ui",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "exports": {
+    "./paper": "./ui/paper/index.js",
+    ".": "./ui/paper/index.js",
+    "./styles": "./ui/paper/styles.css",
+    "./legacy": "./ui/index.js",
+    "./legacy/styles": "./ui/styles.css"
+  },
+  "scripts": {
+    "storybook": "storybook dev --port 6417 --host 127.0.0.1 --no-open --disable-telemetry",
+    "build-storybook": "storybook build --disable-telemetry",
+    "preview-catalog": "vite preview --outDir storybook-static --host 127.0.0.1 --port 6418 --strictPort"
+  },
+  "dependencies": {
+    "devices.css": "0.2.0",
+    "gsap": "3.15.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@storybook/react-vite": "10.6.8",
+    "@vitejs/plugin-react": "^5.1.0",
+    "axe-core": "^4.10.3",
+    "playwright": "^1.56.1",
+    "storybook": "10.6.8",
+    "vite": "^7.3.0"
+  }
+}

@@ -1,0 +1,52 @@
+export const devices = [
+  { id: 'iphone-14', name: 'iPhone 14', width: 390 },
+  { id: 'galaxy-s8', name: 'Galaxy S8', width: 360 },
+  { id: 'google-pixel-6-pro', name: 'Pixel 6 Pro', width: 412 },
+];
+
+// The simulated system bar lives outside the app iframe, beyond its native ::backdrop.
+export function syncDeviceBackdrop(screen) {
+  let observer;
+  function bindFrame(frame) {
+    observer?.disconnect();
+    screen.style.removeProperty('--device-modal-shade');
+    const doc = frame?.contentDocument;
+    if (!doc) return;
+    function sync() {
+      // The currency picker is a full-screen page with its own opaque background.
+      const dialogs = doc.querySelectorAll('dialog:modal:not(.currency-page, .paper-picker-dialog, .paper-amount-editor[data-picker])');
+      const layers = Array.from(dialogs, (dialog, index) => {
+        const color = doc.defaultView.getComputedStyle(dialog, '::backdrop').backgroundColor;
+        return index === 0 ? color : `linear-gradient(${color}, ${color})`;
+      });
+      if (layers.length) screen.style.setProperty('--device-modal-shade', layers.reverse().join(', '));
+      else screen.style.removeProperty('--device-modal-shade');
+    }
+    observer = new MutationObserver(sync);
+    observer.observe(doc, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    sync();
+  }
+  function onLoad(event) {
+    if (event.target.tagName === 'IFRAME') bindFrame(event.target);
+  }
+  screen.addEventListener('load', onLoad, true);
+  bindFrame(screen.querySelector('iframe'));
+  return () => {
+    observer?.disconnect();
+    screen.removeEventListener('load', onLoad, true);
+    screen.style.removeProperty('--device-modal-shade');
+  };
+}
+
+export function fitDeviceToStage(stage, shell) {
+  function fit() {
+    if (!shell.offsetWidth || !shell.offsetHeight) return;
+    const scale = Math.min(1, stage.clientWidth / shell.offsetWidth, stage.clientHeight / shell.offsetHeight);
+    shell.style.setProperty('--scale', String(scale));
+  }
+  const observer = new ResizeObserver(fit);
+  observer.observe(stage);
+  observer.observe(shell);
+  fit();
+  return () => observer.disconnect();
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "importedOn": "2026-11-24",
+  "sourceProject": "Каталог данных",
+  "sourceDirectory": "Документация ／ Documentation/Целевое решение ／ Target/Спецификации интерфейса/Ресурсы/Шрифты",
+  "sourceDocumentationReceivedOn": "2026-11-02",
+  "sourceDocumentationNote": "Дата первоначального получения и метаданные указаны в README и манифесте проекта-источника. Файлы и SHA-256 сверены напрямую при импорте.",
+  "purpose": "Основа типографики будущей дизайн-системы по решению пользователя. Подключение в приложении не выполнено.",
+  "fonts": [
+    {
+      "path": "CoFoSans-Regular.otf",
+      "family": "CoFo Sans",
+      "style": "Regular",
+      "weight": 400,
+      "format": "OpenType-CFF",
+      "postScriptName": "CoFoSans-Regular",
+      "sizeBytes": 100556,
+      "sha256": "052bad1dcead839289b2dcde6bf539f798bdfe9865356923613bfed3d265cccb",
+      "sourceBytesVerified": true
+    },
+    {
+      "path": "CoFoSans-Medium.otf",
+      "family": "CoFo Sans",
+      "style": "Medium",
+      "weight": 500,
+      "format": "OpenType-CFF",
+      "postScriptName": "CoFoSans-Medium",
+      "sizeBytes": 100884,
+      "sha256": "115f86a5fdb85d003a0425ac197035cd68aa28b8a68c718aab93dea226590586",
+      "sourceBytesVerified": true
+    }
+  ],
+  "validation": {
+    "copyIntegrity": "passed",
+    "glyphCoverage": "not_checked",
+    "numeralFeatures": "not_checked",
+    "visualRendering": "not_checked"
+  }
+}

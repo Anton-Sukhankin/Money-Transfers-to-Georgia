@@ -1,0 +1,3 @@
+body.sb-show-main:has(#storybook-root .paper-ui) { background-color: var(--color-paper-screen); }
+.paper-specimen > :first-child { margin-top: 0; }
+.paper-specimen > label:first-child { display: block; }

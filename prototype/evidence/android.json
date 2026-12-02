@@ -1,0 +1,15 @@
+{
+  "android": "14",
+  "browser": "113.0.5672.136",
+  "ime": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+  "viewport": {
+    "width": 393,
+    "height": 682.1818237304688
+  },
+  "withKeyboard": 452,
+  "checks": [
+    "Ошибка у поля, Gboard, правка и доступное применение",
+    "Смена порядка, подготовка сервиса, возврат к карточке",
+    "Горизонтальное переполнение отсутствует; кнопка применения не ниже 44 CSS px"
+  ]
+}

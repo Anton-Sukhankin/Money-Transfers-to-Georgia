@@ -1,0 +1,33 @@
+.paper-amount-editor {
+  position: fixed; inset: var(--editor-top, 0px) 0 auto; margin: 0 auto; border: 0; padding: 0;
+  width: min(100%, 400px); max-width: none; height: var(--editor-height, 100dvh); max-height: none;
+  background: transparent; overflow: visible;
+}
+.paper-amount-editor[open] {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: calc(16px + env(safe-area-inset-top)) var(--paper-screen-inset) calc(16px + env(safe-area-inset-bottom));
+}
+.paper-amount-editor::backdrop { background: #11241b73; }
+body:has(.paper-amount-editor[open]) { overflow: hidden; }
+.paper-editor-sheet {
+  display: flex; flex-direction: column; flex: 0 1 auto; gap: 12px; min-height: 0; max-height: 100%;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  border-radius: 20px; padding: 12px 16px 16px; background: white;
+}
+.paper-editor-sheet > * { flex-shrink: 0; }
+.paper-editor-sheet header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.paper-editor-sheet h2 { margin: 0; font-size: var(--paper-title-size); line-height: 1.5rem; font-weight: 500; }
+.paper-editor-sheet .pe-budget > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.paper-editor-sheet .pe-input-box { padding-inline: 16px 11px; }
+.paper-editor-sheet .pe-input-box[data-disabled] { padding-inline-end: 12px; }
+.paper-editor-sheet .pe-input-box:not([data-disabled]):not([data-error]) { --budget-active-border: #53725f; }
+.paper-editor-sheet .pe-presets { gap: 8px; padding: 0; }
+.paper-editor-sheet .pe-presets button { min-height: 34px; font-size: .9375rem; line-height: 1.3125rem; }
+.paper-editor-sheet .paper-button { min-height: 47px; font-size: .9375rem; }
+.paper-amount-editor[data-picker] {
+  display: block; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper-bg);
+  padding-block: calc(var(--paper-header-top) + env(safe-area-inset-top)) env(safe-area-inset-bottom);
+}
+.paper-editor-picker { padding-block-end: var(--paper-fullscreen-bottom); }
+.paper-editor-picker .paper-header { margin-bottom: var(--paper-fullscreen-header-gap); }

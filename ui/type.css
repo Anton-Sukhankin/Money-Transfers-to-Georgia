@@ -1,0 +1,54 @@
+@font-face {
+  font-family: "CoFo Sans";
+  src: url("../sources/design-resources/fonts/CoFoSans-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "CoFo Sans";
+  src: url("../sources/design-resources/fonts/CoFoSans-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+.tm {
+  --font-interface: "CoFo Sans", sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --type-amount: 2rem/1.12;
+  --type-heading: 1.5rem/1.2;
+  --type-subhead: 1.125rem/1.35;
+  --type-budget: 1.5rem/1.5;
+  --type-currency: 1.25rem/1.2;
+  --type-body: 1rem/1.5;
+  --type-caption: .875rem/1.45;
+  --type-action: 1rem/1.3;
+  font: var(--weight-regular) var(--type-body) var(--font-interface);
+  font-synthesis: none;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.tm :is(button,input,summary,select) { font: inherit; }
+.tm :is(h1,h2,h3,p,ul,ol,dl,dd,fieldset) { margin: 0; }
+.tm .amount {
+  font: var(--weight-medium) var(--type-amount) var(--font-interface);
+  letter-spacing: -.025em;
+  font-variant-numeric: tabular-nums;
+}
+.tm .heading {
+  font: var(--weight-medium) var(--type-heading) var(--font-interface);
+  letter-spacing: -.015em;
+}
+.tm .subhead { font: var(--weight-medium) var(--type-subhead) var(--font-interface); }
+.tm .comparison-heading { display: grid; gap: 5px; }
+.tm .description {
+  font: var(--weight-regular) var(--type-body) var(--font-interface);
+  color: var(--secondary);
+}
+.tm .caption {
+  font: var(--weight-regular) var(--type-caption) var(--font-interface);
+  color: var(--secondary);
+}
+.tm .error { color: var(--danger); }
+.tm .warning { color: var(--warning); }
+.tm .number { font-variant-numeric: tabular-nums; }
+.tm strong { font-weight: var(--weight-medium); }

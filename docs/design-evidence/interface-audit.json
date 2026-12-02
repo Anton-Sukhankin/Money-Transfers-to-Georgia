@@ -1,0 +1,207 @@
+{
+  "stories": [
+    {
+      "id": "comparison--bank",
+      "opened": []
+    },
+    {
+      "id": "comparison--conditions",
+      "opened": [
+        "disclosure"
+      ]
+    },
+    {
+      "id": "comparison--summary",
+      "opened": []
+    },
+    {
+      "id": "comparison--order",
+      "opened": []
+    },
+    {
+      "id": "comparison--order-choice",
+      "opened": []
+    },
+    {
+      "id": "comparison--list",
+      "opened": []
+    },
+    {
+      "id": "comparison--historical-card",
+      "opened": []
+    },
+    {
+      "id": "comparison--intro",
+      "opened": []
+    },
+    {
+      "id": "comparison--bank-context",
+      "opened": [
+        "disclosure"
+      ]
+    },
+    {
+      "id": "comparison--documents",
+      "opened": [
+        "disclosure",
+        "disclosure",
+        "disclosure"
+      ]
+    },
+    {
+      "id": "comparison--waiting",
+      "opened": []
+    },
+    {
+      "id": "comparison--empty",
+      "opened": []
+    },
+    {
+      "id": "comparison--failure",
+      "opened": []
+    },
+    {
+      "id": "comparison--status",
+      "opened": []
+    },
+    {
+      "id": "foundations--typography",
+      "opened": []
+    },
+    {
+      "id": "primitives--amounts",
+      "opened": []
+    },
+    {
+      "id": "primitives--buttons",
+      "opened": []
+    },
+    {
+      "id": "primitives--messages",
+      "opened": []
+    },
+    {
+      "id": "primitives--budget",
+      "opened": []
+    },
+    {
+      "id": "primitives--budget-error",
+      "opened": []
+    },
+    {
+      "id": "primitives--bank-field",
+      "opened": []
+    },
+    {
+      "id": "primitives--choices",
+      "opened": []
+    },
+    {
+      "id": "primitives--facts",
+      "opened": []
+    },
+    {
+      "id": "primitives--navigation",
+      "opened": []
+    },
+    {
+      "id": "references--result",
+      "opened": []
+    },
+    {
+      "id": "references--costs",
+      "opened": []
+    },
+    {
+      "id": "specimens--spacing",
+      "opened": []
+    },
+    {
+      "id": "variants--missing-amount",
+      "opened": []
+    },
+    {
+      "id": "variants--disabled-choices",
+      "opened": [
+        "disclosure"
+      ]
+    },
+    {
+      "id": "variants--one-result",
+      "opened": []
+    },
+    {
+      "id": "variants--long-input",
+      "opened": []
+    },
+    {
+      "id": "variants--recovery",
+      "opened": []
+    },
+    {
+      "id": "surfaces--editor",
+      "opened": [
+        "disclosure"
+      ]
+    },
+    {
+      "id": "surfaces--sheet",
+      "opened": [
+        "dialog"
+      ]
+    },
+    {
+      "id": "surfaces--form",
+      "opened": [
+        "disclosure"
+      ]
+    },
+    {
+      "id": "surfaces--detail",
+      "opened": []
+    },
+    {
+      "id": "surfaces--costs",
+      "opened": []
+    },
+    {
+      "id": "surfaces--result",
+      "opened": []
+    },
+    {
+      "id": "surfaces--actions",
+      "opened": []
+    }
+  ],
+  "issues": [],
+  "interaction": {
+    "pickerFocus": {
+      "element": "H1",
+      "text": "Выбор банка",
+      "outline": "auto"
+    },
+    "pickerNext": {
+      "element": "BUTTON",
+      "text": "Все банки",
+      "outline": "solid"
+    },
+    "pickerReturn": {
+      "element": "BUTTON",
+      "text": "Все банки",
+      "outline": "solid"
+    },
+    "sheetFocus": {
+      "element": "BUTTON",
+      "text": "Все банки",
+      "outline": "solid"
+    },
+    "sheetReturn": {
+      "element": "BUTTON",
+      "text": "Выбрать банк",
+      "outline": "solid"
+    },
+    "typographyButtons": [],
+    "typographyAxe": []
+  },
+  "errors": []
+}

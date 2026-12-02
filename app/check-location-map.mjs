@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+
+export async function checkLocationMap(page, phone, directory, row, coordinates, { escape = false } = {}) {
+  const name = await row.locator('.pd-pickup-copy > span').innerText();
+  const address = await row.locator('small').innerText();
+  const dialog = phone.getByRole('dialog', { name: 'Карта · ' + name, exact: true });
+  const maps = dialog.locator('iframe');
+  const browserUrl = page.url();
+  const phoneUrl = await directory.evaluate(() => location.href);
+  const search = await directory.getByRole('searchbox').inputValue();
+  await row.scrollIntoViewIfNeeded();
+  const scroll = await directory.evaluate(el => el.scrollTop);
+  const context = page.context();
+  const tabs = context.pages().length;
+  const match = url => url.origin === 'https://www.google.com' && url.pathname === '/maps'
+    && url.searchParams.get('q') === coordinates && url.searchParams.get('output') === 'embed';
+  const respond = route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: '<main>Карта отделения</main>' });
+  await context.route(match, respond);
+  try {
+    await row.click();
+    await dialog.getByRole('heading', { name, exact: true }).waitFor();
+    await dialog.getByText(address, { exact: true }).waitFor();
+    assert.ok(match(new URL(await maps.getAttribute('src'))), 'Запрошена карта с координатами выбранного адреса');
+    await maps.contentFrame().getByText('Карта отделения', { exact: true }).waitFor();
+    await dialog.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+    assert.ok(await maps.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.left >= -1 && rect.top >= 0
+        && rect.right <= innerWidth + 1 && rect.bottom <= innerHeight + 1;
+    }), 'Карта помещается внутри телефона');
+    const spacing = await maps.evaluate(el => {
+      const map = el.getBoundingClientRect();
+      const dialog = el.closest('dialog').getBoundingClientRect();
+      const header = el.previousElementSibling.getBoundingClientRect();
+      return [header.top - dialog.top, map.top - header.bottom, map.left - dialog.left,
+        dialog.right - map.right, dialog.bottom - map.bottom].map(Math.round);
+    });
+    assert.deepEqual(spacing, [12, 32, 8, 8, 8], 'Карта использует отступы полноэкранного окна');
+    assert.equal(context.pages().length, tabs);
+    assert.equal(page.url(), browserUrl);
+    assert.equal(await dialog.evaluate(() => location.href), phoneUrl);
+    if (escape) await dialog.getByRole('heading').press('Escape');
+    else await dialog.getByRole('button', { name: 'Назад', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await row.evaluate(el => document.activeElement === el));
+    assert.equal(await directory.getByRole('searchbox').inputValue(), search);
+    assert.equal(await directory.evaluate(el => el.scrollTop), scroll);
+  } finally {
+    await context.unroute(match, respond);
+  }
+}

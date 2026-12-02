@@ -1,0 +1,262 @@
+{
+  "browser": "158.0.4370.45",
+  "colorChecks": 43,
+  "components": [
+    "PaperScreen",
+    "PaperBack",
+    "PaperHeader",
+    "PaperButton",
+    "BankMark",
+    "MethodMark",
+    "BankPair",
+    "EditableAmount",
+    "BankSummary",
+    "BudgetField",
+    "QuickAmounts",
+    "PaperBankField",
+    "BankList",
+    "PaperBankPicker",
+    "ConditionSwitch",
+    "CurrencyList",
+    "LariUnavailable",
+    "PaperEntry",
+    "PaperSort",
+    "PaperResultRow",
+    "PaperLossNote",
+    "PaperResultList",
+    "PaperResultsState",
+    "PaperResults",
+    "PaperAmountCard",
+    "PaperMetrics",
+    "PaperDetailAction",
+    "PaperDialog",
+    "PaperDialogResult",
+    "PaperCalculation",
+    "PaperReceipt",
+    "PaperNotice",
+    "PaperPreparation",
+    "PaperOtherBanks",
+    "PaperProviderFooter",
+    "ReceiptFormControl",
+    "PaperDetail",
+    "AmountEditor"
+  ],
+  "stories": [
+    "paper-amount-editor--currency",
+    "paper-amount-editor--lari",
+    "paper-amount-editor--rubles",
+    "paper-base--marks",
+    "paper-base--navigation",
+    "paper-base--screen",
+    "paper-base--summary",
+    "paper-detail--agent",
+    "paper-detail--agent-calculation",
+    "paper-detail--agent-preparation",
+    "paper-detail--agent-receipt",
+    "paper-detail--amount",
+    "paper-detail--calculation",
+    "paper-detail--cash-dialog-result",
+    "paper-detail--crown",
+    "paper-detail--crown-calculation",
+    "paper-detail--crown-preparation",
+    "paper-detail--crown-receipt",
+    "paper-detail--current-card",
+    "paper-detail--current-crown",
+    "paper-detail--current-usdt",
+    "paper-detail--dialog",
+    "paper-detail--iban",
+    "paper-detail--iban-calculation",
+    "paper-detail--iban-preparation",
+    "paper-detail--iban-receipt",
+    "paper-detail--interbank",
+    "paper-detail--interbank-calculation",
+    "paper-detail--interbank-preparation",
+    "paper-detail--interbank-receipt",
+    "paper-detail--metrics",
+    "paper-detail--notice",
+    "paper-detail--other-banks",
+    "paper-detail--preparation",
+    "paper-detail--provider",
+    "paper-detail--receipt",
+    "paper-detail--transfer-stages",
+    "paper-detail--usdt",
+    "paper-detail--usdt-calculation",
+    "paper-detail--usdt-preparation",
+    "paper-detail--usdt-receipt",
+    "paper-entry--bank-choices",
+    "paper-entry--both-banks",
+    "paper-entry--budget",
+    "paper-entry--currencies",
+    "paper-entry--currencies-lari",
+    "paper-entry--edit",
+    "paper-entry--empty",
+    "paper-entry--lari-state",
+    "paper-entry--parameters",
+    "paper-entry--presets",
+    "paper-entry--receive-lari",
+    "paper-entry--recipient-bank",
+    "paper-entry--sender-bank",
+    "paper-entry--subscription",
+    "paper-flow--main",
+    "paper-flow--retry",
+    "paper-results--empty",
+    "paper-results--error-state",
+    "paper-results--found",
+    "paper-results--loading",
+    "paper-results--loss-reference",
+    "paper-results--result-list",
+    "paper-results--row",
+    "paper-results--single",
+    "paper-results--sorting",
+    "paper-results--state-content",
+    "paper-results--unsupported"
+  ],
+  "accessibility": [
+    {
+      "story": "paper-detail--crown",
+      "issues": []
+    },
+    {
+      "story": "paper-entry--parameters",
+      "issues": []
+    },
+    {
+      "story": "paper-results--found",
+      "issues": []
+    }
+  ],
+  "geometry": [
+    {
+      "story": "paper-detail--crown",
+      "selector": ".paper-summary-amount",
+      "paper": [
+        384,
+        96
+      ],
+      "browser": [
+        384,
+        96
+      ]
+    },
+    {
+      "story": "paper-detail--crown",
+      "selector": ".pd-action",
+      "paper": [
+        384,
+        80
+      ],
+      "browser": [
+        384,
+        80
+      ]
+    },
+    {
+      "story": "paper-detail--crown",
+      "selector": ".pd-amount",
+      "paper": [
+        384,
+        220
+      ],
+      "browser": [
+        384,
+        219.3125
+      ]
+    },
+    {
+      "story": "paper-detail--crown",
+      "selector": "[data-stage=\"sender\"]",
+      "paper": [
+        384,
+        167
+      ],
+      "browser": [
+        384,
+        168
+      ]
+    },
+    {
+      "story": "paper-entry--parameters",
+      "selector": ".pe-bank-field button",
+      "paper": [
+        384,
+        70
+      ],
+      "browser": [
+        384,
+        70
+      ]
+    },
+    {
+      "story": "paper-entry--parameters",
+      "selector": ".pe-footer button",
+      "paper": [
+        384,
+        47
+      ],
+      "browser": [
+        384,
+        47
+      ]
+    },
+    {
+      "story": "paper-entry--parameters",
+      "selector": ".pe-input-box",
+      "paper": [
+        384,
+        70
+      ],
+      "browser": [
+        384,
+        70
+      ]
+    },
+    {
+      "story": "paper-results--found",
+      "selector": ".paper-back",
+      "paper": [
+        50,
+        50
+      ],
+      "browser": [
+        50,
+        50
+      ]
+    },
+    {
+      "story": "paper-results--found",
+      "selector": ".pr-row-icon",
+      "paper": [
+        48,
+        48
+      ],
+      "browser": [
+        48,
+        48
+      ]
+    },
+    {
+      "story": "paper-results--found",
+      "selector": "[data-stage=\"bank\"]",
+      "paper": [
+        384,
+        68
+      ],
+      "browser": [
+        384,
+        68
+      ]
+    },
+    {
+      "story": "paper-results--found",
+      "selector": "[data-stage=\"sender\"]",
+      "paper": [
+        384,
+        167
+      ],
+      "browser": [
+        384,
+        168
+      ]
+    }
+  ]
+}

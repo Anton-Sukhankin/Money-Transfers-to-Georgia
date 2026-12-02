@@ -1,0 +1,101 @@
+{
+  "A01": [
+    "primitives--amounts"
+  ],
+  "A02": [
+    "primitives--buttons"
+  ],
+  "A03": [
+    "primitives--messages"
+  ],
+  "A04": [
+    "primitives--budget",
+    "primitives--budget-error",
+    "variants--long-input"
+  ],
+  "A05": [
+    "primitives--bank-field"
+  ],
+  "A06": [
+    "primitives--choices"
+  ],
+  "A07": [
+    "primitives--facts"
+  ],
+  "A08": [
+    "primitives--navigation"
+  ],
+  "B01": [
+    "comparison--bank",
+    "variants--disabled-choices"
+  ],
+  "B02": [
+    "comparison--conditions",
+    "variants--disabled-choices"
+  ],
+  "B03": [
+    "comparison--summary",
+    "variants--one-result"
+  ],
+  "B04": [
+    "comparison--order",
+    "comparison--order-choice"
+  ],
+  "B05": [
+    "surfaces--result",
+    "comparison--historical-card",
+    "variants--missing-amount"
+  ],
+  "B06": [
+    "comparison--list",
+    "variants--one-result"
+  ],
+  "B07": [
+    "comparison--intro",
+    "surfaces--detail"
+  ],
+  "B08": [
+    "surfaces--costs"
+  ],
+  "B09": [
+    "comparison--bank-context"
+  ],
+  "B10": [
+    "comparison--documents"
+  ],
+  "C01": [
+    "surfaces--form"
+  ],
+  "C02": [
+    "surfaces--editor"
+  ],
+  "C03": [
+    "surfaces--detail"
+  ],
+  "C04": [
+    "surfaces--sheet"
+  ],
+  "C05": [
+    "surfaces--actions"
+  ],
+  "D01": [
+    "comparison--waiting"
+  ],
+  "D02": [
+    "comparison--empty"
+  ],
+  "D03": [
+    "comparison--failure",
+    "variants--recovery"
+  ],
+  "D04": [
+    "comparison--status"
+  ],
+  "C06": [
+    "surfaces--segments",
+    "surfaces--segments-long"
+  ],
+  "A09": [
+    "primitives--amount-presets"
+  ]
+}

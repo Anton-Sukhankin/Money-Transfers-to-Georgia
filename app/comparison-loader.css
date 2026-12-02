@@ -1,0 +1,27 @@
+.comparison-loader {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: white;
+}
+.comparison-loader[hidden] { display: none; }
+.comparison-loader:focus { outline: none; }
+.comparison-loader::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  background: url("./comparison-loader.svg") center / contain no-repeat;
+}
+.comparison-loader > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .comparison-loader::before { animation: comparison-rotate 1s linear infinite; }
+}
+@keyframes comparison-rotate { to { transform: rotate(1turn); } }

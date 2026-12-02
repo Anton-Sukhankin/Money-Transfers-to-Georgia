@@ -1,0 +1,7 @@
+.sb-device-canvas { box-sizing: border-box; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.sb-device-canvas[data-framed="true"] { padding: 12px; background: #eef1ed; }
+/* The footer supplies the design inset; the preview extends to the bottom of the display. */
+.sb-device-canvas .device-screen { --inset-bottom: 0px; }
+.sb-device-content { position: relative; width: 100%; height: 100%; }
+.sb-device-fluid, .sb-device-fluid > .device-frame, .sb-device-fluid .device-screen { width: 100%; height: 100%; }
+.sb-device-fluid > [aria-hidden] { display: none; }

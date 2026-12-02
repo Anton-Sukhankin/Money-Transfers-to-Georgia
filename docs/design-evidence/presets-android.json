@@ -1,0 +1,19 @@
+{
+  "android": "14",
+  "browser": "113.0.5672.136",
+  "touch": {
+    "selected": "100 000 ₽",
+    "viewport": 393
+  },
+  "talkback": {
+    "fragments": [
+      "TalkBack on",
+      "Chrome",
+      "On, ",
+      "150 000 ₽",
+      "On, ",
+      "100 000 ₽"
+    ],
+    "selected": "true"
+  }
+}

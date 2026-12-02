@@ -1,0 +1,1 @@
+const e={complete:{label:"Учебные данные"},partial:{label:"Учебные данные с пробелом"},verified:{label:"Проверенные сведения",description:"Проверенные сведения · срез от 30.11.2026"}},a=["methods","withdrawal"],t="transfer-preview-data",r="transfer-preview-ready";export{e as a,t as b,r as p,a as r};

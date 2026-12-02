@@ -1,0 +1,260 @@
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { BankMark, PaperButton, PaperHeader, PaperScreen } from './base.jsx';
+import { PickerDialog, PickerTools } from './PickerDialog.jsx';
+import { banks as supportedBanks } from '../../shared/banks.mjs';
+import { senders } from '../../app/playgrounds/results-variants/banks.mjs';
+import { comparisonParametersDescription } from '../../shared/comparison-copy.mjs';
+import { screenScroller } from '../../shared/screen-scroll.mjs';
+import geFlag from '../flag-ge.svg';
+import lariArt from '../../app/playgrounds/results/state-art/lari-budget.png';
+import './entry.css';
+
+const rubPresets = [30000, 100000, 150000, 350000];
+const entryRubPresets = [30000, 100000, 150000];
+const gelPresets = [500, 1000, 3000, 5000];
+const money = new Intl.NumberFormat('ru-RU');
+const illustratedBanks = [
+  ...supportedBanks.filter(bank => bank.id === 'tbc'),
+  ...supportedBanks.filter(bank => bank.id !== 'tbc'),
+];
+
+const bankFields = {
+  sender: {
+    label: 'Банк отправителя', placeholder: 'Выберите российский банк', title: 'Выбор российского банка',
+    description: 'Выберите банк, с которого отправите рубли', banks: senders,
+  },
+  recipient: {
+    label: 'Банк получения в Грузии', placeholder: 'Выберите банк в Грузии', title: 'Выбор банка в Грузии',
+    description: 'Выберите банк для получения лари', banks: illustratedBanks,
+  },
+};
+
+function FieldChevron() {
+  return <svg className="pe-field-chevron" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="m8 5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>;
+}
+
+export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, error, amountRef, currencyRef, variant }) {
+  const fieldId = useId();
+  const receiving = currency === 'GEL';
+  const entry = variant === 'entry' && !receiving;
+  const label = receiving ? 'Сумма к получению' : 'Сумма перевода';
+  const placeholder = receiving ? '—' : entry ? label : 'Введите сумму';
+  return <div className="pe-budget" data-block="parameters.budget" data-layout={entry ? 'entry' : undefined}>
+    <label htmlFor={fieldId} className={entry ? 'pe-visually-hidden' : undefined}>{label}</label>
+    <div className="pe-input-box" data-disabled={receiving || undefined} data-error={!!error || undefined}
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.querySelector('input').focus(); }}>
+      <input ref={amountRef} id={fieldId} type="text" inputMode="decimal" autoComplete="off"
+        value={receiving ? '' : amount ?? ''} onChange={event => onAmount(event.target.value)}
+        disabled={receiving} placeholder={placeholder} aria-invalid={!!error || undefined}
+        aria-describedby={[fieldId + '-currency', error && fieldId + '-error'].filter(Boolean).join(' ')} />
+      <button type="button" className="pe-currency-toggle" ref={currencyRef} onClick={onCurrency}
+        aria-label={'Выбрать валюту, сейчас ' + currency}>
+        <span className={'pe-flag ' + (receiving ? 'pe-flag-ge' : 'pe-flag-ru')} aria-hidden="true">
+          {receiving && <img src={geFlag} alt="" />}
+        </span>
+        <span className="pe-currency-code" id={fieldId + '-currency'}>{currency}</span><FieldChevron />
+      </button>
+    </div>
+    {error && <p id={fieldId + '-error'} role="alert" className="pe-field-error">
+      <span aria-hidden="true">×</span>{error}
+    </p>}
+  </div>;
+}
+
+export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', onSelect }) {
+  const receiving = currency === 'GEL';
+  const entry = variant === 'entry' && !receiving;
+  const presets = receiving ? gelPresets : entry ? entryRubPresets : rubPresets;
+  const current = Number(String(amount).replace(/\s/g, '').replace(',', '.'));
+  return <div className="pe-presets" data-layout={entry ? 'entry' : undefined} role="group" aria-label="Быстрые суммы">
+    {presets.map(preset =>
+      <button key={preset} type="button" disabled={receiving} aria-pressed={!receiving && current === preset}
+        onClick={() => onSelect(money.format(preset))}>
+        {money.format(preset)} {receiving ? '₾' : '₽'}
+      </button>)}
+  </div>;
+}
+
+export function PaperBankField({ kind = 'recipient', bank, onClick, buttonRef, variant }) {
+  const field = bankFields[kind];
+  const current = typeof bank === 'string' ? field.banks.find(item => item.id === bank) : bank;
+  const labelId = useId();
+  const entry = variant === 'entry';
+  const valueId = labelId + '-value';
+  const labelledBy = entry && !current ? labelId : labelId + ' ' + valueId;
+  return <div className="pe-bank-field" data-layout={entry ? 'entry' : undefined}
+    data-block={kind === 'sender' ? 'parameters.senderBank' : 'parameters.bank'}>
+    <span id={labelId} className={entry ? 'pe-visually-hidden' : undefined}>{field.label}</span>
+    <button type="button" ref={buttonRef} onClick={onClick} aria-labelledby={labelledBy}>
+      {current && <BankMark bank={current} />}
+      <span id={valueId} data-placeholder={!current || undefined}>{current?.label || (entry ? field.label : field.placeholder)}</span>
+      <FieldChevron />
+    </button>
+  </div>;
+}
+
+export function BankList({ selected, onSelect, kind = 'recipient', banks = bankFields[kind].banks, hideLegend = false }) {
+  return <fieldset className="pe-banks" data-country={kind}>
+    <legend className={hideLegend ? 'pe-visually-hidden' : undefined}>{kind === 'sender' ? 'Банк отправителя' : 'Банк получения'}</legend>
+    {banks.map(bank => <button type="button" className="pe-bank" key={bank.id} onClick={() => onSelect(bank.id)}
+      aria-current={bank.id === selected || undefined}>
+      <BankMark bank={bank} />
+      <span>{bank.label}</span>
+    </button>)}
+  </fieldset>;
+}
+
+export function PaperBankPicker({ kind = 'recipient', selected, banks = bankFields[kind].banks, onConfirm, onClose, modal = false }) {
+  const [query, setQuery] = useState('');
+  const headingRef = useRef(null);
+  const visible = banks.filter(bank => bank.label.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')));
+  const field = bankFields[kind];
+  useLayoutEffect(() => { if (!modal) headingRef.current?.focus({ preventScroll: true }); }, [modal]);
+  const content = <PaperScreen className="pe-bank-picker" onKeyDown={event => {
+    if (!modal && event.key === 'Escape') { event.stopPropagation(); onClose(); }
+  }}>
+    <div className="pe-picker-content">
+      <PickerTools headingRef={headingRef} title={field.title} description={field.description} onClose={onClose}
+        searchLabel="Поиск по названию" query={query} onQuery={setQuery} />
+      <BankList kind={kind} banks={visible} selected={selected} onSelect={onConfirm} hideLegend />
+      {visible.length === 0 && <p role="status" className="pe-no-banks">Банк не найден</p>}
+    </div>
+  </PaperScreen>;
+  return modal ? <PickerDialog title={field.title} onClose={onClose}>{content}</PickerDialog> : content;
+}
+
+export function ConditionSwitch({ label, description, checked, onChange }) {
+  const id = useId();
+  return <label className="pe-condition">
+    <span className="pe-condition-copy"><span id={id}>{label}</span>
+      {description && <span className="pe-description" id={id + '-note'}>{description}</span>}
+    </span>
+    <input type="checkbox" role="switch" checked={checked} aria-labelledby={id}
+      aria-describedby={description ? id + '-note' : undefined} onChange={event => onChange(event.target.checked)} />
+  </label>;
+}
+
+export function CurrencyList({ currency = 'RUB', onSelect, inAmountEditor = false, sendingOnly = false }) {
+  return <div className="pe-currency-list" role="group" aria-label="Валюта суммы">
+    {(sendingOnly ? ['RUB'] : ['RUB', 'GEL']).map(code => {
+      const rub = code === 'RUB';
+      const notes = [];
+      if (currency === code && (rub || inAmountEditor)) notes.push('Выбрано');
+      if (!rub) notes.push('Расчёт пока недоступен');
+      const note = notes.join(' · ');
+      return <button type="button" className="pe-currency-row" key={code} onClick={() => onSelect(code)}
+        aria-pressed={currency === code}>
+        <span className="pe-currency-symbol" aria-hidden="true">{rub ? '₽' : '₾'}</span>
+        <span className="pe-currency-copy">{rub ? 'Отправить рубли' : 'Получить лари'}
+          {note && <small>{note}</small>}
+        </span>
+        <svg className={rub ? 'pe-row-chevron' : 'pe-alert-icon'} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          {rub ? <path d="m9 6 6 6-6 6" /> : <>
+            <circle cx="12" cy="12" r="8.5" /><path d="M12 7.75v5.25" /><circle cx="12" cy="16" r=".5" />
+          </>}
+        </svg>
+      </button>;
+    })}
+  </div>;
+}
+
+export function LariUnavailable({ onCurrency, buttonRef }) {
+  return <section className="pe-lari">
+    <img width="144" height="144" src={lariArt} alt="" />
+    <div className="pe-lari-copy">
+      <h2>Расчёт в лари пока недоступен</h2>
+      <p>Укажите бюджет в рублях, чтобы сравнить переводы</p>
+    </div>
+    <button type="button" ref={buttonRef} onClick={onCurrency}>Выбрать валюту</button>
+  </section>;
+}
+
+export function PaperEntry({ value, onChange, onCompare, onBack, error = '', editor = false,
+  subscriptionLimit, banks, sendingOnly = false, canCompare = true }) {
+  const formId = useId();
+  const [picker, setPicker] = useState(null);
+  const currencyRef = useRef(null);
+  const lariButtonRef = useRef(null);
+  const senderRef = useRef(null);
+  const recipientRef = useRef(null);
+  const amountRef = useRef(null);
+  const headingRef = useRef(null);
+  const restore = useRef(null);
+  const currency = value.currency ?? 'RUB';
+  const receiving = currency === 'GEL';
+  const entry = !editor && !receiving;
+  const fieldVariant = entry ? 'entry' : 'compact';
+  const conditions = value.conditions ?? [];
+  function openPicker(source, destination = 'currency') {
+    restore.current = { source, y: screenScroller(currencyRef.current?.closest('.paper-screen')).scrollTop };
+    setPicker(destination);
+  }
+  function selectCurrency(code) {
+    onChange({ ...value, currency: code });
+    restore.current.source = 'field';
+    setPicker(null);
+  }
+  useLayoutEffect(() => {
+    if (!picker && restore.current) {
+      const { source, y } = restore.current;
+      const controls = { lari: lariButtonRef, field: currencyRef, sender: senderRef, recipient: recipientRef };
+      controls[source].current?.focus({ preventScroll: true });
+      screenScroller(currencyRef.current?.closest('.paper-screen')).scrollTop = y;
+      restore.current = null;
+    }
+  }, [picker]);
+  useEffect(() => {
+    if (error && !receiving) amountRef.current?.focus();
+  }, [error, receiving]);
+  function changeCondition(id, checked) {
+    const other = conditions.filter(item => item !== id);
+    onChange({ ...value, conditions: checked ? [...other, id] : other });
+  }
+  let pickerView;
+  if (picker === 'sender' || picker === 'recipient') {
+    const fieldName = picker === 'sender' ? 'sender' : 'bank';
+    pickerView = <PaperBankPicker modal key={picker} kind={picker} selected={value[fieldName]}
+      banks={picker === 'recipient' ? banks : undefined} onClose={() => setPicker(null)}
+      onConfirm={id => { onChange({ ...value, [fieldName]: id }); setPicker(null); }} />;
+  }
+  if (picker === 'currency') pickerView = <PickerDialog title="Выберите валюту" onClose={() => setPicker(null)}>
+    <PaperScreen className="pe-picker"><div className="pe-picker-content">
+      <PaperHeader title="Выберите валюту" headingRef={headingRef} close onBack={() => setPicker(null)} />
+      <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} />
+    </div></PaperScreen>
+  </PickerDialog>;
+  const heading = <PaperHeader title={editor ? 'Параметры сравнения' : 'Переводы в Грузию'}
+      description={editor ? comparisonParametersDescription : 'Сравнение переводов в Грузию'}
+      close={editor} onBack={editor ? onBack : undefined} />;
+  const footer = !receiving && <footer className="pe-footer">
+    <PaperButton type="submit" form={formId} disabled={!value.bank || !canCompare}>{editor ? 'Применить' : 'Сравнить варианты'}</PaperButton>
+  </footer>;
+  return <><PaperScreen className={'pe-entry' + (editor ? ' pe-editor' : entry ? ' pe-entry-underline' : '')}
+    footer={footer} pinnedHeader={heading}>
+    <form id={formId} className={editor ? 'pe-form' : 'pe-form pe-primary-fields'}
+      onSubmit={event => { event.preventDefault(); if (!receiving && value.bank && canCompare) onCompare(value); }}>
+      {!receiving && <PaperBankField variant={fieldVariant} kind="sender" bank={value.sender} buttonRef={senderRef}
+        onClick={() => openPicker('sender', 'sender')} />}
+      <div className="pe-field-group">
+        <BudgetField variant={fieldVariant} amount={value.budget} currency={currency} onAmount={budget => onChange({ ...value, budget })}
+          onCurrency={() => openPicker('field')} error={receiving ? '' : error}
+          amountRef={amountRef} currencyRef={currencyRef} />
+        <QuickAmounts amount={value.budget} currency={currency} variant={fieldVariant}
+          onSelect={budget => onChange({ ...value, budget })} />
+      </div>
+      {receiving ? <LariUnavailable onCurrency={() => openPicker('lari')} buttonRef={lariButtonRef} /> : <>
+        <PaperBankField variant={fieldVariant} kind="recipient" bank={banks?.find(item => item.id === value.bank) ?? value.bank}
+          buttonRef={recipientRef} onClick={() => openPicker('recipient', 'recipient')} />
+        <div className="pe-conditions" data-block="parameters.conditions">
+          <ConditionSwitch label="Перевод ночью или в выходной" checked={conditions.includes('night')}
+            onChange={checked => changeCondition('night', checked)} />
+          <ConditionSwitch label="Есть подписка в банке отправителя" checked={conditions.includes('subscription')}
+            description={subscriptionLimit == null ? undefined : 'Лимит по подписке — ' + money.format(subscriptionLimit) + ' ₽'}
+            onChange={checked => changeCondition('subscription', checked)} />
+        </div>
+      </>}
+    </form>
+  </PaperScreen>{pickerView}</>;
+}

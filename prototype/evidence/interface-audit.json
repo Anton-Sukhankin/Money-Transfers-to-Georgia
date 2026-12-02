@@ -1,0 +1,140 @@
+{
+  "views": [
+    {
+      "name": "Ввод",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Банк из ввода",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Выбор банка · Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Ошибка поля",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Ошибка первого расчёта",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Не удалось получить результат · Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Возврат к форме после ошибки",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Выдача",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Варианты перевода · Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Подробности с открытой подготовкой",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Подробности · Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Редактор параметров",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Параметры сравнения · Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Банк из редактора",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Параметры сравнения · Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Пустая выдача",
+      "width": 320,
+      "scrollWidth": 320,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Варианты перевода · Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Начальный вид в рамке телефона",
+      "width": 253,
+      "scrollWidth": 253,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Сравнение переводов РФ → Грузия"
+    },
+    {
+      "name": "Выдача в рамке телефона",
+      "width": 253,
+      "scrollWidth": 253,
+      "edges": [],
+      "motion": 0,
+      "violations": [],
+      "title": "Варианты перевода · Сравнение переводов РФ → Грузия"
+    }
+  ],
+  "issues": [],
+  "focus": {
+    "bankReturn": {
+      "tag": "BUTTON",
+      "text": "Bank of Georgia"
+    },
+    "invalid": {
+      "tag": "INPUT",
+      "text": ""
+    },
+    "loading": {
+      "tag": "DIV",
+      "text": "Сравниваем варианты…Рассчитываем сумму получения в GEL."
+    },
+    "firstFailureEdit": {
+      "tag": "H1",
+      "text": "Сравнить переводы в Грузию"
+    },
+    "detailReturn": {
+      "tag": "BUTTON",
+      "text": "Подробнее"
+    },
+    "editorBank": {
+      "tag": "H1",
+      "text": "Выбор банка"
+    }
+  },
+  "errors": []
+}
