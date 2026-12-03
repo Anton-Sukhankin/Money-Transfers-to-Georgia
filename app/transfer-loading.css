@@ -23,7 +23,12 @@
 }
 .transfer-loading:focus { outline: 0; }
 
-.app-launch-logo { display: block; max-inline-size: 100%; block-size: auto; }
+.app-launch-logo {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  translate: 0 var(--launch-logo-offset, 0px);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .app-launch-logo {

@@ -544,6 +544,15 @@ try {
   await check('В мобильном превью только устройство и набор данных, параметры сравнения сохраняются', async () => {
     await page.goto(new URL('phone/?device=iphone-14&scenario=route-data&view=fail-first&data=partial', base).href);
     const phone = page.frameLocator('iframe[title="React-прототип"]');
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('#page');
+      const logo = frame?.contentDocument?.querySelector('.app-launch-logo');
+      if (!logo) return false;
+      const { paddingTop, paddingBottom } = getComputedStyle(frame.parentElement);
+      const { top, height } = logo.getBoundingClientRect();
+      const displayCenter = (frame.contentWindow.innerHeight + parseFloat(paddingBottom) - parseFloat(paddingTop)) / 2;
+      return Math.abs(top + height / 2 - displayCenter) < 0.02;
+    });
     await phone.locator('[data-transfer-loading="launch"]').waitFor({ state: 'detached' });
     const phoneButton = name => phone.getByRole('button', { name, exact: true });
     const device = page.getByRole('combobox', { name: 'Устройство' });
