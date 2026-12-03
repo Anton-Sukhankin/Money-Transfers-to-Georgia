@@ -83,7 +83,8 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
     const saved = returnFocus.current[screen];
     delete returnFocus.current[screen];
     const buttons = scope?.querySelectorAll('button') || [];
-    const target = saved && Array.from(buttons).find(button => saved.offer ? button.dataset.offer === saved.offer :
+    const target = saved && Array.from(buttons).find(button => saved.field ? button.dataset.field === saved.field :
+      saved.offer ? button.dataset.offer === saved.offer :
       saved.method ? button.dataset.method === saved.method :
       (button.getAttribute('aria-label') || button.textContent) === saved.name);
     screenScroller(scope).scrollTop = saved?.y ?? 0;
@@ -107,6 +108,9 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
       return;
     }
     if (!parameters.bank) return;
+    const editedBank = fieldTrigger.current?.dataset.field;
+    const bankReturn = (editedBank === 'sender' || editedBank === 'bank') &&
+      { field: editedBank, y: screenScroller(container.current).scrollTop };
     setEditingField(null);
     fieldTrigger.current = null;
     setDraft(parameters);
@@ -129,13 +133,15 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
         const catalog = offersFor(next, options.mode);
         const keepOffer = usdtOrigin === 'offer-detail' && catalog.offers.some(offer => offer.id === offerId);
         if (!keepOffer) setOfferId(null);
-        setScreen(keepOffer ? 'offer-detail' : 'offers');
+        const destination = keepOffer ? 'offer-detail' : 'offers';
+        if (bankReturn) returnFocus.current[destination] = bankReturn;
+        setScreen(destination);
         return;
       }
       setDetailId(null);
       setOfferId(null);
       setUsdtForm('cash');
-      returnFocus.current = {};
+      returnFocus.current = bankReturn ? { results: bankReturn } : {};
       setScreen('results');
     };
     setComparisonCycle(current => current + 1);

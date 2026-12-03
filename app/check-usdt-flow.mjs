@@ -100,6 +100,7 @@ export async function checkUsdtFlow(page, base) {
   await button('Альфа-Банк').click();
   await button(/^Банк в Грузии(?: |$)/).click();
   await button('TBC Bank').click();
+  await phone.getByRole('dialog').waitFor({ state: 'hidden' });
   await phone.getByRole('textbox', { name: 'Сумма перевода' }).fill('350000');
   await button('Сравнить варианты').click();
   const route = phone.locator('.pr-row[data-method="usdt"]');

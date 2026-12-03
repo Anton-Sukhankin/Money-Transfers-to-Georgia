@@ -1,16 +1,17 @@
 .paper-amount-editor {
   position: fixed; inset: var(--editor-top, 0px) 0 auto; margin: 0 auto; border: 0; padding: 0;
-  width: min(100%, 400px); max-width: none; height: var(--editor-height, 100dvh); max-height: none;
-  background: transparent; overflow: visible;
+  width: 100%; max-width: none; height: var(--editor-height, 100dvh); max-height: none;
+  background: transparent; overflow: clip;
 }
 .paper-amount-editor[open] {
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: calc(16px + env(safe-area-inset-top)) var(--paper-screen-inset) calc(16px + env(safe-area-inset-bottom));
 }
-.paper-amount-editor::backdrop { background: #11241b73; }
+.paper-amount-editor::backdrop { background: rgb(17 36 27 / calc(0.45098 * var(--paper-modal-progress))); }
 body:has(.paper-amount-editor[open]) { overflow: hidden; }
 .paper-editor-sheet {
   --paper-pinned-gap: 0;
+  width: 100%; max-width: calc(400px - 2 * var(--paper-screen-inset)); align-self: center;
   display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; max-height: 100%; overflow: hidden;
   border-radius: 20px; padding: 12px 16px 16px; background: white;
 }
@@ -20,18 +21,15 @@ body:has(.paper-amount-editor[open]) { overflow: hidden; }
 .paper-editor-sheet .pe-budget > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .paper-editor-sheet .pe-input-box[data-disabled] { padding-inline: 16px 12px; }
 .paper-editor-sheet .pe-presets[data-layout="entry"] {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
   margin-block-start: 4px;
   padding: 0;
 }
 .paper-editor-sheet .paper-button { min-height: 47px; font-size: .9375rem; }
-.paper-amount-editor[data-picker] {
-  overflow: hidden;
-  background: var(--paper-bg);
-  padding-block: calc(var(--paper-header-top) + env(safe-area-inset-top)) env(safe-area-inset-bottom);
-}
 .paper-editor-picker {
   --paper-pinned-gap: var(--paper-fullscreen-header-gap);
-  display: flex; flex: 1 1 0; flex-direction: column; min-height: 0;
+  position: absolute; inset: 0; z-index: 1; overflow: hidden; background: var(--paper-bg);
+  padding: calc(var(--paper-header-top) + env(safe-area-inset-top)) var(--paper-screen-inset) env(safe-area-inset-bottom);
+  padding-inline: max(var(--paper-screen-inset), calc((100% - 400px) / 2 + var(--paper-screen-inset)));
+  display: flex; flex-direction: column; min-height: 0;
 }
 .paper-editor-picker > .paper-scroll-body { padding-block-end: var(--paper-fullscreen-bottom); }

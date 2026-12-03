@@ -1,28 +1,38 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
-import { validate } from '../../app/model.mjs';
+import { parseBudget, validate } from '../../app/model.mjs';
 import { PaperBack, PaperButton, PaperHeader } from './base.jsx';
 import { BudgetField, CurrencyList, QuickAmounts } from './entry.jsx';
 import { PaperNotice } from './detail.jsx';
 import { ScrollLayout } from './ScrollLayout.jsx';
-import { dismissSheet, enterPage, moveSheet } from './motion.js';
+import { dismissSheet, moveSheet } from './motion.js';
+import { useModalStep } from './useModalStep.js';
+import { useSheetSwipe } from './useSheetSwipe.js';
+import { useDialogBack } from './dialogBack.js';
 import './amount-editor.css';
 
 export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose, sendingOnly = false, receiveTarget = false }) {
   const [draft, setDraft] = useState(budget ?? '');
   const [currency, setCurrency] = useState(initialCurrency);
   const [picking, setPicking] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [error, setError] = useState('');
   const dialog = useRef(null);
   const input = useRef(null);
   const currencyButton = useRef(null);
   const pickerHeading = useRef(null);
+  const continueButton = useRef(null);
   const surface = useRef(null);
-  const openedBefore = useRef(false);
+  const [pickerSurface, popPicker] = useModalStep(picking);
   const closing = useRef(false);
   const focusOnReturn = useRef('amount');
   const currencyDrafts = useRef({});
   const titleId = useId();
   const unavailable = currency === 'GEL' && !receiveTarget;
+  const original = parseBudget(budget) ?? String(budget ?? '').trim();
+  const current = parseBudget(draft) ?? String(draft ?? '').trim();
+  const dirty = currency !== initialCurrency || current !== original;
+  useDialogBack(dialog);
+  useSheetSwipe(surface, back, !picking && !confirmDiscard);
 
   useLayoutEffect(() => {
     const node = dialog.current;
@@ -39,9 +49,11 @@ export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose
       node.style.setProperty('--editor-top', viewport.offsetTop + 'px');
     }
     resize();
+    const entrance = moveSheet(surface.current);
     viewport?.addEventListener('resize', resize);
     viewport?.addEventListener('scroll', resize);
     return () => {
+      entrance.cancel();
       viewport?.removeEventListener('resize', resize);
       viewport?.removeEventListener('scroll', resize);
       node.close();
@@ -50,37 +62,40 @@ export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose
   }, []);
 
   useLayoutEffect(() => {
-    const animation = openedBefore.current
-      ? enterPage(surface.current, picking ? 'forward' : 'back')
-      : moveSheet(surface.current);
-    openedBefore.current = true;
-    return () => animation?.cancel();
-  }, [picking]);
-
-  useLayoutEffect(() => {
-    const target = picking ? pickerHeading : (unavailable || focusOnReturn.current === 'currency') ? currencyButton : input;
+    const target = confirmDiscard ? continueButton : picking ? pickerHeading : (unavailable || focusOnReturn.current === 'currency') ? currencyButton : input;
     target.current?.focus({ preventScroll: true });
-  }, [picking, unavailable]);
+  }, [picking, unavailable, confirmDiscard]);
 
-  function back() {
+  function finish(action = onClose) {
     if (closing.current) return;
-    if (!picking) {
-      closing.current = true;
-      dismissSheet(surface.current, onClose);
-      return;
+    closing.current = true;
+    dismissSheet(surface.current, action);
+  }
+  function back() {
+    if (closing.current) return true;
+    if (picking) {
+      popPicker(() => { focusOnReturn.current = 'currency'; setPicking(false); });
+    } else if (confirmDiscard) {
+      setConfirmDiscard(false);
+    } else if (dirty) {
+      setConfirmDiscard(true);
+    } else {
+      finish();
+      return true;
     }
-    focusOnReturn.current = 'currency';
-    setPicking(false);
+    return false;
   }
   function selectCurrency(code) {
-    if (receiveTarget && code !== currency) {
-      currencyDrafts.current[currency] = draft;
-      setDraft(currencyDrafts.current[code] ?? '');
-      setError('');
-    }
-    focusOnReturn.current = code === 'RUB' || receiveTarget ? 'amount' : 'currency';
-    setCurrency(code);
-    setPicking(false);
+    popPicker(() => {
+      if (receiveTarget && code !== currency) {
+        currencyDrafts.current[currency] = draft;
+        setDraft(currencyDrafts.current[code] ?? '');
+        setError('');
+      }
+      focusOnReturn.current = code === 'RUB' || receiveTarget ? 'amount' : 'currency';
+      setCurrency(code);
+      setPicking(false);
+    });
   }
   function changeDraft(value) {
     setError('');
@@ -88,7 +103,7 @@ export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose
   }
   function apply(event) {
     event.preventDefault();
-    if (closing.current) return;
+    if (closing.current || confirmDiscard) return;
     if (unavailable) { setPicking(true); return; }
     const message = validate({ budget: draft, currency });
     if (message && !sendingOnly) {
@@ -96,7 +111,7 @@ export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose
       input.current?.focus();
       return;
     }
-    if (!message) onApply(draft, currency);
+    if (!message) finish(() => onApply(draft, currency));
   }
 
   return <dialog ref={dialog} className="paper-ui paper-amount-editor" data-picker={picking || undefined}
@@ -106,13 +121,13 @@ export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose
       if (closing.current) { event.preventDefault(); event.stopPropagation(); }
     }}
     onClick={event => { if (!picking && event.target === event.currentTarget) back(); }}>
-    {picking ? <div ref={surface} className="paper-editor-picker">
-      <ScrollLayout header={<PaperHeader title="Выберите валюту" onBack={back} headingRef={pickerHeading} />}>
-        <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} receiveTarget={receiveTarget} inAmountEditor />
-      </ScrollLayout>
-    </div> : <form ref={surface} className="paper-editor-sheet" onSubmit={apply}>
-      <ScrollLayout header={<header><h2 id={titleId}>Изменить сумму</h2><PaperBack close onClick={back} /></header>}>
-        <BudgetField variant="entry" amount={draft} currency={currency} onAmount={changeDraft} onCurrency={() => setPicking(true)}
+    <form ref={surface} className="paper-editor-sheet" onSubmit={apply} inert={picking} aria-hidden={picking || undefined}>
+      <ScrollLayout header={<header><h2 id={titleId}>{confirmDiscard ? 'Сбросить изменения суммы?' : 'Изменить сумму'}</h2>
+        {!confirmDiscard && <PaperBack close onClick={back} />}</header>}>
+        {confirmDiscard ? <>
+          <PaperButton ref={continueButton} onClick={() => setConfirmDiscard(false)}>Продолжить ввод</PaperButton>
+          <PaperButton className="pe-reset" onClick={() => finish()}>Сбросить изменения</PaperButton>
+        </> : <><BudgetField variant="entry" amount={draft} currency={currency} onAmount={changeDraft} onCurrency={() => setPicking(true)}
           error={unavailable ? '' : error} receiveTarget={receiveTarget} amountRef={input} currencyRef={currencyButton} />
         {unavailable
           ? <PaperNotice>Расчёт по сумме получения пока недоступен. Укажите сумму отправки в рублях.</PaperNotice>
@@ -120,8 +135,13 @@ export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose
             onSelect={changeDraft} amountRef={input} />}
         <PaperButton type="submit" disabled={sendingOnly && Boolean(validate({ budget: draft }))}>
           {unavailable ? 'Выбрать валюту' : 'Применить'}
-        </PaperButton>
+        </PaperButton></>}
       </ScrollLayout>
-    </form>}
+    </form>
+    {picking && <div ref={pickerSurface} className="paper-editor-picker">
+      <ScrollLayout header={<PaperHeader title="Выберите валюту" onBack={back} headingRef={pickerHeading} />}>
+        <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} receiveTarget={receiveTarget} inAmountEditor />
+      </ScrollLayout>
+    </div>}
   </dialog>;
 }

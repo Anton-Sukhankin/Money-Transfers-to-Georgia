@@ -322,7 +322,7 @@ try {
             header.querySelector('h1')?.textContent, header.querySelector('p')?.textContent];
         });
         const edit = id === 'paper-entry--edit';
-        assert.deepEqual(layout, [true, edit ? 16 : 24,
+        assert.deepEqual(layout, [true, 16,
           edit ? 'Параметры сравнения' : 'Параметры перевода',
           edit ? 'Измените сумму, банк или условия перевода' : 'Укажите банки и сумму, чтобы сравнить способы перевода в Грузию.'],
           id + ' — шапка и область формы');
@@ -333,12 +333,13 @@ try {
             const form = box('.pe-form'), bounds = screen.getBoundingClientRect();
             const gap = switches.top - fields.bottom;
             const idealTop = bounds.top + (bounds.height - fields.height) / 2;
-            const target = Math.max(form.top, Math.min(idealTop, form.bottom - switches.height - fields.height - 32));
+            const fittedTop = Math.min(idealTop, form.bottom - switches.height - fields.height - 32);
+            const target = Math.max(form.top, fittedTop - 32);
             return [Math.abs(gap - (form.bottom - switches.bottom)), Math.abs(fields.top - target),
               Math.abs(fields.left + fields.right - bounds.left - bounds.right), gap];
           });
           assert.ok(spacing.slice(0, 3).every(delta => delta <= 1) && spacing[3] >= 15.99,
-            id + ' — центр полей и равные промежутки вокруг переключателей: ' + spacing.join(', '));
+            id + ' — подъём полей на 32 px и равные промежутки вокруг переключателей: ' + spacing.join(', '));
           const switchOffsets = await page.locator('.pe-conditions').evaluate(group => {
             const bounds = group.getBoundingClientRect();
             const field = group.closest('form').querySelector('.pe-bank-field button').getBoundingClientRect();
@@ -406,6 +407,10 @@ try {
       const example = id.replace('paper-detail--','');
       if (Object.hasOwn(detailExamples,example) || ['paper-results--found','paper-results--single'].includes(id)) {
         await checkSummaryGap(page, id);
+        const rows = page.locator(Object.hasOwn(detailExamples,example) ? '.pd-action' : '.pr-row');
+        const borders = await rows.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).borderBottom));
+        assert.ok(borders.length > 0, id);
+        for (const border of borders) assert.equal(border, '1px solid rgb(211, 212, 208)', id + ' — нижняя линия строки');
       }
       if (Object.hasOwn(detailExamples,example)) await checkDetails(page,example);
       if (['paper-entry--sender-bank', 'paper-entry--recipient-bank'].includes(id)) {

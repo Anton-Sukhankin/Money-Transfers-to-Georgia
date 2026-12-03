@@ -27,6 +27,7 @@
   --paper-option-column-gap: 8px;
   --paper-option-copy-gap: 4px;
   --paper-option-list-gap: 8px;
+  --paper-list-divider: 1px solid #d3d4d0;
   --paper-ink: #2f4c41;
   --paper-muted: #535953;
   --paper-action: #a4e972;
@@ -45,6 +46,12 @@
   overflow-wrap: anywhere;
 }
 .paper-ui, .paper-ui *, .paper-ui *::before, .paper-ui *::after { box-sizing: border-box; }
+.pr-method-name, .paper-ui.pe-entry-underline .pe-condition-copy {
+  font-size: .9375rem; line-height: 1.25rem; font-weight: 500;
+}
+.pr-row-meta, .paper-ui.pe-entry-underline .pe-description {
+  color: #676d67; font-size: .8125rem; line-height: 1rem; font-weight: 400;
+}
 .paper-ui :where(button, input, select) { font: inherit; color: inherit; }
 .paper-ui :where(button) { cursor: pointer; }
 .paper-ui :where(button:disabled) { cursor: default; }
@@ -57,7 +64,21 @@
   border: 0; margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   box-sizing: border-box; overflow: auto; overflow-x: clip; overscroll-behavior: contain; background: var(--color-paper-screen);
 }
-.paper-picker-dialog::backdrop { background: var(--color-paper-screen); }
+.paper-picker-dialog::backdrop { background: transparent; }
+@property --paper-modal-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+.paper-picker-dialog, .pd-dialog, .paper-editor-sheet {
+  transform: translateY(calc((1 - var(--paper-modal-progress)) * var(--paper-modal-travel, 0px)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-picker-dialog, .pd-dialog, .paper-editor-sheet { transform: none; opacity: var(--paper-modal-progress); }
+}
+/* The pinned header stays above its own scroll area, within its navigation step. */
+.paper-picker-dialog > .pd-pickup-picker, .paper-editor-sheet { isolation: isolate; }
+.paper-map-step { position: absolute; inset: 0; z-index: 1; background: var(--color-paper-screen); padding: inherit; overflow: clip; }
 .paper-picker-dialog:has(> .paper-screen[data-scroll-layout]) { overflow: hidden; }
 body:has(.paper-picker-dialog[open]) { overflow: hidden; }
 .paper-screen { display: flex; flex-direction: column; width: 100%; max-width: 400px; margin-inline: auto; min-height: 100dvh; padding-top: var(--paper-content-top); background: var(--paper-bg); }

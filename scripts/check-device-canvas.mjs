@@ -121,6 +121,7 @@ try {
   await story.getByRole('button', { name: 'Выбрать валюту, сейчас RUB' }).click();
   assert.equal(await story.locator('.pe-picker').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
   await story.getByRole('button', { name: 'Закрыть' }).click();
+  await checkDeviceBackdrop(false);
   await amount.fill('96000');
   const formattedAmount = '96\u00a0000';
   await checkSize(390,800);

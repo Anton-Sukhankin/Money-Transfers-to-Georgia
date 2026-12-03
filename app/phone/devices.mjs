@@ -30,14 +30,16 @@ export function mountDevicePreview(page, onScale) {
 
 // The simulated system bar lives outside the app iframe, beyond its native ::backdrop.
 export function syncDeviceBackdrop(screen) {
-  let observer;
+  let unbind = () => {};
   function bindFrame(frame) {
-    observer?.disconnect();
+    unbind();
     screen.style.removeProperty('--device-modal-shade');
     screen.style.removeProperty('--device-loading-surface');
     screen.style.removeProperty('--device-loading-fade');
     const doc = frame?.contentDocument;
     if (!doc) return;
+    const win = doc.defaultView;
+    let scheduled = 0;
     function sync() {
       const loading = doc.querySelector('[data-transfer-loading]');
       const style = loading && doc.defaultView.getComputedStyle(loading);
@@ -46,17 +48,35 @@ export function syncDeviceBackdrop(screen) {
       else screen.style.removeProperty('--device-loading-fade');
       if (loading && !leaving) screen.style.setProperty('--device-loading-surface', style.backgroundColor);
       else screen.style.removeProperty('--device-loading-surface');
-      // The currency picker is a full-screen page with its own opaque background.
-      const dialogs = doc.querySelectorAll('dialog:modal:not(.currency-page, .paper-picker-dialog, .paper-amount-editor[data-picker])');
+      const dialogs = doc.querySelectorAll('dialog:modal:not(.currency-page, .paper-picker-dialog)');
       const layers = Array.from(dialogs, (dialog, index) => {
-        const color = doc.defaultView.getComputedStyle(dialog, '::backdrop').backgroundColor;
+        const color = win.getComputedStyle(dialog, '::backdrop').backgroundColor;
+        const step = dialog.querySelector('.paper-editor-picker');
+        if (step) {
+          const coveredFrom = Math.min(100, Math.max(0, step.getBoundingClientRect().left / win.innerWidth * 100)) + '%';
+          const uncovered = (1 - Number(win.getComputedStyle(step).opacity)) * 100 + '%';
+          return `linear-gradient(to right, ${color} ${coveredFrom}, color-mix(in srgb, ${color} ${uncovered}, transparent) ${coveredFrom})`;
+        }
         return index === 0 ? color : `linear-gradient(${color}, ${color})`;
       });
       if (layers.length) screen.style.setProperty('--device-modal-shade', layers.reverse().join(', '));
       else screen.style.removeProperty('--device-modal-shade');
+      // Sample the same frame as the iframe, including an interrupted or scrubbed transition.
+      if (!scheduled && dialogs.length && doc.getAnimations().some(animation =>
+        /^paper-(sheet|step)-/.test(animation.id) && ['running', 'paused'].includes(animation.playState))) {
+        scheduled = win.requestAnimationFrame(() => { scheduled = 0; sync(); });
+      }
     }
-    observer = new MutationObserver(sync);
-    observer.observe(doc, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-leaving'] });
+    const observer = new MutationObserver(records => {
+      if (records.some(record => record.attributeName !== 'style' || record.target.matches('dialog'))) sync();
+    });
+    observer.observe(doc, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-leaving', 'data-picker', 'style'] });
+    doc.addEventListener('paper-modal-motion', sync);
+    unbind = () => {
+      observer.disconnect();
+      doc.removeEventListener('paper-modal-motion', sync);
+      win.cancelAnimationFrame(scheduled);
+    };
     sync();
   }
   function onLoad(event) {
@@ -65,7 +85,7 @@ export function syncDeviceBackdrop(screen) {
   screen.addEventListener('load', onLoad, true);
   bindFrame(screen.querySelector('iframe'));
   return () => {
-    observer?.disconnect();
+    unbind();
     screen.removeEventListener('load', onLoad, true);
     screen.style.removeProperty('--device-modal-shade');
     screen.style.removeProperty('--device-loading-surface');

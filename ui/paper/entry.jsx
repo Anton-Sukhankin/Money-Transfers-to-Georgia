@@ -121,7 +121,8 @@ export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', on
     ? (receiving ? gelPresets.slice(0, 3) : startRubPresets)
     : presets;
   const current = Number(String(amount).replace(/\s/g, '').replace(',', '.'));
-  return <div className="pe-presets" data-layout={entry ? 'entry' : undefined} role="group" aria-label="Быстрые суммы">
+  return <div className="pe-presets" data-layout={entry ? 'entry' : undefined}
+    data-wide-labels={visiblePresets.some(value => value >= 100_000) || undefined} role="group" aria-label="Быстрые суммы">
     {visiblePresets.map(preset => {
       const selected = !unavailable && current === preset;
       const formatted = money.format(preset);
@@ -184,15 +185,17 @@ export function PaperBankPicker({ kind = 'recipient', selected, banks = bankFiel
   const visible = banks.filter(bank => bank.label.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru')));
   const field = bankFields[kind];
   useLayoutEffect(() => { if (!modal) headingRef.current?.focus({ preventScroll: true }); }, [modal]);
-  const heading = <PickerTools headingRef={headingRef} title={field.title} description={field.description} onClose={onClose}
-    searchLabel="Поиск по названию" query={query} onQuery={setQuery} />;
-  const content = <PaperScreen className="pe-bank-picker" pinnedHeader={heading} onKeyDown={event => {
-    if (!modal && event.key === 'Escape') { event.stopPropagation(); onClose(); }
-  }}>
-    <BankList kind={kind} banks={visible} selected={selected} onSelect={onConfirm} hideLegend />
-    {visible.length === 0 && <p role="status" className="pe-no-banks">Банк не найден</p>}
-  </PaperScreen>;
-  return modal ? <PickerDialog title={field.title} onClose={onClose}>{content}</PickerDialog> : content;
+  function content(finish) {
+    const heading = <PickerTools headingRef={headingRef} title={field.title} description={field.description}
+      onClose={() => finish(onClose)} searchLabel="Поиск по названию" query={query} onQuery={setQuery} />;
+    return <PaperScreen className="pe-bank-picker" pinnedHeader={heading} onKeyDown={event => {
+      if (!modal && event.key === 'Escape') { event.stopPropagation(); onClose(); }
+    }}>
+      <BankList kind={kind} banks={visible} selected={selected} onSelect={id => finish(() => onConfirm(id))} hideLegend />
+      {visible.length === 0 && <p role="status" className="pe-no-banks">Банк не найден</p>}
+    </PaperScreen>;
+  }
+  return modal ? <PickerDialog title={field.title} onClose={onClose}>{content}</PickerDialog> : content(action => action());
 }
 
 export function ConditionSwitch({ label, description, checked, onChange }) {
@@ -274,7 +277,8 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
       const gap = parseFloat(getComputedStyle(form).rowGap);
       const ideal = (screen.offsetHeight - fields.offsetHeight) / 2 - start - clearance;
       const available = body.clientHeight - clearance - fields.offsetHeight - conditions.offsetHeight - 2 * gap;
-      form.style.paddingTop = Math.max(0, Math.min(ideal, available)) + 'px';
+      // Lift the whole field group from its fitted position, up to the header clearance.
+      form.style.paddingTop = Math.max(0, Math.min(ideal, available) - 32) + 'px';
     }
     alignFields();
     const observer = new ResizeObserver(alignFields);
@@ -328,10 +332,10 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
       onConfirm={id => { onChange({ ...value, [fieldName]: id }); setPicker(null); }} />;
   }
   if (picker === 'currency') pickerView = <PickerDialog title="Выберите валюту" onClose={() => setPicker(null)}>
-    <PaperScreen className="pe-picker"
-      pinnedHeader={<PaperHeader title="Выберите валюту" headingRef={headingRef} close onBack={() => setPicker(null)} />}>
-      <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} receiveTarget={receiveTarget} />
-    </PaperScreen>
+    {finish => <PaperScreen className="pe-picker"
+      pinnedHeader={<PaperHeader title="Выберите валюту" headingRef={headingRef} close onBack={() => finish()} />}>
+      <CurrencyList currency={currency} onSelect={code => finish(() => selectCurrency(code))} sendingOnly={sendingOnly} receiveTarget={receiveTarget} />
+    </PaperScreen>}
   </PickerDialog>;
   const heading = <PaperHeader title={editor ? 'Параметры сравнения' : entryTitle}
       description={editor ? comparisonParametersDescription : entryDescription}

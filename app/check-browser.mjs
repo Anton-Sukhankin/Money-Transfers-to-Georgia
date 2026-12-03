@@ -15,7 +15,11 @@ page.on('pageerror', error => errors.push(error.message));
 const field = page.getByRole('textbox', { name: 'Сумма перевода' });
 const rows = page.locator('.pr-row');
 const button = name => page.getByRole('button', { name, exact: true });
-const choose = bank => page.getByRole('button', { name: bank, exact: true }).click();
+const choose = async bank => {
+  const picker = page.getByRole('dialog');
+  await picker.getByRole('button', { name: bank, exact: true }).click();
+  await picker.waitFor({ state: 'hidden' });
+};
 const entryBank = kind => page.getByRole('button', { name: kind === 'sender' ? /^Банк отправителя(?: |$)/ : /^Банк в Грузии(?: |$)/ });
 const editBank = kind => page.locator('.paper-bank-row[data-field="' + kind + '"]');
 const editAmount = page.getByRole('button', { name: /^Сумма перевода (?:Изменить )?.+ RUB$/ });
@@ -30,11 +34,16 @@ const edit = async () => {
   await editAmount.click();
   await amountDialog.waitFor();
 };
-const apply = () => button('Применить').click();
+const apply = async () => {
+  await button('Применить').click();
+  await amountDialog.waitFor({ state: 'hidden' });
+};
 const back = () => button('Назад').click();
 const closeAmount = async () => {
   await amountDialog.getByRole('button', { name: 'Закрыть', exact: true }).click();
-  await amountDialog.waitFor({ state: 'hidden' });
+  const confirm = page.getByRole('dialog', { name: 'Сбросить изменения суммы?' });
+  await confirm.getByRole('button', { name: 'Сбросить изменения', exact: true }).click();
+  await confirm.waitFor({ state: 'hidden' });
 };
 const focused = element => element.evaluate(node => node === document.activeElement);
 async function checkPickupDirectory(phone) {
@@ -161,6 +170,7 @@ async function checkBudgetFocus() {
   await page.keyboard.press('Enter');
   await page.getByRole('heading', { name: 'Выберите валюту' }).waitFor();
   await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
   assert.ok(await focused(currency));
   await page.keyboard.press('Shift+Tab');
   assert.ok(await focused(field));
@@ -328,6 +338,8 @@ try {
     const senderRow = page.locator('.paper-bank-row[data-field="sender"]');
     await senderRow.press('Enter');
     await page.getByRole('dialog').getByRole('heading').press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.activeElement?.dataset.field === 'sender');
     assert.ok(await focused(senderRow));
     assert.equal(await senderRow.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
     const crown = rows.filter({ hasText: 'Золотая Корона' });
@@ -599,7 +611,7 @@ try {
 
     await phone.getByRole('button', { name: /^Банк в Грузии(?: |$)/ }).click();
     await phone.getByRole('button', { name: 'TBC Bank', exact: true }).click();
-
+    await phone.getByRole('dialog').waitFor({ state: 'hidden' });
     const amountField = phone.getByRole('textbox', { name: 'Сумма перевода' });
     await amountField.fill('150000');
     await amountField.press('Tab');
@@ -696,6 +708,7 @@ try {
     assert.equal(await page.locator('.pe-bank').count(), 1);
     assert.equal(await button('Выбрать').count(), 0);
     await button('Закрыть').click();
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
     assert.equal(await entryBank('sender').innerText(), 'Банк отправителя');
     assert.ok(await focused(entryBank('sender')));
     await entryBank('sender').click();
@@ -715,11 +728,11 @@ try {
     await page.getByRole('button', { name: /50\s000\s₽/ }).click();
     assert.match(await field.inputValue(), /50\s000/);
     await page.getByRole('button', { name: /Выбрать валюту, сейчас RUB/ }).click();
-    await page.getByRole('button', { name: /Получить лари/ }).click();
+    await choose(/Получить лари/);
     assert.ok(await page.getByRole('heading', { name: 'Расчёт в лари пока недоступен' }).isVisible());
     assert.equal(await button('Сравнить варианты').count(), 0);
     await button('Выбрать валюту').click();
-    await page.getByRole('button', { name: /Отправить рубли/ }).click();
+    await choose(/Отправить рубли/);
     assert.match(await field.inputValue(), /50\s000/);
   });
 
@@ -769,6 +782,12 @@ try {
         assert.ok(await focused(action));
       }
       await edit();
+      if (name === 'Золотая Корона') {
+        const chips = amountDialog.getByRole('group', { name: 'Быстрые суммы' }).getByRole('button');
+        const positions = await chips.evaluateAll(buttons => buttons.map(chip => chip.offsetTop));
+        assert.deepEqual(positions.slice(0, 3), Array(3).fill(positions[0]), 'Три чипа помещаются в ряд при 390 px');
+        assert.ok(positions[3] > positions[0], 'Четвёртая сумма начинает следующий ряд');
+      }
       await editorAmount.fill('76543');
       await closeAmount();
       await page.locator('.pd-screen').waitFor();
@@ -871,15 +890,15 @@ try {
     await selectRecipient();
     await field.fill('150000');
     await button('Выбрать валюту, сейчас RUB').click();
-    await button('Получить лари').click();
+    await choose('Получить лари');
     const target = page.getByRole('textbox', { name: 'Сумма к получению' });
     assert.equal(await target.inputValue(), '');
     await target.fill('3000');
     await button('Выбрать валюту, сейчас GEL').click();
-    await button('Отправить рубли').click();
+    await choose('Отправить рубли');
     assert.equal(await field.inputValue(), '150\u00a0000');
     await button('Выбрать валюту, сейчас RUB').click();
-    await button('Получить лари').click();
+    await choose('Получить лари');
     assert.equal(await target.inputValue(), '3\u00a0000');
     await start();
     await rows.first().waitFor();
@@ -898,6 +917,7 @@ try {
     assert.match(await draft.getByRole('textbox', { name: 'Сумма к получению' }).inputValue(), /^3\s000$/);
     await draft.getByRole('textbox', { name: 'Сумма к получению' }).fill('4200');
     await draft.getByRole('button', { name: 'Применить' }).click();
+    await draft.waitFor({ state: 'hidden' });
     await page.getByText(/Нужно отправить ≈/).waitFor();
     assert.match(await page.locator('button[data-field="budget"]').innerText(), /4\s200/);
   });

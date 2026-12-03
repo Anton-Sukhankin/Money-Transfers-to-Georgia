@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { enterPage } from './motion.js';
+import { dismissSheet, moveSheet } from './motion.js';
+import { useDialogBack } from './dialogBack.js';
 import { PaperHeader } from './base.jsx';
 
 export function PickerTools({ title, description, headingRef, onClose, searchLabel, query, onQuery }) {
@@ -15,13 +16,21 @@ export function PickerTools({ title, description, headingRef, onClose, searchLab
   </div>;
 }
 
-export function PickerDialog({ title, onClose, children, trigger }) {
+export function PickerDialog({ title, onClose, onBackStep, children, trigger }) {
   const ref = useRef(null);
+  const leaving = useRef(false);
+  useDialogBack(ref);
+  function finish(action = onClose) {
+    if (leaving.current) return;
+    leaving.current = true;
+    const dialog = ref.current;
+    dismissSheet(dialog, action, 'picker');
+  }
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
     dialog.querySelector('h1')?.focus({ preventScroll: true });
-    const entrance = enterPage(dialog.querySelector('.paper-screen'));
+    const entrance = moveSheet(dialog, false, 'picker');
     return () => {
       entrance?.cancel();
       dialog.close();
@@ -29,7 +38,15 @@ export function PickerDialog({ title, onClose, children, trigger }) {
     };
   }, [trigger]);
   return <dialog ref={ref} className="paper-picker-dialog" aria-label={title}
-    onCancel={event => { event.preventDefault(); onClose(); }}>
-    {children}
+    onClickCapture={event => {
+      if (leaving.current) { event.stopPropagation(); event.preventDefault(); }
+    }}
+    onCancel={event => {
+      event.preventDefault();
+      if (leaving.current) return;
+      if (onBackStep) onBackStep();
+      else finish();
+    }}>
+    {children(finish)}
   </dialog>;
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { checkCoveredStep } from './check-covered-step.mjs';
 
 const browser = await chromium.launch({ channel: 'msedge' });
 const base = process.env.PROTOTYPE_URL || 'http://127.0.0.1:6419';
@@ -163,6 +164,7 @@ try {
     await checkEntryMotion(page, preference);
     await click(page.getByRole('button', { name: /^Банк в Грузии/ }));
     await page.getByRole('button', { name: 'TBC Bank', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
     await click(button('Сравнить варианты'));
     const row = page.locator('.pr-row').last();
     await row.waitFor();
@@ -177,11 +179,12 @@ try {
       const enter = el.getAnimations().find(animation => animation.id === 'paper-sheet-open');
       enter.pause();
       enter.currentTime = enter.effect.getTiming().duration / 2;
-      const visible = Number(getComputedStyle(el).opacity);
+      const key = '--paper-modal-progress';
+      const visible = Number(getComputedStyle(el).getPropertyValue(key));
       el.querySelector('.paper-back').click();
       el.querySelector('.paper-back').click();
       const exit = el.getAnimations().filter(animation => animation.id === 'paper-sheet-close');
-      return { visible, start: Number(exit[0].effect.getKeyframes()[0].opacity), exits: exit.length };
+      return { visible, start: Number(exit[0].effect.getKeyframes()[0][key]), exits: exit.length };
     });
     assert.ok(interrupted.visible > 0 && interrupted.visible < 1);
     assert.ok(Math.abs(interrupted.start - interrupted.visible) < 0.01);
@@ -206,21 +209,32 @@ try {
     assert.equal(await page.evaluate(() => window.samples.length), beforeTyping);
     await click(dialog.getByRole('button', { name: /Выбрать валюту, сейчас RUB/ }));
     await dialog.getByRole('heading', { name: 'Выберите валюту' }).waitFor();
+    await dialog.evaluate(el => Promise.allSettled(el.getAnimations({ subtree: true }).map(a => a.finished)));
+    await checkCoveredStep(page, dialog.locator('.paper-editor-sheet > .paper-pinned-header'));
     await page.keyboard.press('Escape');
+    await dialog.getByRole('heading', { name: 'Изменить сумму' }).waitFor();
     assert.equal(await amount.inputValue(), '75\u00a0555');
     await page.keyboard.press('Escape');
+    await dialog.getByRole('button', { name: 'Продолжить ввод' }).click();
+    assert.equal(await amount.inputValue(), '75\u00a0555');
+    await page.keyboard.press('Escape');
+    await dialog.getByRole('button', { name: 'Сбросить изменения' }).click();
     await dialog.waitFor({ state: 'hidden' });
     assert.match(await page.locator('.paper-budget-value').innerText(), /150\s000/);
     const samples = await page.evaluate(() => window.samples.map(animation => ({
       id: animation.id, duration: animation.effect.getTiming().duration,
       travel: animation.effect.getKeyframes().some(frame => frame.transform != null),
     })));
-    const timings = { 'paper-sheet-open': 350, 'paper-sheet-close': 150, 'paper-page-forward': 220,
-      'paper-page-back': 160, 'paper-page-refresh': 100, 'paper-preset-amount': 150 };
+    const timings = { 'paper-sheet-open': 350, 'paper-sheet-close': 200, 'paper-page-forward': 220,
+      'paper-page-back': 160, 'paper-page-refresh': 100, 'paper-preset-amount': 150, 'paper-picker-open': 350,
+      'paper-picker-close': 200, 'paper-step-forward': 220, 'paper-step-back': 160 };
     assert.deepEqual(new Set(samples.map(sample => sample.id)), new Set(Object.keys(timings)));
     for (const sample of samples) {
       assert.equal(sample.duration, preference === 'reduce' ? 100 : timings[sample.id], sample.id);
-      assert.equal(sample.travel, preference !== 'reduce' && sample.id !== 'paper-page-refresh', sample.id);
+      // Modal geometry and its backdrop interpolate the same registered CSS property.
+      if (!/^paper-(sheet|picker)-/.test(sample.id)) {
+        assert.equal(sample.travel, preference !== 'reduce' && sample.id !== 'paper-page-refresh', sample.id);
+      }
     }
     console.log('PASS', preference, '· 320 px · линия фокуса, чипы, ввод и переходы при 0.1×');
     await page.close();

@@ -30,8 +30,24 @@
 .pd-metric small { font-size: .9375rem; line-height: 1.2; }
 .pd-rating { color: #227543; }
 .pd-actions { margin-top: 16px; }
-.pd-action { display: flex; align-items: center; gap: var(--paper-option-icon-gap); width: 100%; min-height: 80px; text-align: start; padding: var(--paper-option-row-padding) 0; background: transparent; border: 0; color: var(--paper-ink); font-size: .9375rem; line-height: 1.25rem; font-weight: 500; }
-.pd-action + .pd-action { margin-block-start: 1px; }
+.pd-action {
+  display: flex;
+  align-items: center;
+  gap: var(--paper-option-icon-gap);
+  width: 100%;
+  min-height: 80px;
+  text-align: start;
+  padding: var(--paper-option-row-padding) 0;
+  padding-bottom: calc(var(--paper-option-row-padding) - 1px);
+  background: transparent;
+  border: 0;
+  border-bottom: var(--paper-list-divider);
+  border-radius: 0;
+  color: var(--paper-ink);
+  font-size: .9375rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
 .pd-action > svg { margin-inline-start: auto; flex-shrink: 0; color: var(--paper-detail-secondary); }
 .pd-action-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: var(--paper-heading-gap); }
 .pd-action-description { color: #676d67; font-size: .8125rem; line-height: 1rem; font-weight: 400; }
@@ -48,7 +64,7 @@
 .pd-dialog { position: fixed; inset: auto 0 max(16px, env(safe-area-inset-bottom)); margin: 0 auto; overflow: hidden; max-height: calc(100dvh - 32px - env(safe-area-inset-bottom)); width: calc(min(100%, 400px) - 2 * var(--paper-screen-inset)); max-width: none; padding: 20px; background: white; color: var(--paper-ink); border: 1px solid #dce2db; border-radius: 20px; font-family: inherit; }
 .pd-dialog[open] { display: flex; flex-direction: column; }
 .pd-dialog > .paper-scroll-body { display: block; flex: 0 1 auto; }
-.pd-dialog::backdrop { position: fixed; inset: 0; background: #11241b73; }
+.pd-dialog::backdrop { position: fixed; inset: 0; background: rgb(17 36 27 / calc(0.45098 * var(--paper-modal-progress))); }
 body:has(.pd-dialog[open]) { overflow: hidden; }
 .pd-dialog-head { display: flex; align-items: center; gap: 12px; margin: 0; text-align: start; }
 .pd-dialog-head:has(p) { align-items: flex-start; }

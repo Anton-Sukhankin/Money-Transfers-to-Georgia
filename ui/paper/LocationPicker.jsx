@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { PaperHeader, PaperScreen } from './base.jsx';
 import { PickerDialog, PickerTools } from './PickerDialog.jsx';
+import { useModalStep } from './useModalStep.js';
 
 function mapSource(point) {
   const location = point.coordinates?.join(',') || new URL(point.mapUrl).searchParams.get('query');
@@ -11,32 +12,40 @@ function mapSource(point) {
 export function LocationPicker({ title, description, points, renderMark, emptyText, onClose, trigger }) {
   const [query, setQuery] = useState('');
   const [selection, setSelection] = useState(null);
+  const mapHeading = useRef(null);
+  const triggerRow = useRef(null);
+  const [mapSurface, popMap] = useModalStep(Boolean(selection));
   const term = query.trim().toLocaleLowerCase('ru');
   const visible = points.filter(point => (point.name + ' ' + point.address).toLocaleLowerCase('ru').includes(term));
-  const closeMap = () => setSelection(null);
-  const heading = <PickerTools title={title} description={description} onClose={onClose}
-    searchLabel="Поиск по названию или адресу" query={query} onQuery={setQuery} />;
+  const closeMap = () => popMap(() => setSelection(null));
+  useLayoutEffect(() => {
+    if (selection) mapHeading.current.focus({ preventScroll: true });
+    else if (triggerRow.current) triggerRow.current.focus({ preventScroll: true });
+  }, [selection]);
 
-  return <>
-    <PickerDialog title={title} trigger={trigger} onClose={onClose}>
-      <PaperScreen className="pe-bank-picker pd-pickup-picker" pinnedHeader={heading}>
-        <div className="pe-banks">
-          {visible.map(point => <button type="button" key={point.id} className="pe-bank pd-pickup-link"
-            aria-haspopup="dialog" onClick={event => setSelection({ point, trigger: event.currentTarget })}>
-            {renderMark(point)}
-            <span className="pd-pickup-copy"><span>{point.name}</span><small>{point.address}</small></span>
-          </button>)}
-        </div>
-        {visible.length === 0 && <p role="status" className="pe-no-banks">{emptyText}</p>}
-      </PaperScreen>
-    </PickerDialog>
-    {selection && <PickerDialog title={'Карта · ' + selection.point.name} trigger={selection.trigger} onClose={closeMap}>
+  return <PickerDialog title={selection ? 'Карта · ' + selection.name : title} trigger={trigger}
+    onBackStep={selection ? closeMap : undefined} onClose={onClose}>
+    {finish => <><PaperScreen className="pe-bank-picker pd-pickup-picker" inert={Boolean(selection)} aria-hidden={selection ? true : undefined}
+      pinnedHeader={<PickerTools title={title} description={description} onClose={() => finish()}
+        searchLabel="Поиск по названию или адресу" query={query} onQuery={setQuery} />}>
+      <div className="pe-banks">
+        {visible.map(point => <button type="button" key={point.id} data-point={point.id} className="pe-bank pd-pickup-link"
+          onClick={event => {
+            triggerRow.current = event.currentTarget;
+            setSelection(point);
+          }}>
+          {renderMark(point)}
+          <span className="pd-pickup-copy"><span>{point.name}</span><small>{point.address}</small></span>
+        </button>)}
+      </div>
+      {visible.length === 0 && <p role="status" className="pe-no-banks">{emptyText}</p>}
+    </PaperScreen>
+    {selection && <div className="paper-map-step" ref={mapSurface}>
       <PaperScreen className="pd-location-map"
-        pinnedHeader={<PaperHeader title={selection.point.name} description={selection.point.address} onBack={closeMap} />}>
-        <iframe title={'Google Карты · ' + selection.point.name + ' · ' + selection.point.address}
-          src={mapSource(selection.point)} sandbox="allow-scripts allow-same-origin"
-          referrerPolicy="strict-origin-when-cross-origin" />
+        pinnedHeader={<PaperHeader title={selection.name} description={selection.address} headingRef={mapHeading} onBack={closeMap} />}>
+        <iframe title={'Google Карты · ' + selection.name + ' · ' + selection.address}
+          src={mapSource(selection)} sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" />
       </PaperScreen>
-    </PickerDialog>}
-  </>;
+    </div>}</>}
+  </PickerDialog>;
 }

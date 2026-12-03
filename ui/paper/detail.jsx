@@ -1,5 +1,7 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { dismissSheet, moveSheet } from './motion.js';
+import { useSheetSwipe } from './useSheetSwipe.js';
+import { useDialogBack } from './dialogBack.js';
 import { BankMark, BankSummary, MethodMark, PaperBack, PaperHeader, PaperScreen } from './base.jsx';
 import { ScrollLayout } from './ScrollLayout.jsx';
 import { LocationPicker } from './LocationPicker.jsx';
@@ -86,6 +88,8 @@ export function PaperDialog({ title, description, context, contextSize = 'compac
   const node = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
+  useDialogBack(node);
+  useSheetSwipe(node, dismiss);
   useLayoutEffect(() => {
     const dialog = node.current;
     const opener = trigger || document.activeElement;
@@ -98,7 +102,7 @@ export function PaperDialog({ title, description, context, contextSize = 'compac
     };
   }, [trigger]);
 
-  function dismiss() { dismissSheet(node.current, onDismiss); }
+  function dismiss() { dismissSheet(node.current, onDismiss); return true; }
 
   function closeOnBackdrop(event) {
     if (event.target !== event.currentTarget) return;

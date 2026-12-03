@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkCoveredStep } from './check-covered-step.mjs';
 
 export async function checkLocationMap(page, phone, directory, row, coordinates, { escape = false } = {}) {
   const name = await row.locator('.pd-pickup-copy > span').innerText();
@@ -20,10 +21,12 @@ export async function checkLocationMap(page, phone, directory, row, coordinates,
   try {
     await row.click();
     await dialog.getByRole('heading', { name, exact: true }).waitFor();
-    await dialog.getByText(address, { exact: true }).waitFor();
+    assert.equal(await phone.locator('dialog[open]').count(), 1, 'Список и карта используют одно модальное окно');
+    await dialog.locator('.pd-location-map').getByText(address, { exact: true }).waitFor();
     assert.ok(match(new URL(await maps.getAttribute('src'))), 'Запрошена карта с координатами выбранного адреса');
     await maps.contentFrame().getByText('Карта отделения', { exact: true }).waitFor();
     await dialog.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+    if (escape) await checkCoveredStep(page, dialog.locator('.pd-pickup-picker > .paper-pinned-header'));
     assert.ok(await maps.evaluate(el => {
       const rect = el.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0 && rect.left >= -1 && rect.top >= 0
@@ -33,7 +36,7 @@ export async function checkLocationMap(page, phone, directory, row, coordinates,
       const map = el.getBoundingClientRect();
       const shell = el.closest('dialog');
       const dialog = shell.getBoundingClientRect();
-      const header = shell.querySelector('.paper-header').getBoundingClientRect();
+      const header = el.closest('.pd-location-map').querySelector('.paper-header').getBoundingClientRect();
       return [header.top - dialog.top, map.top - header.bottom, map.left - dialog.left,
         dialog.right - map.right, dialog.bottom - map.bottom].map(Math.round);
     });
