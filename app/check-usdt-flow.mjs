@@ -96,7 +96,7 @@ export async function checkUsdtFlow(page, base) {
   const button = name => phone.getByRole('button', { name, exact: typeof name === 'string' });
   await button(/^Банк отправителя(?: |$)/).click();
   await button('Альфа-Банк').click();
-  await button(/^Банк получения в Грузии(?: |$)/).click();
+  await button(/^Банк в Грузии(?: |$)/).click();
   await button('TBC Bank').click();
   await phone.getByRole('textbox', { name: 'Сумма перевода' }).fill('350000');
   await button('Сравнить варианты').click();

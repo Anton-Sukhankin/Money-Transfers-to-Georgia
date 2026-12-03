@@ -40,7 +40,7 @@ try {
   const entry=await sample();
   assert.ok(entry.documentWidth<=entry.width && entry.field>80);
   const button=name=>page.getByRole('button',{name,exact:true});
-  await page.getByRole('button',{name:/^Банк получения в Грузии /}).click();
+  await page.getByRole('button',{name:/^Банк в Грузии(?: |$)/}).click();
   await page.getByRole('button',{name:'TBC Bank',exact:true}).click();
   await button('Сравнить варианты').click();
   await page.getByRole('button',{name:/^Сумма перевода (?:Изменить )?.+ RUB$/}).click();

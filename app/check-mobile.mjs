@@ -20,7 +20,7 @@ try {
   await page.bringToFront(); await page.goto(new URL('?scenario=diagnostic', base).href); await budget.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   const initial = await page.evaluate(()=>({width:innerWidth,height:visualViewport.height}));
-  await page.getByRole('button',{name:/^Банк получения в Грузии /}).click();
+  await page.getByRole('button',{name:/^Банк в Грузии(?: |$)/}).click();
   await page.getByRole('button',{name:'TBC Bank',exact:true}).click();
   await button('Сравнить варианты').click();
   await page.getByRole('button',{name:/^Сумма перевода (?:Изменить )?.+ RUB$/}).click();

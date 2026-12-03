@@ -10,6 +10,7 @@ import geFlag from '../flag-ge.svg';
 import lariArt from '../../app/playgrounds/results/state-art/lari-budget.png';
 import './entry.css';
 
+const startRubPresets = [15000, 30000, 50000];
 const rubPresets = [30000, 100000, 150000, 350000];
 const gelPresets = [500, 1000, 3000, 5000];
 const money = new Intl.NumberFormat('ru-RU');
@@ -24,7 +25,7 @@ const bankFields = {
     description: 'Выберите банк, с которого отправите рубли', banks: senders,
   },
   recipient: {
-    label: 'Банк получения в Грузии', placeholder: 'Выберите банк в Грузии', title: 'Выбор банка в Грузии',
+    label: 'Банк в Грузии', placeholder: 'Выберите банк в Грузии', title: 'Выбор банка в Грузии',
     description: 'Выберите банк для получения лари', banks: illustratedBanks,
   },
 };
@@ -75,17 +76,28 @@ export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', on
   const unavailable = receiving && !receiveTarget;
   const entry = variant === 'entry' && !unavailable;
   const presets = receiving ? gelPresets : rubPresets;
-  const visiblePresets = entry && !extended ? presets.slice(0, 3) : presets;
+  const visiblePresets = entry && !extended
+    ? (receiving ? gelPresets.slice(0, 3) : startRubPresets)
+    : presets;
   const current = Number(String(amount).replace(/\s/g, '').replace(',', '.'));
   return <div className="pe-presets" data-layout={entry ? 'entry' : undefined} role="group" aria-label="Быстрые суммы">
-    {visiblePresets.map(preset =>
-      <button key={preset} type="button" disabled={unavailable} aria-pressed={!unavailable && current === preset}
-        onClick={() => {
-          if (current !== preset) animatePresetAmount(amountRef?.current);
-          onSelect(money.format(preset));
+    {visiblePresets.map(preset => {
+      const selected = !unavailable && current === preset;
+      const formatted = money.format(preset);
+      return <button key={preset} type="button" disabled={unavailable} aria-pressed={selected}
+        onClick={event => {
+          const input = amountRef?.current;
+          if (selected) {
+            stopPresetAmountMotion(input);
+            if (input?.matches(':focus')) event.currentTarget.focus({ preventScroll: true });
+          } else {
+            animatePresetAmount(input);
+          }
+          onSelect(selected ? '' : formatted);
         }}>
-        {money.format(preset)} {receiving ? '₾' : '₽'}
-      </button>)}
+        {formatted} {receiving ? '₾' : '₽'}
+      </button>;
+    })}
   </div>;
 }
 

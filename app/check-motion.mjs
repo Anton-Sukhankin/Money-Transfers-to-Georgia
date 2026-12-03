@@ -41,7 +41,7 @@ async function checkEntryMotion(page, preference) {
 
   const chips = page.getByRole('group', { name: 'Быстрые суммы' });
   const first = chips.getByRole('button', { name: /^30\s000/ });
-  const second = chips.getByRole('button', { name: /^100\s000/ });
+  const second = chips.getByRole('button', { name: /^50\s000/ });
   await click(first);
   assert.match(await field.inputValue(), /^30\s000$/);
   assert.equal(await first.getAttribute('aria-pressed'), 'true');
@@ -54,13 +54,30 @@ async function checkEntryMotion(page, preference) {
   assert.equal(colorDuration, 150);
 
   await click(second);
-  assert.match(await field.inputValue(), /^100\s000$/);
+  assert.match(await field.inputValue(), /^50\s000$/);
   assert.equal(await first.getAttribute('aria-pressed'), 'false');
   assert.equal(await second.getAttribute('aria-pressed'), 'true');
   const activePresets = () => field.evaluate(input => input.getAnimations().filter(item => item.id === 'paper-preset-amount').length);
   assert.equal(await activePresets(), 1);
+  await field.focus();
   await click(second);
+  assert.equal(await field.inputValue(), '');
+  assert.equal(await second.getAttribute('aria-pressed'), 'false');
+  assert.ok(await second.evaluate(button => button === document.activeElement));
+  assert.equal(await activePresets(), 0);
   assert.equal(await page.evaluate(() => window.samples.filter(item => item.id === 'paper-preset-amount').length), 2);
+  const placeholder = await field.evaluate(async input => {
+    const label = input.labels[0];
+    await Promise.all(label.getAnimations().map(animation => animation.finished));
+    const style = getComputedStyle(label);
+    const center = node => { const box = node.getBoundingClientRect(); return box.top + box.height / 2; };
+    return [style.fontSize, style.fontWeight, style.lineHeight, style.fontFamily === getComputedStyle(input).fontFamily,
+      new DOMMatrix(style.transform).a, center(label) - center(input),
+      label.getBoundingClientRect().left - input.getBoundingClientRect().left];
+  });
+  assert.deepEqual(placeholder, ['15px', '400', '22px', true, 1, 0, 0]);
+  await click(second);
+  assert.match(await field.inputValue(), /^50\s000$/);
   await field.fill('150000');
   assert.equal(await field.inputValue(), '150000');
   assert.equal(await activePresets(), 0);
@@ -88,7 +105,7 @@ try {
     await page.getByRole('heading', { name: 'Переводы в Грузию' }).waitFor();
     assert.equal(await page.evaluate(() => window.samples.length), 0);
     await checkEntryMotion(page, preference);
-    await click(page.getByRole('button', { name: /^Банк получения в Грузии/ }));
+    await click(page.getByRole('button', { name: /^Банк в Грузии/ }));
     await page.getByRole('button', { name: 'TBC Bank', exact: true }).click();
     await click(button('Сравнить варианты'));
     const row = page.locator('.pr-row').last();

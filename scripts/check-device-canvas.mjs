@@ -138,7 +138,7 @@ try {
   await device('iPhone 14');
   await checkSize(390,800);
   await amount.fill('150000');
-  for (const [field, choice] of [[/Банк отправителя/, 'Альфа-Банк'], [/Банк получения в Грузии/, 'TBC Bank']]) {
+  for (const [field, choice] of [[/Банк отправителя/, 'Альфа-Банк'], [/Банк в Грузии/, 'TBC Bank']]) {
     await story.getByRole('button', {name:field}).click();
     await story.getByRole('button', {name:choice}).click();
   }

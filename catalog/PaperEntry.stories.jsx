@@ -50,7 +50,7 @@ function BudgetDemo() {
   </div></PaperScreen>;
 }
 export const Budget = { name: 'Поле бюджета и кнопка валюты', render: () => <BudgetDemo /> };
-export const Presets = { name: 'Быстрые суммы меняют поле', render: () => <BudgetDemo /> };
+export const Presets = { name: 'Выбор и сброс быстрой суммы', render: () => <BudgetDemo /> };
 
 function BanksDemo() {
   const [selected, select] = useState(null);
@@ -69,7 +69,7 @@ function bankPickerStory(name, label, initial) {
   };
 }
 export const SenderBank = bankPickerStory('Российские банки', /^Банк отправителя/, sample);
-export const RecipientBank = bankPickerStory('Банки Грузии', /^Банк получения в Грузии/, sample);
+export const RecipientBank = bankPickerStory('Банки Грузии', /^Банк в Грузии/, sample);
 
 function SwitchDemo({ description }) {
   const [checked, setChecked] = useState(false);

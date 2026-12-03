@@ -16,7 +16,7 @@ const field = page.getByRole('textbox', { name: 'Сумма перевода' })
 const rows = page.locator('.pr-row');
 const button = name => page.getByRole('button', { name, exact: true });
 const choose = bank => page.getByRole('button', { name: bank, exact: true }).click();
-const entryBank = kind => page.getByRole('button', { name: kind === 'sender' ? /^Банк отправителя(?: |$)/ : /^Банк получения в Грузии(?: |$)/ });
+const entryBank = kind => page.getByRole('button', { name: kind === 'sender' ? /^Банк отправителя(?: |$)/ : /^Банк в Грузии(?: |$)/ });
 const editBank = kind => page.locator('.paper-bank-row[data-field="' + kind + '"]');
 const editAmount = page.getByRole('button', { name: /^Сумма перевода (?:Изменить )?.+ RUB$/ });
 const amountDialog = page.getByRole('dialog', { name: 'Изменить сумму' });
@@ -177,12 +177,12 @@ try {
   await check('Эталонный путь от пустой формы до получения', async () => {
     await page.goto(base);
     assert.equal(await entryBank('sender').innerText(), 'Банк отправителя');
-    assert.equal(await entryBank('recipient').innerText(), 'Банк получения в Грузии');
+    assert.equal(await entryBank('recipient').innerText(), 'Банк в Грузии');
     assert.equal(await field.inputValue(), '');
     assert.equal(await field.getAttribute('placeholder'), 'Сумма перевода');
     const presets = page.getByRole('group', { name: 'Быстрые суммы' }).getByRole('button');
     assert.deepEqual((await presets.allTextContents()).map(value => value.replace(/\s/g, '')),
-      ['30000₽', '100000₽', '150000₽']);
+      ['15000₽', '30000₽', '50000₽']);
     assert.equal(await page.locator('.pe-presets [aria-pressed="true"]').count(), 0);
     assert.ok(await button('Сравнить варианты').isDisabled());
     await field.click();
@@ -195,9 +195,10 @@ try {
     assert.ok(await amountLabelScale() < 0.9);
     await field.press('Tab');
     assert.equal(await amountLabelScale(), 1);
-    await page.getByRole('button', { name: /100\s000\s₽/ }).click();
+    const preset = page.getByRole('button', { name: /50\s000\s₽/ });
+    await preset.click();
     assert.ok(await amountLabelScale() < 0.9);
-    assert.match(await field.inputValue(), /^100\s000$/);
+    assert.match(await field.inputValue(), /^50\s000$/);
     assert.equal(await field.evaluate(input => getComputedStyle(input).fontWeight), '500');
     assert.equal(await page.locator('.pe-presets [aria-pressed="true"]').count(), 1);
     assert.ok(await button('Сравнить варианты').isDisabled());
@@ -207,13 +208,48 @@ try {
     assert.ok(await button('Сравнить варианты').isDisabled());
     await selectRecipient();
     for (const bank of ['sender', 'recipient']) {
-      const separation = await entryBank(bank).evaluate(async control => {
+      const { alignment, labelClearance, labelOffset } = await entryBank(bank).evaluate(async control => {
         const label = control.querySelector('.pe-float-label');
         await Promise.all(label.getAnimations().map(animation => animation.finished));
-        return control.querySelector('.pe-bank-choice').getBoundingClientRect().top - label.getBoundingClientRect().bottom;
+        const choice = control.querySelector('.pe-bank-choice').getBoundingClientRect();
+        const logo = control.querySelector('.paper-bank-mark').getBoundingClientRect();
+        const arrow = control.querySelector('.pe-field-chevron').getBoundingClientRect();
+        const center = rect => rect.top + rect.height / 2;
+        const labelBounds = label.getBoundingClientRect();
+        const controlBounds = control.getBoundingClientRect();
+        const ruleTop = controlBounds.bottom - parseFloat(getComputedStyle(control, '::after').blockSize);
+        return {
+          alignment: [center(choice) - center(arrow), center(logo) - center(choice),
+            choice.top - labelBounds.bottom, ruleTop - choice.bottom],
+          labelClearance: labelBounds.top - control.closest('.paper-scroll-body').getBoundingClientRect().top,
+          labelOffset: labelBounds.left - logo.left,
+        };
       });
-      assert.ok(separation >= 9, 'Подпись должна находиться над выбранным банком с дополнительным отступом 5 px');
+      assert.deepEqual(alignment, [0, 0, 16, 16], 'Банк и шеврон на общей оси, зазоры вокруг значения равны');
+      assert.ok(labelClearance >= 0, 'Подпись выбранного банка целиком видна под шапкой');
+      assert.equal(labelOffset, 0, 'Поднятая подпись банка по левому краю логотипа');
     }
+    const amountAlignment = await field.evaluate(input => {
+      const box = input.parentElement;
+      const value = input.getBoundingClientRect();
+      const code = box.querySelector('.pe-currency-code').getBoundingClientRect();
+      const label = input.labels[0].getBoundingClientRect();
+      const style = getComputedStyle(input);
+      const center = rect => rect.top + rect.height / 2;
+      const halfLine = parseFloat(style.lineHeight) / 2;
+      const boxBounds = box.getBoundingClientRect();
+      const ruleTop = boxBounds.bottom - parseFloat(getComputedStyle(box, '::after').blockSize);
+      return [center(value) - center(code), style.paddingBlockStart, center(value) - halfLine - label.bottom,
+        ruleTop - center(value) - halfLine, label.left - value.left];
+    });
+    assert.deepEqual(amountAlignment, [0, '0px', 12, 12, 0], 'Сумма выровнена с кодом валюты, зазоры вокруг суммы равны');
+    assert.ok(await button('Сравнить варианты').isEnabled());
+    await preset.click();
+    assert.equal(await field.inputValue(), '');
+    assert.equal(await preset.getAttribute('aria-pressed'), 'false');
+    assert.equal(await amountLabelScale(), 1);
+    assert.ok(await button('Сравнить варианты').isDisabled());
+    await preset.press('Space');
     assert.ok(await button('Сравнить варианты').isEnabled());
     await button('Выбрать валюту, сейчас RUB').click();
     assert.ok(await button('Получить лари').isVisible());
@@ -299,6 +335,16 @@ try {
       const compare = footer.getByRole('button', { name: 'Сравнить варианты' });
       const reset = footer.getByRole('button', { name: 'Сбросить' });
       assert.ok(await reset.isDisabled());
+      const placeholderPositions = () => page.locator('.pe-entry-underline .pe-float-label').evaluateAll(async labels => {
+        await Promise.all(labels.flatMap(label => label.getAnimations().map(animation => animation.finished)));
+        return labels.map(label => {
+          const bounds = label.getBoundingClientRect();
+          const control = label.closest('button, .pe-input-box').getBoundingClientRect();
+          return [bounds.left - control.left, bounds.top - control.top];
+        });
+      });
+      const initialPositions = await placeholderPositions();
+      assert.deepEqual(initialPositions.map(([inset]) => inset), [16, 16, 16]);
       const night = page.getByRole('switch', { name: 'Перевод ночью или в выходной' });
       const subscription = page.getByRole('switch', { name: 'Есть подписка в банке отправителя' });
       await night.check();
@@ -307,7 +353,7 @@ try {
       await entryBank('sender').click();
       await choose('Альфа-Банк');
       await selectRecipient();
-      await page.getByRole('button', { name: /^150\s000/ }).click();
+      await page.getByRole('button', { name: /^15\s000/ }).click();
       await subscription.check();
       await compare.focus();
       await page.keyboard.press('Tab');
@@ -329,7 +375,8 @@ try {
       await page.keyboard.press('Space');
       assert.equal(await field.inputValue(), '');
       assert.equal(await entryBank('sender').innerText(), 'Банк отправителя');
-      assert.equal(await entryBank('recipient').innerText(), 'Банк получения в Грузии');
+      assert.equal(await entryBank('recipient').innerText(), 'Банк в Грузии');
+      assert.deepEqual(await placeholderPositions(), initialPositions, 'Сброс возвращает подписи в положение плейсхолдеров');
       assert.ok(await focused(entryBank('sender')));
       assert.equal(await page.locator('[data-screen-scroll]').evaluate(node => node.scrollTop), 0);
       assert.equal(await page.locator('.pe-presets [aria-pressed="true"]').count(), 0);
@@ -464,10 +511,12 @@ try {
     await phone.getByRole('button', { name: /^Банк отправителя(?: |$)/ }).click();
     await phone.getByRole('button', { name: 'Альфа-Банк', exact: true }).click();
 
-    await phone.getByRole('button', { name: /^Банк получения в Грузии(?: |$)/ }).click();
+    await phone.getByRole('button', { name: /^Банк в Грузии(?: |$)/ }).click();
     await phone.getByRole('button', { name: 'TBC Bank', exact: true }).click();
 
-    await phone.getByRole('button', { name: /^150\s000/ }).click();
+    const amountField = phone.getByRole('textbox', { name: 'Сумма перевода' });
+    await amountField.fill('150000');
+    await amountField.press('Tab');
     await checkRestingLines();
     await phoneButton('Сравнить варианты').click();
     const crown = rows.filter({ hasText: 'Золотая Корона' });
@@ -577,15 +626,15 @@ try {
     assert.equal(await field.getAttribute('aria-invalid'), 'true');
     assert.ok(await focused(field));
     assert.equal(await page.locator('.pe-input-box').evaluate(node => getComputedStyle(node, '::after').backgroundColor), 'rgb(146, 47, 51)');
-    await page.getByRole('button', { name: /100\s000\s₽/ }).click();
-    assert.match(await field.inputValue(), /100\s000/);
+    await page.getByRole('button', { name: /50\s000\s₽/ }).click();
+    assert.match(await field.inputValue(), /50\s000/);
     await page.getByRole('button', { name: /Выбрать валюту, сейчас RUB/ }).click();
     await page.getByRole('button', { name: /Получить лари/ }).click();
     assert.ok(await page.getByRole('heading', { name: 'Расчёт в лари пока недоступен' }).isVisible());
     assert.equal(await button('Сравнить варианты').count(), 0);
     await button('Выбрать валюту').click();
     await page.getByRole('button', { name: /Отправить рубли/ }).click();
-    assert.match(await field.inputValue(), /100\s000/);
+    assert.match(await field.inputValue(), /50\s000/);
   });
 
   await check('Пять способов, порядок, согласованный итог, четыре состояния футера и возврат фокуса', async () => {
