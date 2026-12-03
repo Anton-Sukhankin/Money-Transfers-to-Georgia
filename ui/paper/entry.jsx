@@ -4,7 +4,7 @@ import { PickerDialog, PickerTools } from './PickerDialog.jsx';
 import { animatePresetAmount, stopPresetAmountMotion } from './motion.js';
 import { banks as supportedBanks } from '../../shared/banks.mjs';
 import { senders } from '../../app/playgrounds/results-variants/banks.mjs';
-import { comparisonParametersDescription } from '../../shared/comparison-copy.mjs';
+import { comparisonParametersDescription, entryDescription, entryTitle } from '../../shared/comparison-copy.mjs';
 import { screenScroller } from '../../shared/screen-scroll.mjs';
 import geFlag from '../flag-ge.svg';
 import lariArt from '../../app/playgrounds/results/state-art/lari-budget.png';
@@ -14,6 +14,8 @@ const startRubPresets = [15000, 30000, 50000];
 const rubPresets = [30000, 100000, 150000, 350000];
 const gelPresets = [500, 1000, 3000, 5000];
 const money = new Intl.NumberFormat('ru-RU');
+const amountGroupSpaces = /[ \u00a0\u202f]/g;
+const amountGroupSpace = '\u00a0';
 const illustratedBanks = [
   ...supportedBanks.filter(bank => bank.id === 'tbc'),
   ...supportedBanks.filter(bank => bank.id !== 'tbc'),
@@ -36,6 +38,34 @@ function FieldChevron() {
   </svg>;
 }
 
+function groupTypedAmount(value) {
+  const parts = /^(\d[\d \u00a0\u202f]*)([,.]\d*)?$/.exec(value);
+  if (!parts) return value;
+  const digits = parts[1].replace(amountGroupSpaces, '');
+  return digits.replace(/\B(?=(?:\d{3})+$)/g, amountGroupSpace) + (parts[2] ?? '');
+}
+
+function amountCaret(value, formatted, position) {
+  const characters = value.slice(0, position).replace(amountGroupSpaces, '').length;
+  let offset = 0;
+  for (let count = 0; count < characters && offset < formatted.length; offset++) {
+    if (formatted[offset] !== amountGroupSpace) count++;
+  }
+  return offset;
+}
+
+function skipAmountGroupSpace(event) {
+  if (event.key !== 'Backspace' && event.key !== 'Delete') return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return;
+  const input = event.currentTarget;
+  const { value, selectionStart, selectionEnd } = input;
+  if (selectionStart !== selectionEnd) return;
+  const backward = event.key === 'Backspace';
+  if (value[backward ? selectionStart - 1 : selectionStart] !== amountGroupSpace) return;
+  const afterSpace = selectionStart + (backward ? -1 : 1);
+  input.setSelectionRange(afterSpace, afterSpace);
+}
+
 export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, error, amountRef, currencyRef, variant, receiveTarget = false }) {
   const fieldId = useId();
   const receiving = currency === 'GEL';
@@ -50,9 +80,20 @@ export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, er
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.querySelector('input').focus(); }}>
       {floatingLabel && <label htmlFor={fieldId} className="pe-float-label">{label}</label>}
       <input ref={amountRef} id={fieldId} type="text" inputMode="decimal" autoComplete="off"
-        value={unavailable ? '' : amount ?? ''} onChange={event => {
-          stopPresetAmountMotion(event.currentTarget);
-          onAmount(event.currentTarget.value);
+        value={unavailable ? '' : amount ?? ''} onKeyDown={skipAmountGroupSpace} onChange={event => {
+          const input = event.currentTarget;
+          const { value, selectionStart, selectionEnd, selectionDirection } = input;
+          stopPresetAmountMotion(input);
+          const formatted = event.nativeEvent.isComposing ? value : groupTypedAmount(value);
+          if (formatted !== value) {
+            const start = amountCaret(value, formatted, selectionStart);
+            const end = amountCaret(value, formatted, selectionEnd);
+            const forward = event.nativeEvent.inputType === 'deleteContentForward';
+            const skipSpace = forward && start === end && formatted[end] === amountGroupSpace;
+            input.value = formatted;
+            input.setSelectionRange(start + Number(skipSpace), end + Number(skipSpace), selectionDirection);
+          }
+          onAmount(formatted);
         }}
         disabled={unavailable} placeholder={placeholder} aria-invalid={!!error || undefined}
         aria-describedby={[fieldId + '-currency', error && fieldId + '-error'].filter(Boolean).join(' ')} />
@@ -216,6 +257,30 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
   const currency = value.currency ?? 'RUB';
   const unavailable = currency === 'GEL' && !receiveTarget;
   const entry = !editor && !unavailable;
+  const formRef = useRef(null);
+  useLayoutEffect(() => {
+    if (!entry) return;
+    const form = formRef.current;
+    const body = form.parentElement;
+    const screen = body.closest('.paper-screen');
+    const fields = form.querySelector('.pe-entry-fields');
+    const conditions = form.querySelector('.pe-conditions');
+    function alignFields() {
+      const screenBox = screen.getBoundingClientRect();
+      if (!screenBox.height || !screen.offsetHeight) return;
+      const scale = screenBox.height / screen.offsetHeight;
+      const start = (body.getBoundingClientRect().top - screenBox.top) / scale;
+      const clearance = parseFloat(getComputedStyle(body).paddingTop);
+      const gap = parseFloat(getComputedStyle(form).rowGap);
+      const ideal = (screen.offsetHeight - fields.offsetHeight) / 2 - start - clearance;
+      const available = body.clientHeight - clearance - fields.offsetHeight - conditions.offsetHeight - 2 * gap;
+      form.style.paddingTop = Math.max(0, Math.min(ideal, available)) + 'px';
+    }
+    alignFields();
+    const observer = new ResizeObserver(alignFields);
+    for (const element of [screen, body, fields, conditions]) observer.observe(element);
+    return () => { observer.disconnect(); form.style.removeProperty('padding-top'); };
+  }, [entry]);
   const fieldVariant = entry ? 'entry' : 'compact';
   const conditions = value.conditions ?? [];
   const canReset = Boolean(value.sender || value.bank || (value.budget ?? '') !== '' || conditions.length || error);
@@ -268,18 +333,15 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
       <CurrencyList currency={currency} onSelect={selectCurrency} sendingOnly={sendingOnly} receiveTarget={receiveTarget} />
     </PaperScreen>
   </PickerDialog>;
-  const heading = <PaperHeader title={editor ? 'Параметры сравнения' : 'Переводы в Грузию'}
-      description={editor ? comparisonParametersDescription : 'Сравнение переводов в Грузию'}
+  const heading = <PaperHeader title={editor ? 'Параметры сравнения' : entryTitle}
+      description={editor ? comparisonParametersDescription : entryDescription}
       close={editor} onBack={editor ? onBack : undefined} />;
   const footer = !unavailable && <footer className="pe-footer">
     <PaperButton type="submit" form={formId} disabled={!value.bank || !canCompare}>{editor ? 'Применить' : 'Сравнить варианты'}</PaperButton>
     {entry && <PaperButton className="pe-reset" data-block="parameters.reset" disabled={!canReset}
       onClick={resetParameters}>Сбросить</PaperButton>}
   </footer>;
-  return <><PaperScreen className={'pe-entry' + (editor ? ' pe-editor' : entry ? ' pe-entry-underline' : '')}
-    footer={footer} pinnedHeader={heading}>
-    <form id={formId} className={editor ? 'pe-form' : 'pe-form pe-primary-fields'}
-      onSubmit={event => { event.preventDefault(); if (!unavailable && value.bank && canCompare) onCompare(value); }}>
+  const fields = <>
       {!unavailable && <PaperBankField variant={fieldVariant} kind="sender" bank={value.sender} buttonRef={senderRef}
         onClick={() => openPicker('sender', 'sender')} />}
       <div className="pe-field-group">
@@ -289,9 +351,15 @@ export function PaperEntry({ value, onChange, onCompare, onBack, error = '', edi
         <QuickAmounts amount={value.budget} currency={currency} variant={fieldVariant} amountRef={amountRef} receiveTarget={receiveTarget}
           onSelect={budget => onChange({ ...value, budget })} />
       </div>
+      {!unavailable && <PaperBankField variant={fieldVariant} kind="recipient" bank={banks?.find(item => item.id === value.bank) ?? value.bank}
+        buttonRef={recipientRef} onClick={() => openPicker('recipient', 'recipient')} />}
+  </>;
+  return <><PaperScreen className={'pe-entry' + (editor ? ' pe-editor' : entry ? ' pe-entry-underline' : '')}
+    footer={footer} pinnedHeader={heading}>
+    <form id={formId} ref={formRef} className={editor ? 'pe-form' : 'pe-form pe-primary-fields'}
+      onSubmit={event => { event.preventDefault(); if (!unavailable && value.bank && canCompare) onCompare(value); }}>
+      {entry ? <div className="pe-entry-fields">{fields}</div> : fields}
       {unavailable ? <LariUnavailable onCurrency={() => openPicker('lari')} buttonRef={lariButtonRef} /> : <>
-        <PaperBankField variant={fieldVariant} kind="recipient" bank={banks?.find(item => item.id === value.bank) ?? value.bank}
-          buttonRef={recipientRef} onClick={() => openPicker('recipient', 'recipient')} />
         <div className="pe-conditions" data-block="parameters.conditions">
           <ConditionSwitch label="Перевод ночью или в выходной" checked={conditions.includes('night')}
             onChange={checked => changeCondition('night', checked)} />

@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
   <meta name="theme-color" content="#ffffff" />
   <title>Сравнение переводов РФ → Грузия</title>
+  <link rel="stylesheet" href="./transfer-loading.css" />
 </head>
-<body><main id="root"></main><script type="module" src="./main.jsx"></script></body>
+<body>
+  <div class="transfer-loading" data-transfer-loading="launch" role="status" aria-label="Запускаем приложение">
+    <img class="app-launch-logo" src="./launch-wordmark.svg" width="140" height="36" alt="" fetchpriority="high" />
+  </div>
+  <main id="root" inert></main>
+  <script type="module" src="./bootstrap.mjs"></script>
+</body>
 </html>

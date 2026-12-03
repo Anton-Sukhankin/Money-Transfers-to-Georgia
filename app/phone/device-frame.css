@@ -9,10 +9,13 @@
   transform: translate(-50%, -50%) scale(var(--scale, .7));
 }
 .phone-stage .device > [aria-hidden] { pointer-events: none; }
+.phone-stage .device :is(.device-screen, .phone-status) {
+  transition: background-color var(--device-loading-fade, 0s);
+}
 .phone-stage .device .device-screen {
   isolation: isolate;
   overflow: clip;
-  background: var(--color-paper-screen);
+  background: var(--device-loading-surface, var(--color-paper-screen));
   border: 0;
   padding: var(--inset-top, 0px) 0 var(--inset-bottom, 0px);
 }
@@ -27,7 +30,7 @@
   padding: 0 16px;
   align-items: center;
   justify-content: space-between;
-  background: var(--color-paper-screen);
+  background: var(--device-loading-surface, var(--color-paper-screen));
   color: #202028;
   font: 500 14px/20px Arial, sans-serif;
   pointer-events: none;

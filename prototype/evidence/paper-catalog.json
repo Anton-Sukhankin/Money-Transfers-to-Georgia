@@ -130,11 +130,11 @@
       "story": "paper-detail--crown",
       "selector": ".paper-summary-amount",
       "paper": [
-        384,
+        368,
         96
       ],
       "browser": [
-        384,
+        368,
         96
       ]
     },
@@ -142,11 +142,11 @@
       "story": "paper-detail--crown",
       "selector": ".pd-action",
       "paper": [
-        384,
+        368,
         80
       ],
       "browser": [
-        384,
+        368,
         80
       ]
     },
@@ -154,11 +154,11 @@
       "story": "paper-detail--crown",
       "selector": ".pd-amount",
       "paper": [
-        384,
+        368,
         220
       ],
       "browser": [
-        384,
+        368,
         219.3125
       ]
     },
@@ -166,11 +166,11 @@
       "story": "paper-detail--crown",
       "selector": "[data-stage=\"sender\"]",
       "paper": [
-        384,
+        368,
         167
       ],
       "browser": [
-        384,
+        368,
         168
       ]
     },
@@ -178,11 +178,11 @@
       "story": "paper-entry--parameters",
       "selector": ".pe-bank-field button",
       "paper": [
-        384,
+        368,
         70
       ],
       "browser": [
-        384,
+        368,
         70
       ]
     },
@@ -190,11 +190,11 @@
       "story": "paper-entry--parameters",
       "selector": ".pe-footer button[type=\"submit\"]",
       "paper": [
-        384,
+        368,
         47
       ],
       "browser": [
-        384,
+        368,
         47
       ]
     },
@@ -202,11 +202,11 @@
       "story": "paper-entry--parameters",
       "selector": ".pe-input-box",
       "paper": [
-        384,
+        368,
         70
       ],
       "browser": [
-        384,
+        368,
         70
       ]
     },
@@ -214,11 +214,11 @@
       "story": "paper-entry--parameters",
       "selector": ".pe-reset",
       "paper": [
-        384,
+        368,
         47
       ],
       "browser": [
-        384,
+        368,
         47
       ]
     },
@@ -250,11 +250,11 @@
       "story": "paper-results--found",
       "selector": "[data-stage=\"bank\"]",
       "paper": [
-        384,
+        368,
         68
       ],
       "browser": [
-        384,
+        368,
         68
       ]
     },
@@ -262,11 +262,11 @@
       "story": "paper-results--found",
       "selector": "[data-stage=\"sender\"]",
       "paper": [
-        384,
+        368,
         167
       ],
       "browser": [
-        384,
+        368,
         168
       ]
     }

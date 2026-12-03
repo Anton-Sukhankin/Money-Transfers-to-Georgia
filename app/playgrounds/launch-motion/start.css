@@ -16,7 +16,7 @@
   opacity: calc(.25 + var(--i) * .065);
 }
 .dots, .bars { display: flex; align-items: center; justify-content: center; }
-.phone:has(.dots) { background: #78CF6C; }
+.phone:has(.dots) { background: #fff; color: #78cf6c; }
 .dots { gap: 5px; height: 18px; }
 .dots i { width: 8px; aspect-ratio: 1; border-radius: 50%; }
 .bars { gap: 7px; height: var(--size); }

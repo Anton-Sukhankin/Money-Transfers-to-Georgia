@@ -20,7 +20,7 @@ body:has(.paper-amount-editor[open]) { overflow: hidden; }
 .paper-editor-sheet .pe-budget > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .paper-editor-sheet .pe-input-box[data-disabled] { padding-inline: 16px 12px; }
 .paper-editor-sheet .pe-presets[data-layout="entry"] {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
   margin-block-start: 4px;
   padding: 0;
 }

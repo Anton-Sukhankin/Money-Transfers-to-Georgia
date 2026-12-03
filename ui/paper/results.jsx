@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { BankSummary, MethodMark, PaperButton, PaperHeader, PaperScreen } from './base.jsx';
-import loader from '../../app/comparison-loader.svg';
+import { TransferLoading } from '../../app/TransferLoading.jsx';
 import noMatches from '../../app/playgrounds/results/state-art/no-matches.png';
 import unsupported from '../../app/playgrounds/results/state-art/unsupported-conditions.png';
 import calculationError from '../../app/playgrounds/results/state-art/calculation-error.png';
@@ -102,12 +102,9 @@ export function PaperResultList({ results, onOpen, target = false }) {
   </section>;
 }
 
-export function PaperResultsState({ state, description, onEdit, onRetry }) {
+export function PaperResultsState({ state, description, onEdit, onRetry, onLoadComplete }) {
   const titleId = useId();
-  if (state === 'loading') return <div className="pr-loading" role="status">
-    <img src={loader} alt="" width="56" height="56" />
-    <span className="pr-visually-hidden">Сравниваем варианты…</span>
-  </div>;
+  if (state === 'loading') return <TransferLoading kind="comparison" onComplete={onLoadComplete} />;
 
   const content = stateContent[state];
   return <section className="pr-state" aria-labelledby={titleId}>
@@ -124,10 +121,10 @@ export function PaperResultsState({ state, description, onEdit, onRetry }) {
 }
 
 export function PaperResults({ parameters, results = [], sort = 'amount', sortOptions,
-  onSort, onOpen, onEdit, onBack, state = 'ready', stateDescription, onRetry }) {
+  onSort, onOpen, onEdit, onBack, state = 'ready', stateDescription, onRetry, onLoadComplete }) {
   const view = state === 'ready' && results.length === 0 ? 'empty' : state;
   if (view === 'loading') return <PaperScreen className="pr-screen pr-screen-loading">
-    <PaperResultsState state="loading" />
+    <PaperResultsState state="loading" onLoadComplete={onLoadComplete} />
   </PaperScreen>;
   if (view !== 'ready') return <PaperScreen className="pr-screen pr-screen-state"
     pinnedHeader={<PaperHeader title="Варианты перевода" onBack={onBack} />}>

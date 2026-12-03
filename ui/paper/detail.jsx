@@ -82,7 +82,7 @@ export function PaperDetailAction({ type, description, onOpen }) {
   </button>;
 }
 
-export function PaperDialog({ title, description, context, onDismiss, children, trigger }) {
+export function PaperDialog({ title, description, context, contextSize = 'compact', onDismiss, children, trigger }) {
   const node = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -109,7 +109,7 @@ export function PaperDialog({ title, description, context, onDismiss, children, 
   return <dialog ref={node} className="pd-dialog" aria-labelledby={titleId}
     aria-describedby={context || description ? descriptionId : undefined} onClick={closeOnBackdrop}
     onCancel={event => { event.preventDefault(); dismiss(); }}>
-    <ScrollLayout tabIndex={0} header={<header className="pd-dialog-head" data-context={context ? '' : undefined}>
+    <ScrollLayout tabIndex={0} header={<header className="pd-dialog-head" data-context={context ? contextSize : undefined}>
       <div className="paper-header-copy">
         <h2 id={titleId}>{title}</h2>
         {(context || description) && <p id={descriptionId}>{context || description}</p>}
@@ -262,7 +262,7 @@ export function PaperDetail({ item, parameters, onBack, onEdit, onExternal, init
       renderMark={point => <BankMark bank={point.bank} />} emptyText="Пункт выдачи не найден"
       onClose={closePanel} trigger={opened.trigger} />}
     {panel && panel !== 'pickup' && <PaperDialog title={sections[panel]?.title || 'Перейти к обмену'}
-      context={method === 'korona' && sections[panel] ? 'Золотая Корона' : undefined}
+      context={method === 'korona' && sections[panel] ? 'Золотая Корона' : undefined} contextSize="regular"
       onDismiss={closePanel} trigger={opened.trigger}>
       {panel === 'calculation' && <PaperCalculation item={item} />}
       {panel === 'receipt' && <PaperReceipt items={detail.receipt} link={detail.receiptLink} layout={detail.receiptLayout} />}

@@ -122,6 +122,7 @@ try {
   assert.equal(await story.locator('.pe-picker').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
   await story.getByRole('button', { name: 'Закрыть' }).click();
   await amount.fill('96000');
+  const formattedAmount = '96\u00a0000';
   await checkSize(390,800);
   await checkDock(story, 'Сравнить варианты');
   const loadedAt = await iframe.evaluate(frame => frame.contentWindow.performance.timeOrigin);
@@ -129,12 +130,12 @@ try {
     await device(name);
     await checkSize(width,height);
     await checkDock(story, 'Сравнить варианты');
-    assert.equal(await amount.inputValue(),'96000');
+    assert.equal(await amount.inputValue(), formattedAmount);
   }
   await device('Без рамки');
   assert.ok(await status.isHidden());
   assert.ok(await iframe.evaluate(frame => frame.contentWindow.innerWidth > 412));
-  assert.equal(await amount.inputValue(),'96000');
+  assert.equal(await amount.inputValue(), formattedAmount);
   await device('iPhone 14');
   await checkSize(390,800);
   await amount.fill('150000');

@@ -52,18 +52,20 @@ export async function checkPickupMark(trigger) {
   assert.equal(await icon.locator('circle').getAttribute('r'), '4.363');
 }
 
-export async function checkDialogContext(dialog, name) {
+export async function checkDialogContext(dialog, name, { compact = false } = {}) {
   const header = dialog.locator('.pd-dialog-head');
   const caption = header.getByText(name, { exact: true });
   await caption.waitFor();
   assert.equal(await caption.count(), 1);
-  const [indent, gap] = await header.evaluate(el => {
+  const [indent, gap, size] = await header.evaluate(el => {
     const title = el.querySelector('h2').getBoundingClientRect();
-    const caption = el.querySelector('p').getBoundingClientRect();
-    return [caption.left - title.left, caption.top - title.bottom];
+    const description = el.querySelector('p');
+    const caption = description.getBoundingClientRect();
+    return [caption.left - title.left, caption.top - title.bottom, getComputedStyle(description).fontSize];
   });
   assert.ok(Math.abs(indent) < 1, 'Название и описание выровнены слева');
-  assert.ok(Math.abs(gap - 3) <= 1, 'От заголовка до описания 3 px, замер ' + gap);
+  assert.equal(gap, compact ? 3 : 5, 'Отступ от заголовка до описания');
+  assert.equal(size, compact ? '13px' : '15px', 'Размер описания');
 }
 
 async function closeDialog(dialog, trigger) {
@@ -112,14 +114,17 @@ export async function checkUsdtFlow(page, base) {
   const spacing = await list.evaluate(el => {
     const row = el.querySelector('.usdt-list-row');
     const icon = row.querySelector('.usdt-mark').getBoundingClientRect();
-    const name = row.querySelector('.usdt-offer-column').getBoundingClientRect();
+    const offer = row.querySelector('.usdt-offer-column');
+    const name = offer.getBoundingClientRect();
     const quote = row.querySelector('.usdt-offer-price').getBoundingClientRect();
     const rowBox = row.getBoundingClientRect();
     const { paddingBottom } = getComputedStyle(el.querySelector('.usdt-list-head'));
+    const [platform, seller] = offer.children;
+    const copyGap = seller.getBoundingClientRect().top - platform.getBoundingClientRect().bottom;
     return [icon.left - rowBox.left, icon.top - rowBox.top, icon.width, name.left - icon.right,
-      quote.left - name.right, parseFloat(paddingBottom)].map(Math.round);
+      quote.left - name.right, parseFloat(paddingBottom), copyGap].map(Math.round);
   });
-  assert.deepEqual(spacing, [0, 16, 48, 12, 8, 8], 'Список объявлений выровнен по сетке выдачи');
+  assert.deepEqual(spacing, [0, 16, 48, 12, 8, 8, 5], 'Список объявлений выровнен по сетке выдачи');
   for (const [platform, seller, volume, price] of examples) {
     const row = sellerButton(seller);
     const shown = normalize(await row.innerText());
@@ -129,7 +134,7 @@ export async function checkUsdtFlow(page, base) {
   await sellerButton('Tilia Desk').click();
   await button(/^Условия объявления/).click();
   const terms = phone.getByRole('dialog', { name: 'Условия объявления' });
-  await checkDialogContext(terms, 'BIT.TEAM · Tilia Desk');
+  await checkDialogContext(terms, 'BIT.TEAM · Tilia Desk', { compact: true });
   assert.equal(await terms.getByText('BIT.TEAM · Tilia Desk', { exact: true }).count(), 1);
   const termsText = normalize(await terms.innerText());
   for (const value of ['BIT.TEAM · Tilia Desk', '4 088,78', '85,60 RUB', '220 000–450 000 RUB', '5 200', '30 минут']) {
@@ -180,7 +185,7 @@ export async function checkUsdtFlow(page, base) {
     const trigger = button(new RegExp('^' + title));
     await trigger.click();
     const dialog = phone.getByRole('dialog', { name: title });
-    await checkDialogContext(dialog, 'Bybit · Atlas Desk');
+    await checkDialogContext(dialog, 'Bybit · Atlas Desk', { compact: title === 'Условия объявления' });
     const shown = normalize(await dialog.innerText());
     assert.doesNotMatch(shown, /учебн|данные условные/iu);
     if (title === 'Условия объявления') {

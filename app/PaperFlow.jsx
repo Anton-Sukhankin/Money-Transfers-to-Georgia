@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AmountEditor, PaperBankPicker, PaperEntry, PaperResults, PaperDetail } from 'transfer-monitor-ui';
 import { exampleOrders, modelDetailItem, paperExampleItems } from '../ui/paper/data.mjs';
 import { compare, initial, parseBudget, validate } from './model.mjs';
@@ -9,6 +9,7 @@ import { routeDataComparison } from './route-data-comparison.mjs';
 import { previewDataMessage, previewDataReady, routeDataModes, routeDataViews } from './preview-data.mjs';
 import { getUsdtDetail, getUsdtOffers } from './usdt-offers.mjs';
 import { UsdtOffers, UsdtDetail } from './UsdtScreens.jsx';
+import { TransferLoading } from './TransferLoading.jsx';
 
 const emptyBanks = { ...initial, sender: null, bank: null, currency: 'RUB' };
 const blankParameters = { ...emptyBanks, budget: '' };
@@ -52,7 +53,8 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
   const [editorOrigin, setEditorOrigin] = useState('results');
   const [attempt, setAttempt] = useState(initialParameters);
   const [error, setError] = useState('');
-  const timer = useRef();
+  const [comparisonCycle, setComparisonCycle] = useState(0);
+  const pendingComparison = useRef(null);
   const failOnce = useRef(fail);
   const attemptOrigin = useRef(null);
   const container = useRef(null);
@@ -60,8 +62,19 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
   const fieldTrigger = useRef(null);
   const firstRender = useRef(true);
   const direction = useRef('forward');
+  const finishComparison = useCallback(() => {
+    const complete = pendingComparison.current;
+    pendingComparison.current = null;
+    complete?.();
+  }, []);
+  const finishOpeningDetails = useCallback(() => {
+    setScreen(current => {
+      if (current === 'opening-detail') return 'detail';
+      if (current === 'opening-offer-detail') return 'offer-detail';
+      return current;
+    });
+  }, []);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
   useLayoutEffect(() => {
     const scope = container.current;
     const heading = scope?.querySelector('h1, [role="status"]');
@@ -98,13 +111,11 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
     fieldTrigger.current = null;
     setDraft(parameters);
     if (onSubmitParameters) { onSubmitParameters(parameters); return; }
-    clearTimeout(timer.current);
     attemptOrigin.current = usdtOrigin;
     setAttempt(parameters);
     setError('');
     direction.current = 'refresh';
-    setScreen('loading');
-    timer.current = setTimeout(() => {
+    pendingComparison.current = () => {
       if (failOnce.current === (snapshot ? 'edit' : 'first')) {
         failOnce.current = '';
         setScreen('error');
@@ -126,7 +137,9 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
       setUsdtForm('cash');
       returnFocus.current = {};
       setScreen('results');
-    }, 230);
+    };
+    setComparisonCycle(current => current + 1);
+    setScreen('loading');
   }
   useEffect(() => {
     if (!routeData || window.parent === window) return;
@@ -175,7 +188,7 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
   }
   function back() {
     direction.current = 'back';
-    clearTimeout(timer.current);
+    pendingComparison.current = null;
     if ((screen === 'loading' || screen === 'error') && attemptOrigin.current && snapshot) {
       setDraft(snapshot.parameters);
       setError('');
@@ -230,14 +243,17 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
     if (id === 'usdt' && (reference || routeData)) {
       setScreen('offers');
     } else {
-      setScreen('detail');
+      setScreen('opening-detail');
     }
   }
   function openOffer(id, trigger) {
     rememberOrigin(trigger);
     direction.current = 'forward';
     setOfferId(id);
-    setScreen('offer-detail');
+    setScreen('opening-offer-detail');
+  }
+  if (screen === 'opening-detail' || screen === 'opening-offer-detail') {
+    return <div ref={container} className="paper-flow"><TransferLoading onComplete={finishOpeningDetails} /></div>;
   }
   const isEntry = screen === 'entry' || screen === 'editor';
   const exampleOrder = snapshot?.exampleOrder;
@@ -258,12 +274,14 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
       subscriptionLimit={50000} />}
     {!isEntry && <div>
       {screen !== 'detail' && !onUsdtPath && <PaperResults
+        key={screen === 'loading' ? comparisonCycle : 'results'}
         parameters={loadingOrError ? { ...attempt, budget: wholeRubles.format(parseBudget(attempt.budget) / 100) } : snapshot.parameters}
         state={loadingOrError ? screen : snapshot.state} stateDescription={loadingOrError ? undefined : snapshot.description}
         results={displayResults} sort={sort}
         sortOptions={exampleOrder ? Object.keys(exampleOrders) : ['amount']} onSort={setSort}
         onOpen={openMethod}
-        onEdit={edit} onBack={back} onRetry={() => submit(attempt, dataOptions, attemptOrigin.current)} />}
+        onEdit={edit} onBack={back} onLoadComplete={finishComparison}
+        onRetry={() => submit(attempt, dataOptions, attemptOrigin.current)} />}
       {screen === 'detail' && selected && <PaperDetail key={selected.id} item={selected} parameters={snapshot.parameters}
         receiptForm={koronaForm} onReceiptForm={selected.id === 'korona' && snapshot.koronaForms ? setKoronaForm : undefined}
         onBack={back} onEdit={edit} initialPanel={openingPanel} />}

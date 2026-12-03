@@ -34,9 +34,18 @@ export function syncDeviceBackdrop(screen) {
   function bindFrame(frame) {
     observer?.disconnect();
     screen.style.removeProperty('--device-modal-shade');
+    screen.style.removeProperty('--device-loading-surface');
+    screen.style.removeProperty('--device-loading-fade');
     const doc = frame?.contentDocument;
     if (!doc) return;
     function sync() {
+      const loading = doc.querySelector('[data-transfer-loading]');
+      const style = loading && doc.defaultView.getComputedStyle(loading);
+      const leaving = loading?.hasAttribute('data-leaving');
+      if (leaving) screen.style.setProperty('--device-loading-fade', style.animationDuration + ' ' + style.animationTimingFunction);
+      else screen.style.removeProperty('--device-loading-fade');
+      if (loading && !leaving) screen.style.setProperty('--device-loading-surface', style.backgroundColor);
+      else screen.style.removeProperty('--device-loading-surface');
       // The currency picker is a full-screen page with its own opaque background.
       const dialogs = doc.querySelectorAll('dialog:modal:not(.currency-page, .paper-picker-dialog, .paper-amount-editor[data-picker])');
       const layers = Array.from(dialogs, (dialog, index) => {
@@ -47,7 +56,7 @@ export function syncDeviceBackdrop(screen) {
       else screen.style.removeProperty('--device-modal-shade');
     }
     observer = new MutationObserver(sync);
-    observer.observe(doc, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    observer.observe(doc, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-leaving'] });
     sync();
   }
   function onLoad(event) {
@@ -59,6 +68,8 @@ export function syncDeviceBackdrop(screen) {
     observer?.disconnect();
     screen.removeEventListener('load', onLoad, true);
     screen.style.removeProperty('--device-modal-shade');
+    screen.style.removeProperty('--device-loading-surface');
+    screen.style.removeProperty('--device-loading-fade');
   };
 }
 

@@ -88,7 +88,8 @@ function OfferDialog({ panel, offer, form, route, onClose }) {
     trigger={trigger} onClose={onClose} />;
   const description = offer.platform + ' · ' + offer.seller;
   const amount = route.amount ? route.amount + ' GEL' : 'Сумма пока неизвестна';
-  return <PaperDialog title={titles[type]} context={description}
+  const contextSize = ['calculation', 'receipt', 'preparation'].includes(type) ? 'regular' : 'compact';
+  return <PaperDialog title={titles[type]} context={description} contextSize={contextSize}
     trigger={trigger} onDismiss={onClose}>
     {type === 'terms' && <div className="usdt-terms" data-block="offers.details">
       {route.termsGroups.map(group => <QuoteRows key={group.title} {...group} />)}

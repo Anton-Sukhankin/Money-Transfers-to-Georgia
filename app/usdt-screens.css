@@ -14,10 +14,10 @@
 }
 .usdt-list-row {
   width: 100%; min-height: 80px; display: flex; align-items: center; gap: var(--paper-option-column-gap);
-  padding: var(--paper-option-row-padding) 0; text-align: start; border: 0; border-bottom: 1px solid #d3d4d0;
+  padding: var(--paper-option-row-padding) 0; text-align: start; border: 0;
   background: transparent;
 }
-.usdt-list-row:last-child { border-bottom: 0; }
+.usdt-list-row + .usdt-list-row { margin-block-start: 1px; }
 .usdt-mark {
   display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 2px;
 }
@@ -26,10 +26,10 @@
   inline-size: var(--paper-option-icon-slot); block-size: var(--paper-option-icon-slot); padding: 10px;
   margin-inline-end: calc(var(--paper-option-icon-gap) - var(--paper-option-column-gap));
 }
-.usdt-offer-column { display: grid; flex: 1; min-width: 0; gap: var(--paper-option-copy-gap); }
+.usdt-offer-column { display: grid; flex: 1; min-width: 0; gap: var(--paper-heading-gap); }
 .usdt-offer-column strong { font-weight: 500; font-size: .9375rem; line-height: 1.25rem; }
 .usdt-offer-column small { font-size: .8125rem; line-height: 1rem; color: #676d67; }
-.usdt-offer-price { flex: 0 1 auto; max-inline-size: 48%; text-align: end; }
+.usdt-offer-price { flex: 0 1 auto; max-inline-size: 48%; text-align: end; gap: var(--paper-option-copy-gap); }
 .usdt-offer-price strong { letter-spacing: -.03em; }
 .usdt-offer-group { display: grid; gap: 4px; min-width: 0; }
 .usdt-chosen {

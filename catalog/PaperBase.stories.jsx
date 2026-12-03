@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { comparisonParametersDescription } from '../shared/comparison-copy.mjs';
+import { comparisonParametersDescription, entryDescription, entryTitle } from '../shared/comparison-copy.mjs';
 import { AmountEditor, BankMark, BankSummary, MethodMark, PaperBankPicker, PaperButton, PaperHeader, PaperScreen } from 'transfer-monitor-ui';
 import { senders } from '../app/playgrounds/results-variants/banks.mjs';
 
@@ -18,7 +18,7 @@ export const Navigation = {
     const [open, setOpen] = useState(false);
     return <>{open
       ? <PaperHeader title="Варианты перевода" description="Сравните способы для выбранного банка." close={close} onBack={() => setOpen(false)} />
-      : <><PaperHeader title="Переводы в Грузию" /><PaperButton onClick={() => setOpen(true)}>Сравнить варианты</PaperButton></>}
+      : <><PaperHeader title={entryTitle} description={entryDescription} /><PaperButton onClick={() => setOpen(true)}>Сравнить варианты</PaperButton></>}
     </>;
   },
 };

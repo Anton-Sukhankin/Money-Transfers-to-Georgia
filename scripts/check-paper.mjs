@@ -53,7 +53,7 @@ try {
           .map(Math.round);
       }));
     for (const layout of fullScreenLayouts) {
-      assert.deepEqual(layout, [12, 32, 8, 8], name + ' — отступы полноэкранного окна');
+      assert.deepEqual(layout, [12, 32, 16, 16], name + ' — отступы полноэкранного окна');
     }
     for (const title of await page.locator('.paper-editor-sheet h2:visible, .pr-state-copy h2:visible, .pe-lari h2:visible').all()) {
       assert.equal(await title.evaluate(el => getComputedStyle(el).fontSize), '20px', name + ' — размер заголовка состояния или редактора');
@@ -68,6 +68,8 @@ try {
         const icon = button && rect(button.querySelector('svg'));
         const dialog = el.classList.contains('pd-dialog-head');
         const description = el.querySelector('p');
+        const context = dialog && el.hasAttribute('data-context');
+        const detailPanel = /^(Расчёт суммы|Как получить деньги|Что подготовить)$/.test(el.querySelector('h2')?.textContent);
         return {
           correctOrder: !button || (dialog ? el.lastElementChild : el.firstElementChild) === button,
           dialogEdges: !dialog || Boolean(control && Math.abs(title.left - bounds.left) < 0.1 && Math.abs(control.right - bounds.right) < 0.1),
@@ -78,7 +80,9 @@ try {
           expectedGap: button ? 12 : 0,
           titleFits: title.right <= bounds.right + 0.1,
           descriptionGap: description && rect(description).top - title.bottom,
-          expectedDescriptionGap: dialog && el.hasAttribute('data-context') ? 3 : 5,
+          expectedDescriptionGap: context && !detailPanel ? 3 : 5,
+          contextSize: context ? getComputedStyle(description).fontSize : null,
+          expectedContextSize: detailPanel ? '15px' : '13px',
         };
       });
       assert.ok(geometry.correctOrder && geometry.titleFits && geometry.dialogEdges, name + ' — порядок и выравнивание заголовка и кнопки');
@@ -87,6 +91,7 @@ try {
       assert.equal(geometry.size, '20px', name + ' — размер заголовка');
       assert.ok(Math.abs(geometry.gap - geometry.expectedGap) < 0.1, name + ' — отступ кнопки от текста');
       if (geometry.descriptionGap !== null) assert.ok(Math.abs(geometry.descriptionGap - geometry.expectedDescriptionGap) < 0.1, name + ' — отступ описания');
+      if (geometry.contextSize !== null) assert.equal(geometry.contextSize, geometry.expectedContextSize, name + ' — кегль описания');
     }
   }
   async function checkSummaryGap(page, name) {
@@ -158,6 +163,15 @@ try {
       const opener = page.getByRole('button',{name});
       const caption = opener.locator('.pd-action-description');
       assert.ok(await caption.isVisible(), example + ' — ' + name);
+      const [rowBox, copyBox, titleBox, captionBox, chevronBox] = await Promise.all([
+        opener.boundingBox(), opener.locator('.pd-action-copy').boundingBox(),
+        opener.locator('.pd-action-copy > span').first().boundingBox(), caption.boundingBox(),
+        opener.locator(':scope > svg').boundingBox(),
+      ]);
+      const center = box => box.y + box.height / 2;
+      assert.equal(captionBox.y - titleBox.y - titleBox.height, 5, example + ' — отступ у ' + name);
+      assert.equal(center(copyBox), center(rowBox), example + ' — центрирование текста у ' + name);
+      assert.equal(center(chevronBox), center(rowBox), example + ' — центрирование шеврона у ' + name);
       const copy = await caption.innerText();
       assert.ok(copy.trim().length > 0);
       assert.equal(await page.getByRole('button', { name: name + ' ' + copy, exact: true }).count(), 1);
@@ -178,17 +192,32 @@ try {
         const list = dialog.getByRole('list', { name: branches ? 'Варианты получения' : 'Порядок получения' });
         const expectedSteps = ['usdt', 'current-usdt'].includes(example) ? 3 : 2;
         assert.equal(await list.getByRole('listitem').count(), expectedSteps);
-        const markers = list.locator('.pd-route-mark');
-        assert.equal(await markers.count(), expectedSteps);
-        for (const marker of await markers.all()) {
-          const appearance = await marker.evaluate(el => {
-            const ring = getComputedStyle(el);
-            const dot = getComputedStyle(el, '::after');
-            const line = getComputedStyle(el.parentElement, '::before');
-            return [ring.width, ring.height, ring.backgroundColor, ring.borderTop, dot.width, dot.backgroundColor, line.borderInlineStart];
+        for (const step of await list.getByRole('listitem').all()) {
+          const route = await step.evaluate(el => {
+            const mark = el.querySelector('.pd-route-mark');
+            const ring = getComputedStyle(mark);
+            const dot = getComputedStyle(mark, '::after');
+            const line = getComputedStyle(el, '::before');
+            const heading = el.querySelector('h3');
+            const headingStyle = getComputedStyle(heading);
+            const markerBox = mark.getBoundingClientRect();
+            const row = el.getBoundingClientRect();
+            const nextMark = el.nextElementSibling?.querySelector('.pd-route-mark').getBoundingClientRect();
+            return {
+              appearance: [ring.width, ring.height, ring.backgroundColor, ring.borderTop, dot.width, dot.backgroundColor],
+              type: [headingStyle.fontSize, getComputedStyle(el.querySelector('p')).fontSize],
+              center: markerBox.top + markerBox.height / 2 - heading.getBoundingClientRect().top,
+              halfLine: parseFloat(headingStyle.lineHeight) / 2,
+              line: nextMark ? [line.borderInlineStart, row.top + parseFloat(line.top) - markerBox.bottom,
+                nextMark.top - (row.bottom - parseFloat(line.bottom))] : [line.content],
+            };
           });
-          assert.deepEqual(appearance, ['11px', '11px', 'rgb(255, 255, 255)', '1px solid rgb(17, 17, 17)',
-            '3px', 'rgb(34, 34, 34)', '1px dashed rgb(102, 102, 102)'], example + ' — указатель маршрута');
+          assert.deepEqual(route.appearance, ['11px', '11px', 'rgb(255, 255, 255)', '1px solid rgb(17, 17, 17)',
+            '3px', 'rgb(34, 34, 34)'], example + ' — указатель маршрута');
+          assert.deepEqual(route.type, ['15px', '13px'], example + ' — шрифт заголовка и текста этапа');
+          assert.equal(route.center, route.halfLine, example + ' — маркер на уровне первой строки заголовка');
+          assert.deepEqual(route.line, await step.evaluate(el => el.nextElementSibling !== null)
+            ? ['1px dashed rgb(102, 102, 102)', 4, 4] : ['none'], example + ' — линия с зазорами между маркерами');
         }
         if (branches) {
           assert.deepEqual(await list.getByRole('heading').allTextContents(), ['По номеру карты', 'По IBAN']);
@@ -224,10 +253,10 @@ try {
     }
   }
   const paperReference = {
-    'paper-entry--parameters': [['.pe-input-box',384,70], ['.pe-bank-field button',384,70],
-      ['.pe-footer button[type="submit"]',384,47], ['.pe-reset',384,47]],
-    'paper-results--found': [['.paper-back',50,50], ['[data-stage="sender"]',384,167], ['[data-stage="bank"]',384,68], ['.pr-row-icon',48,48]],
-    'paper-detail--crown': [['[data-stage="sender"]',384,167], ['.paper-summary-amount',384,96], ['.pd-amount',384,220], ['.pd-action',384,80]],
+    'paper-entry--parameters': [['.pe-input-box',368,70], ['.pe-bank-field button',368,70],
+      ['.pe-footer button[type="submit"]',368,47], ['.pe-reset',368,47]],
+    'paper-results--found': [['.paper-back',50,50], ['[data-stage="sender"]',368,167], ['[data-stage="bank"]',368,68], ['.pr-row-icon',48,48]],
+    'paper-detail--crown': [['[data-stage="sender"]',368,167], ['.paper-summary-amount',368,96], ['.pd-amount',368,220], ['.pd-action',368,80]],
   };
   const queue = [...stories];
   async function inspect() {
@@ -270,28 +299,83 @@ try {
         assert.deepEqual([fontWeight, fontSize, lineHeight], receiving ? ['500', '40px', '43px'] : ['500', '32px', '38px'],
           id + (receiving ? ' — сумма к получению' : ' — сумма перевода'));
       }
-      const [contentTop, compactTop] = await page.locator('#storybook-root .paper-ui').first()
+      const [contentTop, compactTop, fullscreenLoading] = await page.locator('#storybook-root .paper-ui').first()
         .evaluate(screen => [screen.firstElementChild.getBoundingClientRect().top + window.scrollY,
-          screen.matches('.paper-screen') && Boolean(screen.querySelector('.paper-header'))]);
-      assert.equal(contentTop, compactTop ? 12 : 16, id + ' — верхний край первого блока');
+          screen.matches('.paper-screen') && Boolean(screen.querySelector('.paper-header')),
+          screen.firstElementChild.matches('[data-transfer-loading]')]);
+      assert.equal(contentTop, fullscreenLoading ? 0 : compactTop ? 12 : 16, id + ' — верхний край первого блока');
+      if (fullscreenLoading) {
+        const loading = await page.locator('[data-transfer-loading]').evaluate(node => {
+          const bounds = node.getBoundingClientRect();
+          const dots = Array.from(node.querySelectorAll('.transfer-loading-dot'), dot => getComputedStyle(dot).backgroundColor);
+          return [bounds.width, bounds.height, getComputedStyle(node).backgroundColor, dots];
+        });
+        assert.deepEqual(loading, [page.viewportSize().width, page.viewportSize().height, 'rgb(255, 255, 255)', Array(3).fill('rgb(120, 207, 108)')], id + ' — экран загрузки');
+      }
       if (['paper-entry--parameters', 'paper-entry--both-banks', 'paper-entry--edit'].includes(id)) {
         const layout = await page.locator('.pe-entry').evaluate(screen => {
           const header = screen.querySelector('.paper-header');
           const body = screen.querySelector('.paper-scroll-body');
           const form = body.querySelector('.pe-form');
           return [header.closest('.paper-pinned-header')?.nextElementSibling === body,
-            form.getBoundingClientRect().top - header.getBoundingClientRect().bottom];
+            form.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
+            header.querySelector('h1')?.textContent, header.querySelector('p')?.textContent];
         });
-        assert.deepEqual(layout, [true, id === 'paper-entry--edit' ? 16 : 24], id + ' — шапка и область формы');
+        const edit = id === 'paper-entry--edit';
+        assert.deepEqual(layout, [true, edit ? 16 : 24,
+          edit ? 'Параметры сравнения' : 'Параметры перевода',
+          edit ? 'Измените сумму, банк или условия перевода' : 'Укажите банки и сумму, чтобы сравнить способы перевода в Грузию.'],
+          id + ' — шапка и область формы');
+        if (!edit) {
+          const spacing = await page.locator('.pe-entry-underline').evaluate(screen => {
+            const box = selector => screen.querySelector(selector).getBoundingClientRect();
+            const fields = box('.pe-entry-fields'), switches = box('.pe-conditions');
+            const form = box('.pe-form'), bounds = screen.getBoundingClientRect();
+            const gap = switches.top - fields.bottom;
+            const idealTop = bounds.top + (bounds.height - fields.height) / 2;
+            const target = Math.max(form.top, Math.min(idealTop, form.bottom - switches.height - fields.height - 32));
+            return [Math.abs(gap - (form.bottom - switches.bottom)), Math.abs(fields.top - target),
+              Math.abs(fields.left + fields.right - bounds.left - bounds.right), gap];
+          });
+          assert.ok(spacing.slice(0, 3).every(delta => delta <= 1) && spacing[3] >= 15.99,
+            id + ' — центр полей и равные промежутки вокруг переключателей: ' + spacing.join(', '));
+          const switchOffsets = await page.locator('.pe-conditions').evaluate(group => {
+            const bounds = group.getBoundingClientRect();
+            const field = group.closest('form').querySelector('.pe-bank-field button').getBoundingClientRect();
+            const rows = Array.from(group.querySelectorAll('.pe-condition'));
+            return [
+              rows[0].getBoundingClientRect().top - bounds.top,
+              bounds.bottom - rows.at(-1).getBoundingClientRect().bottom,
+              ...rows.flatMap(row => [
+                row.querySelector('.pe-condition-copy').getBoundingClientRect().left - field.left,
+                field.right - row.querySelector('input').getBoundingClientRect().right,
+              ]),
+            ];
+          });
+          assert.deepEqual(switchOffsets, [0, 0, 0, 0, 0, 0], id + ' — переключатели выровнены по краям полей');
+        }
       }
       if (['paper-results--found', 'paper-results--single'].includes(id)) {
         const listSpacing = await page.locator('.pr-list').evaluate(list => {
           const rect = selector => list.querySelector(selector).getBoundingClientRect();
           const row = rect('.pr-row'), icon = rect('.pr-row-icon'), name = rect('.pr-row-name');
           const figure = rect('.pr-row-figures'), legend = rect('.pr-legend');
-          return [row.top - legend.bottom, icon.top - row.top, icon.width, name.left - icon.right, figure.left - name.right];
+          return [row.top - legend.bottom, icon.width, name.left - icon.right, figure.left - name.right];
         });
-        assert.deepEqual(listSpacing, [8, 16, 48, 12, 8], id + ' — общая сетка списка');
+        assert.deepEqual(listSpacing, [8, 48, 12, 8], id + ' — общая сетка списка');
+        const rowColumns = await page.locator('.pr-row').evaluateAll(rows => {
+          const rect = node => node.getBoundingClientRect();
+          const center = box => box.top + box.height / 2;
+          return rows.flatMap(row => ['.pr-row-name', '.pr-row-figures'].map(selector => {
+            const column = row.querySelector(selector);
+            const [first, second] = column.children;
+            return [center(rect(column)) - center(rect(row)), second ? rect(second).top - rect(first).bottom : null];
+          }));
+        });
+        for (const [offset, gap] of rowColumns) {
+          assert.ok(Math.abs(offset) <= 0.5, id + ' — центрирование колонки');
+          if (gap !== null) assert.equal(gap, 5, id + ' — отступ внутри колонки');
+        }
       }
       const fills = await page.evaluate(() => {
         const color = element => getComputedStyle(element).backgroundColor;
@@ -343,16 +427,18 @@ try {
           const buttons = await page.getByRole('group', { name: 'Быстрые суммы' }).getByRole('button').all();
           const boxes = await Promise.all(buttons.map(button => button.boundingBox()));
           assert.deepEqual(boxes.map(({ x, width, height }) => [Math.round(x), Math.round(width), Math.round(height)]),
-            [[8, 123, 36], [139, 123, 36], [269, 123, 36]], 'Ряд быстрых сумм при ширине 400 px');
+            [[16, 117, 36], [141, 117, 36], [267, 117, 36]], 'Ряд быстрых сумм при ширине 400 px');
           assert.deepEqual(boxes.map(box => box.y - boxes[0].y), [0, 0, 0]);
           const fieldInsets = await page.locator('.pe-entry-underline').evaluate(screen => {
             const { left, right } = screen.getBoundingClientRect();
-            const fields = Array.from(screen.querySelectorAll('.pe-float-label, .pe-budget input'));
+            const labels = Array.from(screen.querySelectorAll('.pe-float-label'));
+            const amount = screen.querySelector('.pe-budget input');
             const rightControls = Array.from(screen.querySelectorAll('.pe-field-chevron, .pe-currency-toggle'));
-            return [fields.map(field => Math.round(field.getBoundingClientRect().left - left)),
+            return [labels.map(label => Math.round(label.getBoundingClientRect().left - left)),
+              Math.round(amount.getBoundingClientRect().left - left),
               rightControls.map(control => Math.round(right - control.getBoundingClientRect().right))];
           });
-          assert.deepEqual(fieldInsets, [[24, 24, 24, 24], [24, 24, 24, 24]], 'Единые края подписей и шевронов');
+          assert.deepEqual(fieldInsets, [[16, 16, 16], 16, [16, 16, 16, 16]], 'Края плейсхолдеров, поля суммы и шевронов');
           const currencyAppearance = await page.locator('.pe-currency-toggle').evaluate(button => {
             const style = getComputedStyle(button);
             const flag = getComputedStyle(button.querySelector('.pe-flag'));
@@ -374,9 +460,9 @@ try {
           const bounds = await page.locator(selector).first().boundingBox();
           assert.ok(bounds && Math.abs(bounds.width-width)<=1 && Math.abs(bounds.height-height)<=2,
             id + ' ' + selector + ' ' + JSON.stringify(bounds));
-          if (width === 384) {
+          if (width === 368) {
             const viewport = page.viewportSize().width;
-            assert.deepEqual([bounds.x, viewport - bounds.x - bounds.width], [8, 8], id + ' ' + selector);
+            assert.deepEqual([bounds.x, viewport - bounds.x - bounds.width], [16, 16], id + ' ' + selector);
           }
           measurements.push({ story:id, selector, paper:[width,height], browser:[bounds.width,bounds.height] });
         }

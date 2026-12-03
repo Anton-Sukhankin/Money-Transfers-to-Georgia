@@ -167,6 +167,46 @@ async function checkBudgetFocus() {
   assert.equal((await lineStyle('::before'))[2], 'rgb(48, 48, 48)');
 }
 const noOverflow = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+async function checkLaunchLogo() {
+  const splash = page.getByRole('status', { name: 'Запускаем приложение' });
+  const appearance = await splash.evaluate(async node => {
+    const logo = node.querySelector('.app-launch-logo');
+    await logo.decode();
+    await Promise.all(logo.getAnimations().map(animation => animation.finished));
+    const frame = node.getBoundingClientRect();
+    const mark = logo.getBoundingClientRect();
+    return {
+      fillsViewport: frame.width === innerWidth && frame.height === innerHeight,
+      background: getComputedStyle(node).backgroundColor,
+      centered: Math.abs(mark.left + mark.width / 2 - innerWidth / 2) < 0.02
+        && Math.abs(mark.top + mark.height / 2 - innerHeight / 2) < 0.02,
+      logoSize: [mark.width, mark.height],
+      dots: node.querySelectorAll('.transfer-loading-dot').length,
+    };
+  });
+  assert.deepEqual(appearance, { fillsViewport: true, background: 'rgb(120, 207, 108)', centered: true, logoSize: [140, 36], dots: 0 });
+  await splash.waitFor({ state: 'hidden' });
+}
+async function checkTransferLoading(kind) {
+  const selector = `[data-transfer-loading="${kind}"]`;
+  await page.waitForFunction(selector =>
+    document.querySelector(selector)?.getAnimations({ subtree: true }).length === 3, selector);
+  const appearance = await page.locator(selector).evaluate(node => {
+    const { width, height } = node.getBoundingClientRect();
+    return {
+      fillsViewport: width === innerWidth && height === innerHeight,
+      background: getComputedStyle(node).backgroundColor,
+      dotColors: Array.from(node.querySelectorAll('.transfer-loading-dot'), dot => getComputedStyle(dot).backgroundColor),
+      logos: node.querySelectorAll('.app-launch-logo').length,
+      text: node.textContent.trim(),
+      durations: node.getAnimations({ subtree: true }).map(animation => animation.effect.getTiming().duration),
+    };
+  });
+  assert.deepEqual(appearance, {
+    fillsViewport: true, background: 'rgb(255, 255, 255)', dotColors: Array(3).fill('rgb(120, 207, 108)'),
+    logos: 0, text: '', durations: [2500, 2500, 2500],
+  });
+}
 async function check(name, test) {
   await test();
   checks.push(name);
@@ -175,7 +215,8 @@ async function check(name, test) {
 
 try {
   await check('Эталонный путь от пустой формы до получения', async () => {
-    await page.goto(base);
+    await page.goto(base, { waitUntil: 'domcontentloaded' });
+    await checkLaunchLogo();
     assert.equal(await entryBank('sender').innerText(), 'Банк отправителя');
     assert.equal(await entryBank('recipient').innerText(), 'Банк в Грузии');
     assert.equal(await field.inputValue(), '');
@@ -195,6 +236,20 @@ try {
     assert.ok(await amountLabelScale() < 0.9);
     await field.press('Tab');
     assert.equal(await amountLabelScale(), 1);
+    await field.pressSequentially('30000');
+    assert.equal(await field.inputValue(), '30\u00a0000');
+    assert.equal(await page.getByRole('button', { name: /30\s000\s₽/ }).getAttribute('aria-pressed'), 'true');
+    await field.fill('1234567,89');
+    assert.equal(await field.inputValue(), '1\u00a0234\u00a0567,89');
+    await field.evaluate(input => input.setSelectionRange(3, 3));
+    await field.press('9');
+    assert.equal(await field.inputValue(), '12\u00a0934\u00a0567,89');
+    assert.equal(await field.evaluate(input => input.selectionStart), 4);
+    await field.fill('30000');
+    await field.evaluate(input => input.setSelectionRange(2, 2));
+    await field.press('Delete');
+    assert.equal(await field.inputValue(), '3\u00a0000');
+    await field.fill('');
     const preset = page.getByRole('button', { name: /50\s000\s₽/ });
     await preset.click();
     assert.ok(await amountLabelScale() < 0.9);
@@ -208,7 +263,7 @@ try {
     assert.ok(await button('Сравнить варианты').isDisabled());
     await selectRecipient();
     for (const bank of ['sender', 'recipient']) {
-      const { alignment, labelClearance, labelOffset } = await entryBank(bank).evaluate(async control => {
+      const { alignment, labelClearance, insets } = await entryBank(bank).evaluate(async control => {
         const label = control.querySelector('.pe-float-label');
         await Promise.all(label.getAnimations().map(animation => animation.finished));
         const choice = control.querySelector('.pe-bank-choice').getBoundingClientRect();
@@ -222,17 +277,18 @@ try {
           alignment: [center(choice) - center(arrow), center(logo) - center(choice),
             choice.top - labelBounds.bottom, ruleTop - choice.bottom],
           labelClearance: labelBounds.top - control.closest('.paper-scroll-body').getBoundingClientRect().top,
-          labelOffset: labelBounds.left - logo.left,
+          insets: [labelBounds.left - controlBounds.left, logo.left - controlBounds.left, controlBounds.right - arrow.right],
         };
       });
       assert.deepEqual(alignment, [0, 0, 16, 16], 'Банк и шеврон на общей оси, зазоры вокруг значения равны');
       assert.ok(labelClearance >= 0, 'Подпись выбранного банка целиком видна под шапкой');
-      assert.equal(labelOffset, 0, 'Поднятая подпись банка по левому краю логотипа');
+      assert.deepEqual(insets, [0, 0, 0], 'Подпись, логотип и шеврон выровнены по краям поля');
     }
     const amountAlignment = await field.evaluate(input => {
       const box = input.parentElement;
       const value = input.getBoundingClientRect();
       const code = box.querySelector('.pe-currency-code').getBoundingClientRect();
+      const arrow = box.querySelector('.pe-field-chevron').getBoundingClientRect();
       const label = input.labels[0].getBoundingClientRect();
       const style = getComputedStyle(input);
       const center = rect => rect.top + rect.height / 2;
@@ -240,9 +296,10 @@ try {
       const boxBounds = box.getBoundingClientRect();
       const ruleTop = boxBounds.bottom - parseFloat(getComputedStyle(box, '::after').blockSize);
       return [center(value) - center(code), style.paddingBlockStart, center(value) - halfLine - label.bottom,
-        ruleTop - center(value) - halfLine, label.left - value.left];
+        ruleTop - center(value) - halfLine, label.left - boxBounds.left, value.left - boxBounds.left,
+        boxBounds.right - arrow.right];
     });
-    assert.deepEqual(amountAlignment, [0, '0px', 12, 12, 0], 'Сумма выровнена с кодом валюты, зазоры вокруг суммы равны');
+    assert.deepEqual(amountAlignment, [0, '0px', 12, 12, 0, 0, 0], 'Сумма, подпись и шеврон выровнены по краям поля');
     assert.ok(await button('Сравнить варианты').isEnabled());
     await preset.click();
     assert.equal(await field.inputValue(), '');
@@ -260,6 +317,7 @@ try {
     assert.equal(await page.getByRole('alert').count(), 0);
     await field.fill('100000');
     await button('Сравнить варианты').press('Enter');
+    await checkTransferLoading('comparison');
     const resultsHeading = page.getByRole('heading', { name: 'Варианты перевода', exact: true });
     await resultsHeading.waitFor();
     assert.ok(await focused(resultsHeading));
@@ -344,7 +402,21 @@ try {
         });
       });
       const initialPositions = await placeholderPositions();
-      assert.deepEqual(initialPositions.map(([inset]) => inset), [16, 16, 16]);
+      const chevronInsets = await page.locator('.pe-entry-underline .pe-field-chevron').evaluateAll(icons =>
+        icons.map(icon => icon.closest('.pe-bank-field button, .pe-input-box').getBoundingClientRect().right
+          - icon.getBoundingClientRect().right));
+      assert.deepEqual(chevronInsets, [0, 0, 0]);
+      assert.deepEqual(initialPositions.map(([inset]) => inset), chevronInsets, 'Отступ каждой подсказки зеркален отступу шеврона');
+      const chips = await page.getByRole('group', { name: 'Быстрые суммы' }).getByRole('button').evaluateAll(buttons =>
+        buttons.map(button => {
+          const { left, right, top } = button.getBoundingClientRect();
+          return { left, right, top, fits: button.scrollWidth <= button.clientWidth };
+        }));
+      assert.equal(chips.length, 3);
+      assert.equal(chips[0].left, 16);
+      assert.equal(Math.round(chips[2].right), 320 - 16);
+      assert.ok(chips.every(chip => chip.top === chips[0].top && chip.fits));
+      assert.deepEqual(chips.slice(1).map((chip, index) => Math.round(chip.left - chips[index].right)), [8, 8]);
       const night = page.getByRole('switch', { name: 'Перевод ночью или в выходной' });
       const subscription = page.getByRole('switch', { name: 'Есть подписка в банке отправителя' });
       await night.check();
@@ -460,6 +532,7 @@ try {
   await check('В мобильном превью только устройство и набор данных, параметры сравнения сохраняются', async () => {
     await page.goto(new URL('phone/?device=iphone-14&scenario=route-data&view=fail-first&data=partial', base).href);
     const phone = page.frameLocator('iframe[title="React-прототип"]');
+    await phone.locator('[data-transfer-loading="launch"]').waitFor({ state: 'detached' });
     const phoneButton = name => phone.getByRole('button', { name, exact: true });
     const device = page.getByRole('combobox', { name: 'Устройство' });
     const mode = page.getByRole('combobox', { name: 'Набор данных' });
@@ -507,6 +580,19 @@ try {
       }
     }
     await fields.first().waitFor();
+    await checkRestingLines();
+    // A late text reflow used to leave all preview rules at their initial coordinates until a tap.
+    async function resizeFormText(value) {
+      await fields.first().evaluate(async (field, size) => {
+        const doc = field.ownerDocument;
+        doc.documentElement.style.fontSize = size;
+        await doc.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      }, value);
+    }
+    await resizeFormText('19px');
+    await checkRestingLines();
+    await resizeFormText('');
     await checkRestingLines();
     await phone.getByRole('button', { name: /^Банк отправителя(?: |$)/ }).click();
     await phone.getByRole('button', { name: 'Альфа-Банк', exact: true }).click();
@@ -663,6 +749,7 @@ try {
       const row = rows.filter({ hasText: name });
       const amount = await row.locator('.pr-amount').innerText();
       await row.click();
+      if (name === 'Золотая Корона') await checkTransferLoading('detail');
       const displayed = await page.locator('.pd-money').innerText();
       assert.ok(displayed.replace(/\s/g, '').includes(amount.replace(/К получению|GEL|\s/g, '')));
       assert.equal(await button('Перейти к обмену').count(), Number(!!provider));
@@ -743,7 +830,7 @@ try {
     await field.fill('75000');
     await start();
     await button('Изменить параметры').click();
-    assert.equal(await field.inputValue(), '75000');
+    assert.equal(await field.inputValue(), '75\u00a0000');
     await start();
     await rows.first().waitFor();
     await page.goto(base + '/?fail=edit');
@@ -751,7 +838,7 @@ try {
     await start();
     await edit(); await editorAmount.fill('50000'); await apply();
     await button('Изменить параметры').click();
-    assert.equal(await field.inputValue(), '50000');
+    assert.equal(await field.inputValue(), '50\u00a0000');
     await page.locator('.pe-editor').getByRole('button', { name: 'Закрыть' }).click();
     assert.equal(await rows.count(), 5);
     await edit(); await editorAmount.fill('50000'); await apply();
@@ -790,10 +877,10 @@ try {
     await target.fill('3000');
     await button('Выбрать валюту, сейчас GEL').click();
     await button('Отправить рубли').click();
-    assert.equal(await field.inputValue(), '150000');
+    assert.equal(await field.inputValue(), '150\u00a0000');
     await button('Выбрать валюту, сейчас RUB').click();
     await button('Получить лари').click();
-    assert.equal(await target.inputValue(), '3000');
+    assert.equal(await target.inputValue(), '3\u00a0000');
     await start();
     await rows.first().waitFor();
     assert.equal(await rows.count(), 5);

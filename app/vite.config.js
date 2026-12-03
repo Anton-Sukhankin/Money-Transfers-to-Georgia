@@ -17,6 +17,7 @@ export default defineConfig({
         playgroundBanks: fileURLToPath(new URL('playgrounds/banks/index.html', import.meta.url)),
         playgroundDetailVariants: fileURLToPath(new URL('playgrounds/detail-variants/index.html', import.meta.url)),
         playgroundLaunchMotion: fileURLToPath(new URL('playgrounds/launch-motion/index.html', import.meta.url)),
+        playgroundWordmark: fileURLToPath(new URL('playgrounds/launch-motion/wordmark.html', import.meta.url)),
         playgroundDiscs: fileURLToPath(new URL('playgrounds/launch-motion/discs.html', import.meta.url)),
         playgroundStart: fileURLToPath(new URL('playgrounds/launch-motion/start.html', import.meta.url)),
       },

@@ -1,5 +1,4 @@
 .paper-ui {
-  --pe-entry-inline-inset: 16px;
   --pe-raised-label-edge: 9px;
   --pe-raised-label-clearance: calc(1rem + 1px - var(--pe-raised-label-edge));
   --pe-entry-field-height: max(70px, calc(4rem + 6px));
@@ -17,8 +16,16 @@
   --field-group-gap: 24px;
   --currency-radius: 8px;
 }
-.paper-ui.pe-entry-underline .pe-form { --field-group-gap: 32px; }
-.paper-ui.pe-entry-underline .paper-header p { color: #6c726c; }
+.paper-ui.pe-entry-underline .pe-form {
+  --field-group-gap: 32px;
+  --conditions-gap: 16px;
+  gap: var(--conditions-gap);
+  padding-bottom: var(--conditions-gap);
+}
+.pe-entry-fields {
+  display: flex; flex: none; flex-direction: column; gap: var(--field-group-gap);
+  width: 100%; margin-inline: auto;
+}
 .pe-entry .paper-scroll-body > .pe-form { flex: 1 0 auto; }
 .paper-ui .pe-field-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-inline: var(--paper-screen-inset); }
 .paper-ui .pe-budget { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -73,15 +80,15 @@
 .paper-ui .pe-presets button:disabled { cursor: default; background: var(--paper-disabled-action); color: var(--paper-status-text); }
 .paper-ui .pe-presets[data-layout="entry"] {
   display: grid; gap: 8px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
   padding: 8px 8px 0;
 }
 .paper-ui .pe-presets[data-layout="entry"] button {
-  padding: 8px 12px; border: 1px solid #5a5a5a; background: transparent;
+  padding: 9px min(13px, 8%); border: 0; background: var(--paper-surface);
   font-size: 1rem; line-height: 1.125rem; white-space: nowrap;
 }
 .paper-ui .pe-presets[data-layout="entry"] button[aria-pressed="true"] {
-  border-color: #000; background: #5a5a5a; color: #fff; box-shadow: none;
+  padding: 8px calc(min(13px, 8%) - 1px); border: 1px solid #000; background: #5a5a5a; color: #fff; box-shadow: none;
 }
 .paper-ui .pe-presets[data-layout="entry"] button::after { inset-block: -4px; }
 .paper-ui .pe-banks { min-width: 0; margin: 16px var(--paper-screen-inset) 0; padding: 0; border: 0; }
@@ -105,17 +112,18 @@
 .paper-ui .pe-budget[data-layout="entry"] .pe-input-box,
 .paper-ui .pe-bank-field[data-layout="entry"] button {
   /* Move the value center halfway between the label bottom and the entry line. */
-  --pe-selected-value-offset: calc((var(--pe-raised-label-edge) - var(--pe-visible-rule-width, var(--pe-entry-rule-width))) / 2);
+  --pe-selected-value-offset: calc((var(--pe-raised-label-edge) - var(--pe-entry-rule-width)) / 2);
   position: relative;
   border: 0;
   border-radius: 0;
   background: transparent;
-  padding-inline: var(--pe-entry-inline-inset);
+  padding-inline: 0;
 }
 .paper-ui .pe-budget[data-layout="entry"] .pe-input-box {
   height: var(--pe-entry-field-height);
 }
-.pe-budget[data-layout="entry"] .pe-input-box:has(> input:not(:placeholder-shown)) > :is(input, .pe-currency-toggle),
+.pe-budget[data-layout="entry"] .pe-input-box > .pe-currency-toggle,
+.pe-budget[data-layout="entry"] .pe-input-box > input:not(:placeholder-shown),
 .pe-bank-copy[data-filled] .pe-bank-choice,
 .pe-bank-field[data-layout="entry"] button:has(.pe-bank-copy[data-filled]) .pe-field-chevron {
   translate: 0 var(--pe-selected-value-offset);
@@ -140,7 +148,6 @@
 }
 .paper-ui [data-preview-rule]::after { visibility: hidden; }
 .paper-ui .pe-budget[data-layout="entry"] .pe-input-box:has(> input:focus) {
-  --pe-visible-rule-width: var(--pe-entry-focus-rule-width);
   outline: none;
 }
 .paper-ui .pe-budget[data-layout="entry"] .pe-input-box:has(> input:focus)::before { opacity: 1; }
@@ -195,7 +202,7 @@
 .pe-bank-choice .paper-bank-mark { flex: none; }
 .pe-bank-copy > .pe-float-label,
 .pe-input-box > .pe-float-label {
-  position: absolute; inset-inline-start: var(--pe-entry-inline-inset);
+  position: absolute; inset-inline-start: 0;
   inset-block-start: 50%; transform: translateY(-50%); pointer-events: none;
 }
 .pe-bank-copy[data-filled] > .pe-float-label,
@@ -231,12 +238,13 @@
 .paper-ui .pe-no-banks { margin: 16px 0; color: #535953; font-size: 0.9375rem; }
 .paper-ui .pe-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .paper-ui .pe-conditions { margin: 24px var(--paper-screen-inset) 0; border-top: 1px solid #dedfdb; }
-.pe-entry:not(.pe-editor) .pe-form > .pe-conditions { padding-top: 8px; }
 .paper-ui .pe-condition { display: flex; min-height: 52px; padding: 12px 0; gap: 16px; align-items: flex-start; justify-content: space-between; color: var(--paper-ink); cursor: pointer; }
 .paper-ui .pe-condition:not(:has(.pe-description)) { align-items: center; }
 .paper-ui .pe-condition-copy { display: flex; flex-direction: column; gap: 4px; font-size: 0.9375rem; line-height: 1.375rem; }
 .paper-ui .pe-description { color: #535953; font-size: 0.9375rem; line-height: 1.3125rem; }
-.paper-ui.pe-entry-underline .pe-conditions { margin-top: 32px; padding-inline: 8px; border-top: 0; }
+.paper-ui.pe-entry-underline .pe-form > .pe-conditions {
+  flex: none; margin-block: auto; border-top: 0;
+}
 .paper-ui.pe-entry-underline .pe-condition { align-items: center; }
 .paper-ui.pe-entry-underline .pe-condition-copy { font-weight: 500; }
 .paper-ui.pe-entry-underline .pe-description { color: #6c726c; font-size: 0.8125rem; font-weight: 400; }
