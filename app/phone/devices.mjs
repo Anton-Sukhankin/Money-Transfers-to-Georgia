@@ -48,6 +48,9 @@ export function syncDeviceBackdrop(screen) {
       else screen.style.removeProperty('--device-loading-fade');
       if (loading && !leaving) screen.style.setProperty('--device-loading-surface', style.backgroundColor);
       else screen.style.removeProperty('--device-loading-surface');
+      if (leaving || (!loading && doc.querySelector('#root:not([inert])')?.firstElementChild)) {
+        screen.removeAttribute('data-launch-pending');
+      }
       const dialogs = doc.querySelectorAll('dialog:modal:not(.currency-page, .paper-picker-dialog)');
       const layers = Array.from(dialogs, (dialog, index) => {
         const color = win.getComputedStyle(dialog, '::backdrop').backgroundColor;

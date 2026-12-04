@@ -3,7 +3,7 @@ import { previewDataMessage, previewDataReady, routeDataModes } from '../preview
 
 const page = document.querySelector('#page');
 const dataMode = document.querySelector('#data-mode');
-const appUrl = new URL(page.src);
+const appUrl = new URL(page.dataset.src, document.baseURI);
 const view = 'methods';
 
 const query = new URLSearchParams(location.search);
@@ -34,7 +34,6 @@ window.addEventListener('message', event => {
 appUrl.searchParams.set('scenario', 'route-data');
 appUrl.searchParams.set('view', view);
 appUrl.searchParams.set('data', dataMode.value);
-page.src = appUrl.href;
 updateUrl();
 const overlay = document.createElement('div');
 overlay.className = 'preview-rules';
@@ -114,3 +113,4 @@ page.addEventListener('load', () => {
 });
 window.addEventListener('scroll', paintRules, { passive: true });
 mountDevicePreview(page, paintRules);
+page.src = appUrl.href;

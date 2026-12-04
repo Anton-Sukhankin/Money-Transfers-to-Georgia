@@ -76,7 +76,7 @@
 
 ## Полигон заставок
 
-На [входной заставке прототипа](http://127.0.0.1:6419/phone/?device=iphone-14&data=complete) знак из Paper появляется с анимацией «Плавный рост» на половине скорости исходного варианта. На [полигоне](http://127.0.0.1:6419/playgrounds/launch-motion/wordmark.html) можно повторить три исходных варианта. [Параметры движения при входе и промежуточных загрузках](../docs/design-system.md#paper-motion).
+На [входной заставке прототипа](http://127.0.0.1:6419/phone/?device=iphone-14&data=complete) знак RU GE появляется с анимацией «Плавный рост» на половине скорости исходного варианта. На [полигоне](http://127.0.0.1:6419/playgrounds/launch-motion/wordmark.html) можно повторить три исходных варианта. [Параметры движения при входе и промежуточных загрузках](../docs/design-system.md#paper-motion).
 
 [Каталог заставок](http://127.0.0.1:6419/playgrounds/launch-motion/) ведёт к [лоадерам стартового экрана](http://127.0.0.1:6419/playgrounds/launch-motion/start.html) и [«Орбите»](http://127.0.0.1:6419/playgrounds/launch-motion/discs.html). Для загрузки с тремя точками откройте [прямое превью](http://127.0.0.1:6419/playgrounds/launch-motion/start.html#dots). Эти эксперименты собраны в [исходниках полигона](playgrounds/launch-motion/).
 

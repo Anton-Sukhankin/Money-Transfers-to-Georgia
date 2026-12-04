@@ -47,7 +47,8 @@ body { margin: 0; }
   cursor: pointer;
 }
 
-.device-screen iframe { width: 100%; height: 100%; border: 0; background: var(--color-paper-screen); }
+.device-screen[data-launch-pending] { --device-loading-surface: var(--color-paper-launch); }
+.device-screen iframe { width: 100%; height: 100%; border: 0; }
 .preview-rules { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
 .preview-rules > i { position: absolute; height: 1px; }
 .controls select:focus-visible, iframe:focus-visible { outline: 3px solid #235fa6; outline-offset: 1px; }

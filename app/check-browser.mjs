@@ -194,7 +194,7 @@ async function checkLaunchLogo() {
       dots: node.querySelectorAll('.transfer-loading-dot').length,
     };
   });
-  assert.deepEqual(appearance, { fillsViewport: true, background: 'rgb(120, 207, 108)', centered: true, logoSize: [140, 36], dots: 0 });
+  assert.deepEqual(appearance, { fillsViewport: true, background: 'rgb(120, 207, 108)', centered: true, logoSize: [128, 26], dots: 0 });
   await splash.waitFor({ state: 'hidden' });
 }
 async function checkTransferLoading(kind) {
@@ -538,6 +538,39 @@ try {
         assert.match(calculation, /Комиссия за снятие\s+5,00 GEL/);
         assert.doesNotMatch(calculation, /учебн|Набор данных/iu);
       }
+    }
+  });
+
+  await check('В телефонном превью зелёный фон виден до загрузки приложения', async () => {
+    const preview = await browser.newPage();
+    const green = 'rgb(120, 207, 108)';
+    let releaseApp;
+    const loadApp = new Promise(resolve => { releaseApp = resolve; });
+    const appRequests = [];
+    try {
+      await preview.route(url => url.pathname === '/', async route => {
+        if (route.request().isNavigationRequest()) {
+          appRequests.push(new URL(route.request().url()).searchParams.get('scenario'));
+          await loadApp;
+        }
+        await route.continue();
+      });
+      await preview.goto(new URL('phone/?device=iphone-14', base).href, { waitUntil: 'domcontentloaded' });
+      const screen = preview.locator('.device-screen');
+      const phone = preview.frameLocator('#page');
+      assert.equal(await screen.evaluate(node => getComputedStyle(node).backgroundColor), green);
+      assert.equal(await phone.locator('[data-transfer-loading]').count(), 0);
+      releaseApp();
+      const splash = phone.locator('[data-transfer-loading="launch"]');
+      await splash.waitFor();
+      assert.equal(await splash.evaluate(node => getComputedStyle(node).backgroundColor), green);
+      await splash.waitFor({ state: 'detached' });
+      await phone.getByRole('heading', { name: 'Параметры перевода', exact: true }).waitFor();
+      assert.equal(await screen.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 255, 255)');
+      assert.deepEqual(appRequests, ['route-data']);
+    } finally {
+      releaseApp();
+      await preview.close();
     }
   });
 
