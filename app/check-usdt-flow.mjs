@@ -208,6 +208,10 @@ export async function checkUsdtFlow(page, base) {
   await checkOffices(page, phone);
   await phone.getByRole('radio', { name: 'На счёт' }).check();
   await checkPayoutArt(phone.locator('.usdt-destination'), 'usdt');
+  const payout = phone.locator('.usdt-destination .pd-quote');
+  assert.equal(await payout.getByRole('button').count(), 0);
+  await payout.locator('.pd-amount-label').click();
+  assert.equal(await phone.getByRole('dialog').count(), 0, 'Нажатие на результат USDT сохраняет карточку');
   await checkStageGap(phone.locator('.usdt-destination'));
   assert.equal(await button(/Офис обменника.*Выбрать/iu).count(), 0);
   assert.match(normalize(await phone.locator('.usdt-destination').innerText()), /10 771,21/);

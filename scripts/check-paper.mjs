@@ -117,16 +117,13 @@ try {
   }
   async function checkDetails(page, example) {
     const summary = page.locator('.paper-bank-pair');
-    const fields = ['sender', 'budget', 'bank'];
-    if (example !== 'interbank') fields.push('receipt');
     assert.deepEqual(await summary.locator('button').evaluateAll(rows => rows.map(row => row.dataset.field)),
-      fields);
+      ['sender', 'budget', 'bank']);
+    assert.equal(await summary.locator('.pd-amount :is(button, input, [role="button"])').count(), 0,
+      example + ' — рассчитанная сумма доступна только для просмотра');
     const budgetEdit = summary.locator('[data-field="budget"] .paper-edit');
-    const receiptEdit = summary.getByRole('button', { name: 'Изменить сумму к получению' });
-    for (const label of example === 'interbank' ? [budgetEdit] : [budgetEdit, receiptEdit]) {
-      assert.ok(await label.isVisible(), example + ' — видно действие изменения суммы');
-      assert.equal(await label.innerText(), 'Изменить');
-    }
+    assert.ok(await budgetEdit.isVisible(), example + ' — видно действие изменения исходной суммы');
+    assert.equal(await budgetEdit.innerText(), 'Изменить');
     const [sending, receiving] = await summary.locator('.paper-transfer-stage').all();
     const [sender, budget, bank, amount] = await Promise.all([
       sending.locator('[data-field="sender"]').boundingBox(), sending.locator('[data-field="budget"]').boundingBox(),

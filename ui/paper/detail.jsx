@@ -18,14 +18,12 @@ const sections = {
 const hasValue = value => value !== null && value !== undefined && value !== '';
 
 export function PaperAmountCard({ method, amount, amountUnknown, quoteLabel = 'К получению', time, timingNote, lossAmount, lossPercent, reliability,
-  requiredRub, onEdit }) {
+  requiredRub }) {
   return <section className="pd-amount" aria-label="Сводка перевода">
     <div className="pd-quote" data-block="detail.quote">
       <div>
         <div className="pd-amount-heading">
           <div className="pd-amount-label">{quoteLabel}</div>
-          {onEdit && <button type="button" data-field="receipt" className="paper-edit pd-edit-amount" aria-haspopup="dialog"
-            aria-label="Изменить сумму к получению" onClick={event => onEdit(event.currentTarget)}>Изменить</button>}
           {method && <MethodMark method={method} payout className="pd-method-mark" />}
         </div>
         {amountUnknown ? <p className="pd-time">Сумма пока неизвестна</p>
@@ -251,8 +249,7 @@ export function PaperDetail({ item, parameters, onBack, onEdit, onExternal, init
       onEdit={onEdit} block="detail.bankSummary">
       <PaperAmountCard method={method} amount={item.amount} amountUnknown={item.amountUnknown}
         quoteLabel={detail.quoteLabel} time={item.time ?? item.evaluation?.duration?.reason} timingNote={detail.timingNote}
-        lossAmount={item.lossAmount} lossPercent={item.lossPercent} reliability={item.reliability} requiredRub={item.requiredRub}
-        onEdit={method !== 'interbank' && onEdit ? trigger => onEdit('receipt', trigger, item.amount) : undefined} />
+        lossAmount={item.lossAmount} lossPercent={item.lossPercent} reliability={item.reliability} requiredRub={item.requiredRub} />
     </BankSummary>
     {detail.resultNotice && <PaperNotice>{detail.resultNotice}</PaperNotice>}
     <div className="pd-actions">

@@ -156,8 +156,7 @@ export function UsdtDetail({ offer, parameters, form, onForm, onChangeOffer, onE
         <span className="paper-edit">Выбрать</span>
       </button> : <BankRow field="bank" id={parameters.bank} onEdit={onEdit} />}
       <PaperAmountCard method="usdt" quoteLabel={route.resultLabel} amount={route.amount} amountUnknown={!route.amount}
-        time={route.timing} requiredRub={parameters.currency === 'GEL' ? offer.budget : undefined}
-        onEdit={trigger => onEdit('receipt', trigger, route.amount)} />
+        time={route.timing} requiredRub={parameters.currency === 'GEL' ? offer.budget : undefined} />
     </div>
     {route.reason && <PaperNotice>{route.reason}</PaperNotice>}
     <div className="pd-actions">{['calculation','receipt','preparation'].map((type,index) =>

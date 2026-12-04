@@ -169,14 +169,11 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
       window.parent.postMessage({ type: previewDataReady }, window.location.origin);
     }
   }, [routeData]);
-  function edit(field, trigger, amount) {
-    if (['sender', 'bank', 'budget', 'receipt'].includes(field) && snapshot) {
+  function edit(field, trigger) {
+    if (['sender', 'bank', 'budget'].includes(field) && snapshot) {
       fieldTrigger.current = trigger ?? document.activeElement;
-      const parameters = snapshot.parameters;
-      const editReceipt = field === 'receipt';
-      const useGel = editReceipt && receiveTarget && (!routeData || dataOptions.mode !== 'verified');
-      setDraft(useGel && parameters.currency !== 'GEL' ? { ...parameters, currency: 'GEL', budget: amount ?? '' } : parameters);
-      setEditingField(editReceipt ? 'budget' : field);
+      setDraft(snapshot.parameters);
+      setEditingField(field);
       return;
     }
     rememberOrigin(field?.currentTarget || trigger);

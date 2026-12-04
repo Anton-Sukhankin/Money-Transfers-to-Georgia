@@ -7,9 +7,6 @@
 .pd-quote { position: relative; padding: 20px 20px 20px 15px; }
 .pd-amount-heading { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
 .pd-amount-heading:has(.pd-method-mark) { padding-inline-end: 40px; }
-.pd-amount-heading:has(.pd-method-mark):has(.pd-edit-amount) { padding-inline-end: 48px; }
-.pd-edit-amount { flex: none; margin-inline-start: auto; padding: 0; border: 0; background: transparent; }
-.pd-edit-amount::before { content: ''; position: absolute; inset: 0; }
 .pd-method-mark { position: absolute; inset-block-start: 20px; inset-inline-end: 20px; object-fit: contain; pointer-events: none; }
 .pd-quote:has(.pd-method-mark) :is(.pd-money, p.pd-time) { padding-inline-end: 42px; }
 .pd-amount-label { color: #4f6457; }
