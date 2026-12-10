@@ -172,9 +172,10 @@ export function BankList({ selected, onSelect, kind = 'recipient', banks = bankF
   return <fieldset className="pe-banks" data-country={kind}>
     <legend className={hideLegend ? 'pe-visually-hidden' : undefined}>{kind === 'sender' ? 'Банк отправителя' : 'Банк получения'}</legend>
     {banks.map(bank => <button type="button" className="pe-bank" key={bank.id} onClick={() => onSelect(bank.id)}
-      aria-current={bank.id === selected || undefined}>
+      aria-pressed={bank.id === selected}>
       <BankMark bank={bank} />
       <span>{bank.label}</span>
+      <span className="pe-choice-indicator" aria-hidden="true" />
     </button>)}
   </fieldset>;
 }
@@ -224,11 +225,10 @@ export function CurrencyList({ currency = 'RUB', onSelect, inAmountEditor = fals
         <span className="pe-currency-copy">{rub ? 'Отправить рубли' : 'Получить лари'}
           {note && <small>{note}</small>}
         </span>
-        <svg className={unavailable ? 'pe-alert-icon' : 'pe-row-chevron'} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-          {!unavailable ? <path d="m9 6 6 6-6 6" /> : <>
-            <circle cx="12" cy="12" r="8.5" /><path d="M12 7.75v5.25" /><circle cx="12" cy="16" r=".5" />
-          </>}
-        </svg>
+        {unavailable && <svg className="pe-alert-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" /><path d="M12 7.75v5.25" /><circle cx="12" cy="16" r=".5" />
+        </svg>}
+        <span className="pe-choice-indicator" aria-hidden="true" />
       </button>;
     })}
   </div>;

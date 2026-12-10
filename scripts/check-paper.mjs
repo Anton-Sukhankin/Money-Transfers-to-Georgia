@@ -422,7 +422,10 @@ try {
           if (index < rows.length - 1) assert.equal(color, 'rgb(211, 212, 208)', id);
         });
       }
-      if (id === 'paper-entry--bank-choices') await checkBankSelection(page);
+      if (id === 'paper-entry--bank-choices') {
+        await checkBankSelection(page);
+        assert.equal(await page.locator('.pe-choice-indicator:visible').count(), 0, 'Вне модального окна отметки скрыты');
+      }
       if (['paper-entry--parameters','paper-results--found','paper-detail--crown'].includes(id)) {
         await page.setViewportSize({ width:400, height:780 });
         if (id === 'paper-entry--parameters') {

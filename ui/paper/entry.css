@@ -277,6 +277,14 @@
 .paper-ui .pe-currency-symbol { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--paper-surface); color: var(--paper-ink); font-size: 1.375rem; }
 .paper-ui .pe-currency-copy { flex: 1; display: grid; gap: 3px; font-size: 0.9375rem; line-height: 1.25rem; font-weight: 500; }
 .paper-ui .pe-currency-copy small { color: var(--paper-status-text); font-size: 0.9375rem; line-height: 1.125rem; font-weight: 400; }
-.paper-ui .pe-row-chevron, .paper-ui .pe-alert-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.paper-ui .pe-row-chevron { color: #535353; }
-.paper-ui .pe-alert-icon { color: var(--paper-status-text); }
+.paper-ui .pe-alert-icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: var(--paper-status-text); }
+.pe-choice-indicator {
+  display: none; flex: none; place-items: center; box-sizing: border-box;
+  width: 20px; height: 20px; margin-inline-start: auto;
+  color: var(--paper-status-text); border: 1.5px solid currentColor; border-radius: 50%;
+}
+dialog:modal .pe-choice-indicator { display: grid; }
+[aria-pressed="true"] > .pe-choice-indicator { color: var(--paper-ink); }
+[aria-pressed="true"] > .pe-choice-indicator::after {
+  content: ''; width: 0; height: 0; border: 5px solid currentColor; border-radius: 50%;
+}
