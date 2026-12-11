@@ -8,7 +8,7 @@ import {
 } from '../ui/paper/detail.jsx';
 import { LocationPicker } from '../ui/paper/LocationPicker.jsx';
 import { PickupMark } from '../ui/paper/PickupMark.jsx';
-import { recipients, senders } from './playgrounds/results-variants/banks.mjs';
+import { recipients, senders } from '../ui/paper/banks.mjs';
 import { gausOffices, getUsdtDetail } from './usdt-offers.mjs';
 import './usdt-screens.css';
 
@@ -108,8 +108,8 @@ function OfferDialog({ panel, offer, form, route, onClose }) {
   </PaperDialog>;
 }
 
-export function UsdtDetail({ offer, parameters, form, onForm, onChangeOffer, onEdit, onBack }) {
-  const [panel, setPanel] = useState(null);
+export function UsdtDetail({ offer, parameters, form, onForm, onChangeOffer, onEdit, onBack, initialPanel }) {
+  const [panel, setPanel] = useState(() => initialPanel ? { type: initialPanel } : null);
   const route = getUsdtDetail(offer, form, parameters);
   const cash = form === 'cash';
   const descriptions = cash

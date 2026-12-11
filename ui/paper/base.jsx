@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { recipients, senders } from '../../app/playgrounds/results-variants/banks.mjs';
+import { recipients, senders } from './banks.mjs';
 import { methodIcons } from './methodIcons.jsx';
 import { ScrollLayout } from './ScrollLayout.jsx';
 import agentArt from './payout-art/agent.png?no-inline';

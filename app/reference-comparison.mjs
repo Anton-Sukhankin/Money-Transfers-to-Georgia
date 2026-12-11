@@ -1,4 +1,4 @@
-import { recipients, senders } from './playgrounds/results-variants/banks.mjs';
+import { recipients, senders } from '../ui/paper/banks.mjs';
 import { koronaAccountInstructions, paperExampleItems } from '../ui/paper/data.mjs';
 import { parseBudget, parseRubBudget, rublesForReceipt } from './model.mjs';
 import { createRoute, evaluateRoute, moneyValue, unknownValue } from './route-model.mjs';

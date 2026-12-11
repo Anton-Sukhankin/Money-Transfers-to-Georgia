@@ -5,13 +5,16 @@ import {
 } from 'transfer-monitor-ui';
 import { PaperFlow } from '../app/PaperFlow.jsx';
 import { referenceComparison } from '../app/reference-comparison.mjs';
+import { getUsdtDetail, getUsdtOffers } from '../app/usdt-offers.mjs';
 import { paperExampleItems, paperSupplementItems } from '../ui/paper/data.mjs';
 
 export default { id: 'paper-detail', title: 'Светлая библиотека/03 Подробности', parameters: { layout: 'fullscreen' } };
 
 const params = { sender: 'alfa', bank: 'tbc', budget: '150 000', currency: 'RUB', conditions: [] };
 const korona = paperExampleItems.find(item => item.id === 'korona');
-const [usdt, , agent] = paperExampleItems;
+const agent = paperExampleItems.find(item => item.id === 'agent');
+const usdtParameters = { ...params, budget: '350 000' };
+const atlas = getUsdtOffers(usdtParameters, 'complete').offers.find(offer => offer.seller === 'Atlas Desk');
 const card = paperSupplementItems.find(item => item.id === 'iban');
 const frame = { maxWidth: 400, padding: 'var(--paper-content-top) 16px 16px', margin: '0 auto' };
 
@@ -50,6 +53,16 @@ function methodStory(id, name, initialPanel) {
   };
 }
 
+function UsdtPreview({ initialPanel, showOffers = false }) {
+  return <PaperFlow routeData initialDataMode="complete" initialDataView="methods"
+    initialParameters={usdtParameters} initialScreen={showOffers ? 'offers' : 'offer-detail'}
+    initialMethod="usdt" initialOfferId={showOffers ? undefined : atlas.id} initialPanel={initialPanel} />;
+}
+
+function usdtStory(name, initialPanel) {
+  return { name, render: () => <UsdtPreview initialPanel={initialPanel} /> };
+}
+
 export const Crown = methodStory('korona', 'Золотая Корона');
 export const TransferStages = {
   name: 'Отправление и получение · пять способов',
@@ -58,7 +71,7 @@ export const TransferStages = {
     method: { name: 'Способ перевода', options: paperExampleItems.map(item => item.id),
       control: { type: 'select', labels: Object.fromEntries(paperExampleItems.map(item => [item.id, item.name])) } },
   },
-  render: ({ method }) =>
+  render: ({ method }) => method === 'usdt' ? <UsdtPreview key={method} /> :
     <PaperFlow key={method} reference initialParameters={params} initialScreen="detail" initialMethod={method} />,
 };
 export const CrownCalculation = methodStory('korona', 'Золотая Корона · Расчёт суммы', 'calculation');
@@ -74,10 +87,12 @@ export const AgentCalculation = methodStory('agent', 'Платёжный аге�
 export const AgentReceipt = methodStory('agent', 'Платёжный агент · Как получить деньги', 'receipt');
 export const AgentPreparation = methodStory('agent', 'Платёжный агент · Что подготовить', 'preparation');
 
-export const Usdt = methodStory('usdt', 'USDT через P2P и обменник');
-export const UsdtCalculation = methodStory('usdt', 'USDT через P2P и обменник · Расчёт суммы', 'calculation');
-export const UsdtReceipt = methodStory('usdt', 'USDT через P2P и обменник · Как получить деньги', 'receipt');
-export const UsdtPreparation = methodStory('usdt', 'USDT через P2P и обменник · Что подготовить', 'preparation');
+export const UsdtOffers = { name: 'USDT · Выбор объявления', render: () => <UsdtPreview showOffers /> };
+export const Usdt = usdtStory('USDT через P2P и обменник');
+export const UsdtTerms = usdtStory('USDT через P2P и обменник · Условия объявления', 'terms');
+export const UsdtCalculation = usdtStory('USDT через P2P и обменник · Расчёт суммы', 'calculation');
+export const UsdtReceipt = usdtStory('USDT через P2P и обменник · Как получить деньги', 'receipt');
+export const UsdtPreparation = usdtStory('USDT через P2P и обменник · Что подготовить', 'preparation');
 
 export const Interbank = methodStory('interbank', 'Рублёвый межбанк');
 export const InterbankCalculation = methodStory('interbank', 'Рублёвый межбанк · Расчёт суммы', 'calculation');
@@ -132,7 +147,8 @@ function ReceiptExample() {
     <label>Способ перевода <select value={method} onChange={e => setMethod(e.target.value)}>
       {paperExampleItems.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
     </select></label>
-    <PaperReceipt items={detail.receipt} link={detail.receiptLink} layout={detail.receiptLayout} />
+    {method === 'usdt' ? <PaperReceipt items={getUsdtDetail(atlas, 'cash', usdtParameters).receipt} layout="sequence" /> :
+      <PaperReceipt items={detail.receipt} link={detail.receiptLink} layout={detail.receiptLayout} />}
   </Specimen>;
 }
 export const Receipt = { name: 'Инструкция получения', render: () => <ReceiptExample /> };
@@ -145,13 +161,13 @@ export const Notice = {
 };
 export const OtherBanks = {
   name: 'Другие банки для этого способа',
-  args: { names: usdt.detail.otherBanks },
+  args: { names: agent.detail.otherBanks },
   render: args => <Specimen><PaperOtherBanks {...args} /></Specimen>,
 };
 
 function ProviderExample() {
   const [open, setOpen] = useState(false);
-  return <PaperScreen footer={<PaperProviderFooter caption={usdt.detail.providerCaption} onContinue={() => setOpen(true)} />}>
+  return <PaperScreen footer={<PaperProviderFooter caption={agent.detail.providerCaption} onContinue={() => setOpen(true)} />}>
     {open && <PaperDialog title="Перейти к обмену" onDismiss={() => setOpen(false)}>
       <p className="pd-note">Адрес исполнителя пока уточняется.</p></PaperDialog>}
   </PaperScreen>;

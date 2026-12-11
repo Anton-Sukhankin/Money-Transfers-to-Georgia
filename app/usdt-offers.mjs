@@ -1,5 +1,5 @@
 import { banks, parseBudget, parseRubBudget, rublesForReceipt } from './model.mjs';
-import { archiveRoutes } from './playgrounds/results/tbc-example.mjs';
+import { archiveRoutes } from '../shared/reference-routes.mjs';
 
 const number = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
 const fixed = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

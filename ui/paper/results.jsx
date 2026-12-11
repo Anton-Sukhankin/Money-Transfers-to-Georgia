@@ -1,9 +1,9 @@
 import React, { useId } from 'react';
 import { BankSummary, MethodMark, PaperButton, PaperHeader, PaperScreen } from './base.jsx';
 import { TransferLoading } from '../../app/TransferLoading.jsx';
-import noMatches from '../../app/playgrounds/results/state-art/no-matches.png';
-import unsupported from '../../app/playgrounds/results/state-art/unsupported-conditions.png';
-import calculationError from '../../app/playgrounds/results/state-art/calculation-error.png';
+import noMatches from './state-art/no-matches.png';
+import unsupported from './state-art/unsupported-conditions.png';
+import calculationError from './state-art/calculation-error.png';
 import './results.css';
 
 const sortLabels = {

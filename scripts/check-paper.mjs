@@ -36,10 +36,16 @@ try {
   const measurements = [];
   const palette = paperPaletteCheck();
   const detailExamples = {
-    crown:'4 570,44', agent:'4 579,90', usdt:'4 646,14', interbank:'4 631,94', iban:'4 488,61',
+    crown:'4 570,44', agent:'4 579,90', interbank:'4 631,94', iban:'4 488,61',
     'current-card':'4 471,25', 'current-usdt':'4 628,17', 'current-crown':'4 552,76',
   };
   const checkedDialogs = [];
+  const offerDialogs = {
+    'paper-detail--usdt-terms': 'Условия объявления',
+    'paper-detail--usdt-calculation': 'Расчёт суммы',
+    'paper-detail--usdt-receipt': 'Как получить деньги',
+    'paper-detail--usdt-preparation': 'Что подготовить',
+  };
   async function checkHeaders(page, name) {
     await page.evaluate(() => Promise.allSettled(document.getAnimations()
       .filter(animation => animation.id.startsWith('paper-')).map(animation => animation.finished)));
@@ -148,7 +154,7 @@ try {
     assert.deepEqual(await columns.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).borderInlineStartWidth)), ['0px', '1px']);
     assert.equal(await columns.last().evaluate(node => getComputedStyle(node).borderInlineStart), '1px solid rgb(207, 205, 186)');
     const footer = page.getByRole('button',{name:'Перейти к обмену'});
-    assert.equal(await footer.count(), Number(['agent','usdt','current-usdt'].includes(example)));
+    assert.equal(await footer.count(), Number(['agent','current-usdt'].includes(example)));
     if (await footer.count()) {
       const panel = page.locator('.pd-provider');
       assert.equal((await panel.innerText()).trim(), 'Перейти к обмену');
@@ -187,7 +193,7 @@ try {
       if (name === 'Как получить деньги') {
         const branches = ['iban', 'current-card'].includes(example);
         const list = dialog.getByRole('list', { name: branches ? 'Варианты получения' : 'Порядок получения' });
-        const expectedSteps = ['usdt', 'current-usdt'].includes(example) ? 3 : 2;
+        const expectedSteps = example === 'current-usdt' ? 3 : 2;
         assert.equal(await list.getByRole('listitem').count(), expectedSteps);
         for (const step of await list.getByRole('listitem').all()) {
           const route = await step.evaluate(el => {
@@ -262,6 +268,20 @@ try {
     while (queue.length) {
       const { id } = queue.shift();
       await page.goto(catalog + '/iframe.html?viewMode=story&id=' + id);
+      if (id === 'paper-flow--launch') {
+        const splash = page.getByRole('status', { name: 'Запускаем приложение' });
+        await splash.waitFor();
+        const logo = splash.locator('img');
+        assert.equal(await splash.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(120, 207, 108)');
+        assert.deepEqual(await logo.evaluate(async image => {
+          await image.decode();
+          const style = getComputedStyle(image);
+          return [image.naturalWidth, image.naturalHeight, style.animationName, style.animationDuration];
+        }), [128, 26, 'launch-logo-grow', '1.04s']);
+        assert.equal(await page.locator('main[inert]').count(), 1);
+        await splash.waitFor({ state: 'detached' });
+        await page.getByRole('heading', { name: 'Параметры перевода' }).waitFor();
+      }
       await page.locator('#storybook-root .paper-ui').first().waitFor();
       if (/^paper-entry--(sender-bank|recipient-bank|currencies)/.test(id)) await page.getByRole('dialog').waitFor();
       await page.evaluate(() => document.fonts.ready);
@@ -337,6 +357,40 @@ try {
           return [bounds.width, bounds.height, getComputedStyle(node).backgroundColor, dots];
         });
         assert.deepEqual(loading, [page.viewportSize().width, page.viewportSize().height, 'rgb(255, 255, 255)', Array(3).fill('rgb(120, 207, 108)')], id + ' — экран загрузки');
+      }
+      if (id === 'paper-entry--subscription') {
+        const toggle = page.getByRole('switch', { name: 'Есть подписка в банке отправителя' });
+        assert.deepEqual(await toggle.evaluate(input => {
+          const row = input.closest('label');
+          const [copy] = row.children;
+          const [title, description] = Array.from(copy.children, node => {
+            const type = getComputedStyle(node);
+            return [type.fontSize, type.lineHeight, type.fontWeight];
+          });
+          return [title, description, getComputedStyle(copy).gap, getComputedStyle(row).alignItems];
+        }), [['15px', '20px', '500'], ['13px', '16px', '400'], '5px', 'center']);
+        await toggle.check();
+        assert.ok(await toggle.isChecked());
+      }
+      if (id === 'paper-entry--presets') {
+        const quick = page.getByRole('group', { name: 'Быстрые суммы' });
+        assert.equal(await quick.evaluate(group => getComputedStyle(group).paddingInline), '0px');
+        const preset = quick.getByRole('button', { name: /30\s000/ });
+        const amount = page.getByRole('textbox', { name: 'Сумма перевода' });
+        await preset.click();
+        assert.match(await amount.inputValue(), /30\s000/);
+        await preset.click();
+        assert.equal(await amount.inputValue(), '');
+      }
+      if (id === 'paper-amount-editor--lari-target') {
+        const dialog = page.getByRole('dialog', { name: 'Изменить сумму' });
+        await dialog.getByRole('textbox', { name: 'Сумма к получению' }).fill('4200');
+        await dialog.getByRole('button', { name: 'Применить' }).click();
+        await dialog.waitFor({ state: 'hidden' });
+        const budget = page.locator('button[data-field="budget"]');
+        assert.match(await budget.innerText(), /4\s200\s+GEL/);
+        await budget.click();
+        assert.match(await dialog.getByRole('textbox', { name: 'Сумма к получению' }).inputValue(), /4\s200/);
       }
       if (['paper-entry--parameters', 'paper-entry--both-banks', 'paper-entry--edit'].includes(id)) {
         const layout = await page.locator('.pe-entry').evaluate(screen => {
@@ -439,6 +493,27 @@ try {
         for (const border of borders) assert.equal(border, '1px solid rgb(211, 212, 208)', id + ' — нижняя линия строки');
       }
       if (Object.hasOwn(detailExamples,example)) await checkDetails(page,example);
+      if (Object.hasOwn(offerDialogs, id)) {
+        const dialog = page.getByRole('dialog', { name: offerDialogs[id] });
+        assert.ok(await dialog.getByText('Bybit · Atlas Desk', { exact: true }).isVisible(), id);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+      }
+      if (id === 'paper-detail--usdt' || Object.hasOwn(offerDialogs, id)) {
+        const destination = page.locator('.usdt-destination');
+        assert.match(await page.locator('.usdt-chosen').innerText(), /Atlas Desk/);
+        assert.match(await destination.locator('.pd-money').innerText(), /10\s840,99/);
+        assert.equal(await destination.locator('.pd-amount').getByRole('button').count(), 0);
+        const account = page.getByRole('radio', { name: 'На счёт' });
+        await account.check();
+        assert.match(await destination.locator('.pd-money').innerText(), /10\s771,21/);
+      }
+      if (id === 'paper-detail--usdt-offers') {
+        await page.getByRole('button', { name: /Atlas Desk/ }).click();
+        await page.locator('.usdt-chosen').getByText('Atlas Desk', { exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Назад', exact: true }).click();
+        await page.getByRole('heading', { name: 'Выбор объявления' }).waitFor();
+      }
       if (['paper-entry--sender-bank', 'paper-entry--recipient-bank'].includes(id)) {
         const rows = await page.locator('.pe-bank').evaluateAll(nodes => nodes.map(node => {
           const style = getComputedStyle(node);
@@ -536,6 +611,13 @@ try {
     await destination.waitFor();
     await metricPage.evaluate(() => document.fonts.ready);
     const cells = destination.locator('.pd-metric');
+    if (method === 'usdt') {
+      assert.equal(await cells.count(), 0, 'USDT — карточка выбранного объявления');
+      assert.ok(await metricPage.locator('.usdt-chosen').isVisible());
+      assert.ok(await destination.locator('.pd-money').isVisible());
+      assert.ok(await metricPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), method);
+      continue;
+    }
     assert.equal(await cells.count(), 2, method);
     const [left, right] = await cells.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
     assert.ok(Math.abs(left - right) <= 1, method + ' — равные колонки при ширине 320 px');

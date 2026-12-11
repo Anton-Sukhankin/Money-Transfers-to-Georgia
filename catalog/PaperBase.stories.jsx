@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { comparisonParametersDescription, entryDescription, entryTitle } from '../shared/comparison-copy.mjs';
 import { AmountEditor, BankMark, BankSummary, MethodMark, PaperBankPicker, PaperButton, PaperHeader, PaperScreen } from 'transfer-monitor-ui';
-import { senders } from '../app/playgrounds/results-variants/banks.mjs';
+import { senders } from '../ui/paper/banks.mjs';
 
 export default { title: 'Светлая библиотека/Основы', id: 'paper-base' };
 

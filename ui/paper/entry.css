@@ -80,10 +80,9 @@
 .paper-ui .pe-presets button:disabled { cursor: default; background: var(--paper-disabled-action); color: var(--paper-status-text); }
 .paper-ui .pe-presets[data-layout="entry"] {
   display: grid; gap: 8px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pe-preset-min, 5rem)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
   padding: 8px 8px 0;
 }
-.pe-presets[data-wide-labels] { --pe-preset-min: 6.25rem; }
 .paper-ui .pe-presets[data-layout="entry"] button {
   padding: 9px min(13px, 8%); border: 0; background: var(--paper-surface);
   font-size: 1rem; line-height: 1.125rem; white-space: nowrap;

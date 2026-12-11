@@ -46,11 +46,11 @@ const closeAmount = async () => {
   await confirm.waitFor({ state: 'hidden' });
 };
 const focused = element => element.evaluate(node => node === document.activeElement);
-async function checkPickupDirectory(surface, preview) {
-  const trigger = surface.getByRole('button', { name: /^Пункт выдачи Тбилиси Выбрать$/ });
+async function checkPickupDirectory(phone, previewFrame) {
+  const trigger = phone.getByRole('button', { name: /^Пункт выдачи Тбилиси Выбрать$/ });
   await checkPickupMark(trigger);
   await trigger.click();
-  const dialog = surface.getByRole('dialog', { name: 'Пункты выдачи в Тбилиси' });
+  const dialog = phone.getByRole('dialog', { name: 'Пункты выдачи в Тбилиси' });
   assert.ok(await focused(dialog.getByRole('heading')));
   await dialog.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
   await dialog.getByText('Выберите пункт, чтобы открыть карту', { exact: true }).waitFor();
@@ -74,25 +74,24 @@ async function checkPickupDirectory(surface, preview) {
     ['церетели', '41.746028,44.778311'], ['руставели', '41.69905,44.798285'], ['горгасали', '41.681291,44.823787'],
   ]) {
     await search.fill(street);
-    await checkLocationMap(page, surface, dialog, offices, coordinates);
+    await checkLocationMap(page, phone, dialog, offices, coordinates);
   }
   await dialog.getByRole('button', { name: 'Закрыть' }).click();
   await dialog.waitFor({ state: 'hidden' });
   assert.ok(await focused(trigger));
   await trigger.click();
   assert.equal(await offices.count(), 5);
-  const viewport = page.viewportSize();
-  const originalHeight = await preview?.evaluate(el => el.style.height);
-  try {
-    if (preview) await preview.evaluate(el => { el.style.height = '320px'; });
-    else await page.setViewportSize({ ...viewport, height: 320 });
-    await offices.last().scrollIntoViewIfNeeded();
-    assert.ok(await dialog.locator('[data-screen-scroll]').evaluate(el => el.scrollTop > 0 && el.scrollWidth <= el.clientWidth));
-    assert.ok(await offices.last().evaluate(el => el.getBoundingClientRect().bottom <= window.innerHeight + 1));
-    await checkLocationMap(page, surface, dialog, offices.last(), '41.681291,44.823787', { escape: true });
-  } finally {
-    if (preview) await preview.evaluate((el, height) => { el.style.height = height; }, originalHeight);
-    else await page.setViewportSize(viewport);
+  if (previewFrame) {
+    const originalHeight = await previewFrame.evaluate(el => el.style.height);
+    try {
+      await previewFrame.evaluate(el => { el.style.height = '320px'; });
+      await offices.last().scrollIntoViewIfNeeded();
+      assert.ok(await dialog.locator('[data-screen-scroll]').evaluate(el => el.scrollTop > 0 && el.scrollWidth <= el.clientWidth));
+      assert.ok(await offices.last().evaluate(el => el.getBoundingClientRect().bottom <= window.innerHeight + 1));
+      await checkLocationMap(page, phone, dialog, offices.last(), '41.681291,44.823787', { escape: true });
+    } finally {
+      await previewFrame.evaluate((el, height) => { el.style.height = height; }, originalHeight);
+    }
   }
   await dialog.getByRole('heading').press('Escape');
   await dialog.waitFor({ state: 'hidden' });
@@ -566,7 +565,6 @@ try {
       releaseApp();
       const splash = phone.locator('[data-transfer-loading="launch"]');
       await splash.waitFor();
-      await preview.frame({ url: url => url.pathname === '/' }).waitForLoadState();
       assert.equal(await splash.evaluate(node => getComputedStyle(node).backgroundColor), green);
       await splash.waitFor({ state: 'detached' });
       await phone.getByRole('heading', { name: 'Параметры перевода', exact: true }).waitFor();
@@ -1021,37 +1019,6 @@ try {
     await draft.waitFor({ state: 'hidden' });
     await page.getByText(/Нужно отправить ≈/).waitFor();
     assert.match(await page.locator('button[data-field="budget"]').innerText(), /4\s200/);
-  });
-
-  await check('Отдельные маршруты мобильного просмотра полигонов', async () => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    const views = {
-      playground: 'playgrounds/',
-      flow: 'playgrounds/results/',
-      banks: 'playgrounds/banks/',
-      currency: 'playgrounds/results/',
-      conditions: 'playgrounds/results/',
-      budget: 'playgrounds/results/',
-      results: 'playgrounds/results-variants/',
-      detail: 'playgrounds/detail-variants/',
-    };
-    const phone = page.frameLocator('#page');
-    const device = page.getByRole('combobox', { name: 'Устройство' });
-    for (const [view, path] of Object.entries(views)) {
-      const url = new URL('/phone/lab.html', base);
-      url.searchParams.set('view', view);
-      url.searchParams.set('device', 'galaxy-s8');
-      await page.goto(url.href);
-      await phone.locator('main').first().waitFor();
-      assert.equal(await phone.locator('body').evaluate(body => body.ownerDocument.location.pathname), '/' + path);
-      assert.equal(await device.inputValue(), 'galaxy-s8');
-      assert.equal(await page.getByRole('combobox', { name: 'Набор данных' }).count(), 0);
-    }
-    const frameUrl = await page.locator('#page').getAttribute('src');
-    await device.selectOption('google-pixel-6-pro');
-    assert.equal(new URL(page.url()).searchParams.get('view'), 'detail');
-    assert.equal(new URL(page.url()).searchParams.get('device'), 'google-pixel-6-pro');
-    assert.equal(await page.locator('#page').getAttribute('src'), frameUrl);
   });
 
   assert.deepEqual(errors, []);

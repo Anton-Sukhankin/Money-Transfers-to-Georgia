@@ -1,5 +1,12 @@
-import { banks } from '../../../shared/banks.mjs';
-import { bankMarks } from '../results/tbc-example.mjs';
+import { banks } from '../../shared/banks.mjs';
+
+const bankMarks = {
+  bog: new URL('./bank-marks/bog.svg', import.meta.url).href,
+  tbc: new URL('./bank-marks/tbc.svg', import.meta.url).href,
+  credo: new URL('./bank-marks/credo.png', import.meta.url).href,
+  liberty: new URL('./bank-marks/liberty.png', import.meta.url).href,
+  basis: new URL('./bank-marks/basis.svg', import.meta.url).href,
+};
 
 // Names and vector marks from the Paper sender picker. These are design examples.
 export const senders = [

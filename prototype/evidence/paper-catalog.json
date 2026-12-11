@@ -1,6 +1,6 @@
 {
   "browser": "158.0.4370.61",
-  "colorChecks": 49,
+  "colorChecks": 50,
   "components": [
     "PaperScreen",
     "PaperBack",
@@ -44,6 +44,7 @@
   "stories": [
     "paper-amount-editor--currency",
     "paper-amount-editor--lari",
+    "paper-amount-editor--lari-target",
     "paper-amount-editor--rubles",
     "paper-base--marks",
     "paper-base--navigation",
@@ -81,8 +82,10 @@
     "paper-detail--transfer-stages",
     "paper-detail--usdt",
     "paper-detail--usdt-calculation",
+    "paper-detail--usdt-offers",
     "paper-detail--usdt-preparation",
     "paper-detail--usdt-receipt",
+    "paper-detail--usdt-terms",
     "paper-entry--bank-choices",
     "paper-entry--both-banks",
     "paper-entry--budget",
@@ -97,6 +100,7 @@
     "paper-entry--recipient-bank",
     "paper-entry--sender-bank",
     "paper-entry--subscription",
+    "paper-flow--launch",
     "paper-flow--main",
     "paper-flow--retry",
     "paper-results--empty",

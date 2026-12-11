@@ -3,16 +3,15 @@ import { BankMark, PaperButton, PaperHeader, PaperScreen } from './base.jsx';
 import { PickerDialog, PickerTools } from './PickerDialog.jsx';
 import { animatePresetAmount, stopPresetAmountMotion } from './motion.js';
 import { banks as supportedBanks } from '../../shared/banks.mjs';
-import { senders } from '../../app/playgrounds/results-variants/banks.mjs';
+import { senders } from './banks.mjs';
 import { comparisonParametersDescription, entryDescription, entryTitle } from '../../shared/comparison-copy.mjs';
 import { screenScroller } from '../../shared/screen-scroll.mjs';
 import geFlag from '../flag-ge.svg';
-import lariArt from '../../app/playgrounds/results/state-art/lari-budget.png';
+import lariArt from './state-art/lari-budget.png';
 import './entry.css';
 
-const startRubPresets = [15000, 30000, 50000];
-const rubPresets = [30000, 100000, 150000, 350000];
-const gelPresets = [500, 1000, 3000, 5000];
+const rubPresets = [15000, 30000, 50000];
+const gelPresets = [500, 1000, 3000];
 const money = new Intl.NumberFormat('ru-RU');
 const amountGroupSpaces = /[ \u00a0\u202f]/g;
 const amountGroupSpace = '\u00a0';
@@ -111,19 +110,15 @@ export function BudgetField({ amount, currency = 'RUB', onAmount, onCurrency, er
   </div>;
 }
 
-export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', onSelect, amountRef, receiveTarget = false,
-  extended = false }) {
+export function QuickAmounts({ amount, currency = 'RUB', variant = 'compact', onSelect, amountRef, receiveTarget = false }) {
   const receiving = currency === 'GEL';
   const unavailable = receiving && !receiveTarget;
   const entry = variant === 'entry' && !unavailable;
   const presets = receiving ? gelPresets : rubPresets;
-  const visiblePresets = entry && !extended
-    ? (receiving ? gelPresets.slice(0, 3) : startRubPresets)
-    : presets;
   const current = Number(String(amount).replace(/\s/g, '').replace(',', '.'));
   return <div className="pe-presets" data-layout={entry ? 'entry' : undefined}
-    data-wide-labels={visiblePresets.some(value => value >= 100_000) || undefined} role="group" aria-label="Быстрые суммы">
-    {visiblePresets.map(preset => {
+    role="group" aria-label="Быстрые суммы">
+    {presets.map(preset => {
       const selected = !unavailable && current === preset;
       const formatted = money.format(preset);
       return <button key={preset} type="button" disabled={unavailable} aria-pressed={selected}

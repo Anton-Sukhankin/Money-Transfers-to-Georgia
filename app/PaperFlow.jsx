@@ -31,7 +31,7 @@ export function readComparison(parameters) {
 }
 
 export function PaperFlow({ reference = false, routeData = false, initialParameters = reference || routeData ? blankParameters : emptyBanks,
-  initialScreen = 'entry', initialMethod, initialPanel, initialDataMode = 'partial', initialDataView = 'withdrawal',
+  initialScreen = 'entry', initialMethod, initialOfferId, initialPanel, initialDataMode = 'partial', initialDataView = 'withdrawal',
   fail = '', onSubmitParameters, pageTitles = false }) {
   const [dataOptions, setDataOptions] = useState({ mode: initialDataMode, view: initialDataView });
   const receiveTarget = !onSubmitParameters && (reference || (routeData && dataOptions.view === 'methods'));
@@ -42,10 +42,11 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
   }
   const [screen, setScreen] = useState(initialScreen);
   const [draft, setDraft] = useState(initialParameters);
-  const [snapshot, setSnapshot] = useState(() => ['detail', 'results'].includes(initialScreen) ? compareCurrent(initialParameters) : null);
+  const [snapshot, setSnapshot] = useState(() => ['detail', 'results', 'offers', 'offer-detail'].includes(initialScreen)
+    ? compareCurrent(initialParameters) : null);
   const [detailId, setDetailId] = useState(initialMethod);
   const [koronaForm, setKoronaForm] = useState('account');
-  const [offerId, setOfferId] = useState(null);
+  const [offerId, setOfferId] = useState(initialOfferId ?? null);
   const [usdtForm, setUsdtForm] = useState('cash');
   const [editingField, setEditingField] = useState(null);
   const [openingPanel, setOpeningPanel] = useState(initialPanel);
@@ -115,6 +116,7 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
     fieldTrigger.current = null;
     setDraft(parameters);
     if (onSubmitParameters) { onSubmitParameters(parameters); return; }
+    setOpeningPanel(undefined);
     attemptOrigin.current = usdtOrigin;
     setAttempt(parameters);
     setError('');
@@ -249,6 +251,7 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
   function openOffer(id, trigger) {
     rememberOrigin(trigger);
     direction.current = 'forward';
+    setOpeningPanel(undefined);
     setOfferId(id);
     setScreen('opening-offer-detail');
   }
@@ -288,7 +291,7 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
       {onUsdtPath && (screen === 'offer-detail' && offer
         ? <UsdtDetail offer={offer} parameters={snapshot.parameters} form={targetMode ? 'cash' : usdtForm}
             onForm={targetMode ? undefined : setUsdtForm}
-            onChangeOffer={back} onEdit={edit} onBack={back} />
+            onChangeOffer={back} onEdit={edit} onBack={back} initialPanel={openingPanel} />
         : <UsdtOffers catalog={catalog} parameters={snapshot.parameters} onEdit={edit} onOpen={openOffer} onBack={back} />)}
     </div>}
     {(editingField === 'sender' || editingField === 'bank') && <PaperBankPicker modal

@@ -1,4 +1,4 @@
-import { archiveRoutes } from '../../app/playgrounds/results/tbc-example.mjs';
+import { archiveRoutes } from '../../shared/reference-routes.mjs';
 
 export function koronaAccountInstructions(bank) {
   const tbc = bank.id === 'tbc';
