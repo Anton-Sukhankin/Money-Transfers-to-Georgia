@@ -791,7 +791,11 @@ try {
     assert.equal(await current.innerText(), 'TBC Bank');
     const marker = current.locator('.pe-choice-indicator');
     assert.ok(await marker.isVisible());
-    assert.equal(await marker.evaluate(node => getComputedStyle(node, '::after').borderTopWidth), '5px');
+    assert.deepEqual(await marker.evaluate(node => {
+      const ring = getComputedStyle(node);
+      const dot = getComputedStyle(node, '::after');
+      return [ring.width, ring.height, ring.placeItems, dot.width, dot.height, dot.backgroundColor === ring.color];
+    }), ['20px', '20px', 'center', '12px', '12px', true]);
     await search.fill('Credo');
     assert.equal(await current.count(), 0);
     await search.fill('');
