@@ -46,11 +46,11 @@ const closeAmount = async () => {
   await confirm.waitFor({ state: 'hidden' });
 };
 const focused = element => element.evaluate(node => node === document.activeElement);
-async function checkPickupDirectory(phone) {
-  const trigger = phone.getByRole('button', { name: /^Пункт выдачи Тбилиси Выбрать$/ });
+async function checkPickupDirectory(surface, preview) {
+  const trigger = surface.getByRole('button', { name: /^Пункт выдачи Тбилиси Выбрать$/ });
   await checkPickupMark(trigger);
   await trigger.click();
-  const dialog = phone.getByRole('dialog', { name: 'Пункты выдачи в Тбилиси' });
+  const dialog = surface.getByRole('dialog', { name: 'Пункты выдачи в Тбилиси' });
   assert.ok(await focused(dialog.getByRole('heading')));
   await dialog.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
   await dialog.getByText('Выберите пункт, чтобы открыть карту', { exact: true }).waitFor();
@@ -74,23 +74,25 @@ async function checkPickupDirectory(phone) {
     ['церетели', '41.746028,44.778311'], ['руставели', '41.69905,44.798285'], ['горгасали', '41.681291,44.823787'],
   ]) {
     await search.fill(street);
-    await checkLocationMap(page, phone, dialog, offices, coordinates);
+    await checkLocationMap(page, surface, dialog, offices, coordinates);
   }
   await dialog.getByRole('button', { name: 'Закрыть' }).click();
   await dialog.waitFor({ state: 'hidden' });
   assert.ok(await focused(trigger));
   await trigger.click();
   assert.equal(await offices.count(), 5);
-  const preview = page.locator('iframe[title="React-прототип"]');
-  const originalHeight = await preview.evaluate(el => el.style.height);
+  const viewport = page.viewportSize();
+  const originalHeight = await preview?.evaluate(el => el.style.height);
   try {
-    await preview.evaluate(el => { el.style.height = '320px'; });
+    if (preview) await preview.evaluate(el => { el.style.height = '320px'; });
+    else await page.setViewportSize({ ...viewport, height: 320 });
     await offices.last().scrollIntoViewIfNeeded();
     assert.ok(await dialog.locator('[data-screen-scroll]').evaluate(el => el.scrollTop > 0 && el.scrollWidth <= el.clientWidth));
     assert.ok(await offices.last().evaluate(el => el.getBoundingClientRect().bottom <= window.innerHeight + 1));
-    await checkLocationMap(page, phone, dialog, offices.last(), '41.681291,44.823787', { escape: true });
+    await checkLocationMap(page, surface, dialog, offices.last(), '41.681291,44.823787', { escape: true });
   } finally {
-    await preview.evaluate((el, height) => { el.style.height = height; }, originalHeight);
+    if (preview) await preview.evaluate((el, height) => { el.style.height = height; }, originalHeight);
+    else await page.setViewportSize(viewport);
   }
   await dialog.getByRole('heading').press('Escape');
   await dialog.waitFor({ state: 'hidden' });
@@ -550,32 +552,35 @@ try {
     try {
       await preview.route(url => url.pathname === '/', async route => {
         if (route.request().isNavigationRequest()) {
-          appRequests.push(new URL(route.request().url()).searchParams.get('scenario'));
+          appRequests.push(Object.fromEntries(new URL(route.request().url()).searchParams));
           await loadApp;
         }
         await route.continue();
       });
-      await preview.goto(new URL('phone/?device=iphone-14', base).href, { waitUntil: 'domcontentloaded' });
+      await preview.goto(new URL('phone/?device=galaxy-s8&data=verified', base).href, { waitUntil: 'domcontentloaded' });
       const screen = preview.locator('.device-screen');
       const phone = preview.frameLocator('#page');
+      assert.equal(await preview.getByRole('combobox', { name: 'Устройство' }).inputValue(), 'galaxy-s8');
       assert.equal(await screen.evaluate(node => getComputedStyle(node).backgroundColor), green);
       assert.equal(await phone.locator('[data-transfer-loading]').count(), 0);
       releaseApp();
       const splash = phone.locator('[data-transfer-loading="launch"]');
       await splash.waitFor();
+      await preview.frame({ url: url => url.pathname === '/' }).waitForLoadState();
       assert.equal(await splash.evaluate(node => getComputedStyle(node).backgroundColor), green);
       await splash.waitFor({ state: 'detached' });
       await phone.getByRole('heading', { name: 'Параметры перевода', exact: true }).waitFor();
       assert.equal(await screen.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(255, 255, 255)');
-      assert.deepEqual(appRequests, ['route-data']);
+      assert.deepEqual(appRequests, [{ scenario: 'route-data', view: 'methods', data: 'complete' }]);
     } finally {
       releaseApp();
       await preview.close();
     }
   });
 
-  await check('В мобильном превью только устройство и набор данных, параметры сравнения сохраняются', async () => {
+  await check('Тёмное мобильное превью с полным набором сохраняет форму при смене устройства', async () => {
     await page.goto(new URL('phone/?device=iphone-14&scenario=route-data&view=fail-first&data=partial', base).href);
+    const iframe = page.locator('iframe[title="React-прототип"]');
     const phone = page.frameLocator('iframe[title="React-прототип"]');
     await page.waitForFunction(() => {
       const frame = document.querySelector('#page');
@@ -589,13 +594,17 @@ try {
     await phone.locator('[data-transfer-loading="launch"]').waitFor({ state: 'detached' });
     const phoneButton = name => phone.getByRole('button', { name, exact: true });
     const device = page.getByRole('combobox', { name: 'Устройство' });
-    const mode = page.getByRole('combobox', { name: 'Набор данных' });
     const rows = phone.locator('.pr-row');
-    assert.equal(await page.locator('.controls select').count(), 2);
-    assert.equal(await page.getByRole('combobox', { name: 'Сценарий' }).count(), 0);
+    assert.equal(await page.getByRole('combobox').count(), 1);
     assert.equal(await device.inputValue(), 'iphone-14');
-    assert.equal(await mode.inputValue(), 'partial');
-    assert.ok(await mode.isEnabled());
+    assert.deepEqual(await device.locator('option').evaluateAll(options => options.map(option => option.value)),
+      ['iphone-14', 'galaxy-s8', 'google-pixel-6-pro']);
+    assert.equal(await page.locator('.preview').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(21, 27, 34)');
+    const frameSrc = await iframe.getAttribute('src');
+    const frameUrl = new URL(frameSrc, base);
+    assert.equal(frameUrl.pathname, '/');
+    assert.deepEqual(Object.fromEntries(frameUrl.searchParams), { scenario: 'route-data', view: 'methods', data: 'complete' });
+    const loadedAt = await iframe.evaluate(frame => frame.contentWindow.performance.timeOrigin);
     assert.equal(await phone.getByRole('combobox', { name: 'Набор данных' }).count(), 0);
     const fields = phone.locator('.pe-bank-field[data-layout="entry"] button, .pe-budget[data-layout="entry"] .pe-input-box');
     async function checkRestingLines() {
@@ -611,7 +620,7 @@ try {
         assert.equal(color, 'rgb(143, 149, 143)');
         assert.ok(Math.abs(height * opacity - 1) < 0.02);
       }
-      const frame = await page.locator('iframe[title="React-прототип"]').boundingBox();
+      const frame = await iframe.boundingBox();
       const image = (await page.screenshot({ scale: 'css' })).toString('base64');
       const profiles = await page.evaluate(async ({ image, frame, lines }) => {
         const screenshot = new Image();
@@ -658,22 +667,28 @@ try {
     await amountField.fill('150000');
     await amountField.press('Tab');
     await checkRestingLines();
+    const night = phone.getByRole('switch', { name: /Перевод ночью/ });
+    await night.check();
+    for (const [id, title, width] of [
+      ['galaxy-s8', 'Galaxy S8', 360], ['google-pixel-6-pro', 'Pixel 6 Pro', 412], ['iphone-14', 'iPhone 14', 390],
+    ]) {
+      await device.selectOption(id);
+      await page.waitForFunction(expected => document.querySelector('#page').contentWindow.innerWidth === expected, width);
+      assert.ok((await page.title()).endsWith(title));
+      assert.equal(new URL(page.url()).searchParams.get('device'), id);
+      assert.equal(await iframe.getAttribute('src'), frameSrc);
+      assert.equal(await iframe.evaluate(frame => frame.contentWindow.performance.timeOrigin), loadedAt);
+      assert.match(await phone.getByRole('button', { name: /^Банк отправителя/ }).innerText(), /Альфа-Банк/);
+      assert.match(await phone.getByRole('button', { name: /^Банк в Грузии/ }).innerText(), /TBC Bank/);
+      assert.match(await amountField.inputValue(), /^150\s000$/);
+      assert.ok(await night.isChecked());
+    }
+    await night.uncheck();
     await phoneButton('Сравнить варианты').click();
     const crown = rows.filter({ hasText: 'Золотая Корона' });
-    const unknown = crown.getByText('Сумма пока неизвестна');
-    const calculation = phone.getByRole('dialog', { name: 'Расчёт суммы' });
-    await unknown.waitFor();
-    assert.equal(await rows.count(), 5);
-    assert.equal(await rows.getByText('Сумма пока неизвестна').count(), 1);
-    await device.selectOption('galaxy-s8');
-    assert.match(await page.title(), /Galaxy S8/);
-    assert.match(await phone.locator('[data-field="budget"]').innerText(), /150\s000/);
-    await mode.selectOption('complete');
-    await unknown.waitFor({ state: 'hidden' });
     await phone.getByText('Сравните суммы и сроки', { exact: true }).waitFor();
     const query = new URL(page.url()).searchParams;
-    assert.equal(query.get('device'), 'galaxy-s8');
-    assert.equal(query.get('data'), 'complete');
+    assert.equal(query.has('data'), false);
     assert.equal(query.has('scenario'), false);
     assert.equal(query.has('view'), false);
     for (const [role, expected] of [['sender', /Альфа-Банк/], ['bank', /TBC/], ['budget', /150\s000/]]) {
@@ -695,7 +710,7 @@ try {
     await checkPayoutArt(phone.locator('.pd-amount'), 'korona');
     await checkReceiptSpacing(phone);
     await checkKoronaGuides(phone, 'cash');
-    await checkPickupDirectory(phone);
+    await checkPickupDirectory(phone, iframe);
     assert.match(await phone.locator('.pd-money').innerText(), /4\s500/);
     await phone.getByText('Срок зависит от пункта выдачи', { exact: true }).waitFor();
     for (const [title, expected] of [
@@ -717,16 +732,26 @@ try {
     await cashForm.press('ArrowLeft');
     assert.ok(await accountForm.isChecked());
     assert.match(await phone.locator('.pd-money').innerText(), /4\s570,44/);
-    await mode.selectOption('verified');
-    await unknown.waitFor();
+  });
+
+  await check('Проверенные сведения о «Золотой Короне» доступны по прямой ссылке', async () => {
+    await page.goto(new URL('?scenario=route-data&view=methods&data=verified', base).href);
+    await entryBank('sender').click();
+    await choose('Альфа-Банк');
+    await selectRecipient();
+    await field.fill('150000');
+    await start();
+    const crown = rows.filter({ hasText: 'Золотая Корона' });
+    await crown.getByText('Сумма пока неизвестна').waitFor();
     await crown.click();
-    await accountForm.check();
-    await checkKoronaGuides(phone, 'account', true);
-    await cashForm.check();
-    await checkKoronaGuides(phone, 'cash', true);
-    await checkPickupDirectory(phone);
-    assert.equal(await phone.locator('.pd-money').count(), 0);
-    await phone.getByRole('button', { name: /^Расчёт суммы/ }).click();
+    await page.getByRole('radio', { name: 'На счёт' }).check();
+    await checkKoronaGuides(page, 'account', true);
+    await page.getByRole('radio', { name: 'Наличными' }).check();
+    await checkKoronaGuides(page, 'cash', true);
+    await checkPickupDirectory(page);
+    assert.equal(await page.locator('.pd-money').count(), 0);
+    await page.getByRole('button', { name: /^Расчёт суммы/ }).click();
+    const calculation = page.getByRole('dialog', { name: 'Расчёт суммы' });
     const verifiedCash = await calculation.innerText();
     await checkDialogContext(calculation, 'Золотая Корона');
     assert.match(verifiedCash, /К оплате у оператора\s+149\s995\sRUB/);

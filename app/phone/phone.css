@@ -53,3 +53,23 @@ body { margin: 0; }
 .preview-rules > i { position: absolute; height: 1px; }
 .controls select:focus-visible, iframe:focus-visible { outline: 3px solid #235fa6; outline-offset: 1px; }
 
+:root[data-public-preview] {
+  --preview-background: #151b22;
+  --preview-surface: #252d36;
+  --preview-border: #718090;
+  --preview-text: #f0f4f8;
+  --preview-label: #c3cdd7;
+  --preview-focus: #a7cbff;
+  color-scheme: dark;
+  color: var(--preview-text);
+  background: var(--preview-background);
+}
+
+[data-public-preview] .preview { background: var(--preview-background); }
+[data-public-preview] .controls,
+[data-public-preview] .controls select { background: var(--preview-surface); }
+[data-public-preview] .controls { border-color: var(--preview-border); }
+[data-public-preview] .controls label { color: var(--preview-label); }
+[data-public-preview] .controls select { color: var(--preview-text); }
+[data-public-preview] :is(.controls select, iframe):focus-visible { outline-color: var(--preview-focus); }
+[data-public-preview] noscript a { color: var(--preview-focus); }

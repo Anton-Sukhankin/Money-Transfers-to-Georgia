@@ -1,40 +1,15 @@
 import { mountDevicePreview } from './devices.mjs';
-import { previewDataMessage, previewDataReady, routeDataModes } from '../preview-data.mjs';
 
 const page = document.querySelector('#page');
-const dataMode = document.querySelector('#data-mode');
 const appUrl = new URL(page.dataset.src, document.baseURI);
-const view = 'methods';
-
-const query = new URLSearchParams(location.search);
-for (const [key, option] of Object.entries(routeDataModes)) dataMode.add(new Option(option.label, key));
-if (Object.hasOwn(routeDataModes, query.get('data'))) dataMode.value = query.get('data');
-
-function updateUrl() {
-  const url = new URL(location.href);
-  url.searchParams.delete('scenario');
-  url.searchParams.delete('view');
-  url.searchParams.set('data', dataMode.value);
-  history.replaceState(null, '', url);
-}
-
-function sendPreviewData() {
-  page.contentWindow.postMessage({ type: previewDataMessage, mode: dataMode.value, view }, appUrl.origin);
-}
-
-dataMode.addEventListener('change', () => {
-  updateUrl();
-  sendPreviewData();
-});
-window.addEventListener('message', event => {
-  if (event.origin === appUrl.origin && event.source === page.contentWindow && event.data?.type === previewDataReady) {
-    sendPreviewData();
-  }
-});
 appUrl.searchParams.set('scenario', 'route-data');
-appUrl.searchParams.set('view', view);
-appUrl.searchParams.set('data', dataMode.value);
-updateUrl();
+appUrl.searchParams.set('view', 'methods');
+appUrl.searchParams.set('data', 'complete');
+
+const previewUrl = new URL(location.href);
+for (const parameter of ['scenario', 'view', 'data']) previewUrl.searchParams.delete(parameter);
+if (previewUrl.href !== location.href) history.replaceState(null, '', previewUrl);
+
 const overlay = document.createElement('div');
 overlay.className = 'preview-rules';
 overlay.setAttribute('aria-hidden', 'true');

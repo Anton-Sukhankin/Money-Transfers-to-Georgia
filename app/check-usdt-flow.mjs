@@ -93,20 +93,24 @@ async function checkOffices(page, phone) {
 }
 
 export async function checkUsdtFlow(page, base) {
-  await page.goto(new URL('phone/?device=iphone-14', base).href);
+  async function openOffers(path, surface) {
+    await page.goto(new URL(path, base).href);
+    await surface.getByRole('button', { name: /^Банк отправителя(?: |$)/ }).click();
+    await surface.getByRole('button', { name: 'Альфа-Банк', exact: true }).click();
+    await surface.getByRole('button', { name: /^Банк в Грузии(?: |$)/ }).click();
+    await surface.getByRole('button', { name: 'TBC Bank', exact: true }).click();
+    await surface.getByRole('dialog').waitFor({ state: 'hidden' });
+    await surface.getByRole('textbox', { name: 'Сумма перевода' }).fill('350000');
+    await surface.getByRole('button', { name: 'Сравнить варианты', exact: true }).click();
+    await surface.locator('.pr-row[data-method="usdt"]').click();
+    await surface.getByRole('heading', { name: 'Выбор объявления' }).waitFor();
+  }
+
   const phone = page.frameLocator('iframe[title="React-прототип"]');
+  await openOffers('phone/?device=iphone-14', phone);
   const button = name => phone.getByRole('button', { name, exact: typeof name === 'string' });
-  await button(/^Банк отправителя(?: |$)/).click();
-  await button('Альфа-Банк').click();
-  await button(/^Банк в Грузии(?: |$)/).click();
-  await button('TBC Bank').click();
-  await phone.getByRole('dialog').waitFor({ state: 'hidden' });
-  await phone.getByRole('textbox', { name: 'Сумма перевода' }).fill('350000');
-  await button('Сравнить варианты').click();
   const route = phone.locator('.pr-row[data-method="usdt"]');
-  await route.click();
   const offers = phone.getByRole('heading', { name: 'Выбор объявления' });
-  await offers.waitFor();
   const sellerButton = seller => button(new RegExp(seller));
   const list = phone.getByRole('region', { name: 'Подходящие объявления' });
   await checkStageGap(phone.locator('.usdt-sender-group'));
@@ -281,26 +285,25 @@ export async function checkUsdtFlow(page, base) {
   await offers.waitFor();
   await changeBudget('350000');
   await sellerButton('Mira Trade').waitFor();
-  await page.getByRole('combobox', { name: 'Набор данных' }).selectOption('partial');
-  await route.click();
-  await sellerButton('Atlas Desk').click();
-  await phone.getByRole('radio', { name: 'Наличными' }).check();
-  await calculation.click();
-  const incomplete = normalize(await dialog.innerText());
+  await openOffers('?scenario=route-data&view=methods&data=partial', page);
+  await page.getByRole('button', { name: /Atlas Desk/ }).click();
+  await page.getByRole('radio', { name: 'Наличными' }).check();
+  const partialTrigger = page.getByRole('button', { name: /^Расчёт суммы/ });
+  const partialDialog = page.getByRole('dialog', { name: 'Расчёт суммы' });
+  await partialTrigger.click();
+  const incomplete = normalize(await partialDialog.innerText());
   assert.match(incomplete, /4 242,42/);
   assert.match(incomplete, /Сумма пока неизвестна/);
   assert.doesNotMatch(incomplete, /10 840,99/);
-  await closeDialog(dialog, calculation);
-  await phone.getByRole('radio', { name: 'На счёт' }).check();
-  await calculation.click();
-  const incompleteAccount = normalize(await dialog.innerText());
+  await closeDialog(partialDialog, partialTrigger);
+  await page.getByRole('radio', { name: 'На счёт' }).check();
+  await partialTrigger.click();
+  const incompleteAccount = normalize(await partialDialog.innerText());
   assert.match(incompleteAccount, /котировка GeCrypto/i);
   assert.match(incompleteAccount, /Сумма пока неизвестна/);
   assert.doesNotMatch(incompleteAccount, /10 771,21/);
-  await closeDialog(dialog, calculation);
-  await page.getByRole('combobox', { name: 'Набор данных' }).selectOption('verified');
-  await route.click();
-  await offers.waitFor();
-  assert.equal(await sellerButton('Atlas Desk').count(), 0);
-  assert.match(normalize(await phone.getByRole('status').innerText()), /подключённого источника/iu);
+  await closeDialog(partialDialog, partialTrigger);
+  await openOffers('?scenario=route-data&view=methods&data=verified', page);
+  assert.equal(await page.getByRole('button', { name: /Atlas Desk/ }).count(), 0);
+  assert.match(normalize(await page.getByRole('status').innerText()), /подключённого источника/iu);
 }
