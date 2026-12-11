@@ -48,7 +48,6 @@
 .usdt-chosen-quote > span:last-child { color: #6b887d; line-height: 1.478rem; letter-spacing: -.025em; }
 .usdt-chosen-quote > span:last-child strong { font-weight: 500; }
 .usdt-chosen-quote .paper-budget-value { padding: 0; }
-.usdt-chosen-quote .paper-budget-value strong { font-weight: 500; }
 .usdt-open-terms {
   width: 100%; min-height: 48px; padding-inline: 15px; background: #ececec; border: 0;
   border-radius: 0 0 14px 14px; color: var(--paper-ink); font-weight: 400;

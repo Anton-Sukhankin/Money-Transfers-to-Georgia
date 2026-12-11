@@ -275,6 +275,30 @@ try {
         assert.equal(await close.locator('path').getAttribute('d'), 'M6 6l12 12M18 6 6 18');
       }
       await palette.check(page, id);
+      if (id === 'paper-amount-editor--rubles') {
+        const viewport = page.viewportSize();
+        await page.setViewportSize({ ...viewport, width: 320 });
+        const editor = page.getByRole('dialog', { name: 'Изменить сумму' });
+        const chips = editor.getByRole('group', { name: 'Быстрые суммы' }).getByRole('button');
+        await chips.first().waitFor();
+        assert.deepEqual((await chips.allTextContents()).map(text => text.replace(/\s/g, '')),
+          ['15000₽', '30000₽', '50000₽']);
+        const positions = await chips.evaluateAll(buttons => buttons.map(button => button.offsetTop));
+        assert.deepEqual(positions, Array(3).fill(positions[0]), 'Три суммы в одном ряду при 320 px');
+        const preset = chips.nth(1);
+        const amount = editor.getByRole('textbox', { name: 'Сумма перевода' });
+        await preset.click();
+        assert.match(await amount.inputValue(), /^30\s000$/);
+        assert.equal(await preset.getAttribute('aria-pressed'), 'true');
+        await preset.evaluate(async button => {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          await Promise.allSettled(button.getAnimations({ subtree: true }).map(animation => animation.finished));
+        });
+        await palette.check(page, id + ' · выбранная быстрая сумма');
+        await preset.click();
+        assert.equal(await amount.inputValue(), '');
+        await page.setViewportSize(viewport);
+      }
       const amountCaptions = await page.locator('.paper-amount-heading > :first-child, .pd-amount-label')
         .evaluateAll(nodes => nodes.map(node => {
           const { fontSize, lineHeight, fontWeight } = getComputedStyle(node);
@@ -290,11 +314,16 @@ try {
       const amounts = await page.locator('.paper-budget-value > :first-child, .pd-money').evaluateAll(nodes =>
         nodes.map(node => {
           const { fontWeight, fontSize, lineHeight } = getComputedStyle(node);
-          return { receiving: node.matches('.pd-money'), fontWeight, fontSize, lineHeight };
+          return {
+            receiving: node.matches('.pd-money'),
+            hasResultCard: Boolean(node.closest('.pd-screen')?.querySelector('.pd-amount')),
+            fontWeight, fontSize, lineHeight,
+          };
         }));
-      for (const { receiving, fontWeight, fontSize, lineHeight } of amounts) {
-        assert.deepEqual([fontWeight, fontSize, lineHeight], receiving ? ['500', '40px', '43px'] : ['500', '32px', '38px'],
-          id + (receiving ? ' — сумма к получению' : ' — сумма перевода'));
+      for (const { receiving, hasResultCard, fontWeight, fontSize, lineHeight } of amounts) {
+        const expected = receiving ? ['500', '40px', '43px'] : [hasResultCard ? '400' : '500', '32px', '38px'];
+        assert.deepEqual([fontWeight, fontSize, lineHeight], expected,
+          id + (receiving ? ' — сумма к получению' : ' — сумма до получения'));
       }
       const [contentTop, compactTop, fullscreenLoading] = await page.locator('#storybook-root .paper-ui').first()
         .evaluate(screen => [screen.firstElementChild.getBoundingClientRect().top + window.scrollY,

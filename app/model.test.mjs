@@ -145,6 +145,9 @@ test('Объём покупки считается вниз, а сумма из 
   for (const offer of offers) {
     assert.ok(offer.paymentMinor <= offer.budgetMinor);
     assert.ok((offer.amountMinor + 1) * offer.priceMinor > offer.budgetMinor * 100);
+    const cash = getUsdtDetail(offer, 'cash', params);
+    assert.equal(cash.amountMinor, Math.round((offer.amountMinor - 766) * 256 / 100));
+    assert.equal(cash.reason, '');
   }
   const first = offers[0];
   const cash = getUsdtDetail(first, 'cash', params);
@@ -154,7 +157,7 @@ test('Объём покупки считается вниз, а сумма из 
   const inResults = referenceComparison(params).results.find(item => item.id === 'usdt');
   assert.equal(inResults.evaluation.received.value.minor, cash.amountMinor);
   const mira = offers.find(offer => offer.seller === 'Mira Trade');
-  assert.equal(getUsdtDetail(mira, 'cash', params).amount, null);
+  assert.equal(getUsdtDetail(mira, 'cash', params).amountMinor, 1077555);
   assert.equal(getUsdtDetail(mira, 'cash', params).sellerTerms, null);
   const account = getUsdtDetail(first, 'account', params);
   assert.equal(account.provider, 'GeCrypto');
@@ -171,8 +174,18 @@ test('Объём покупки считается вниз, а сумма из 
 
 test('Полнота источников USDT, лимиты сделки и наличие котировки проверяются независимо', () => {
   const params = { ...initial, sender: 'alfa', bank: 'tbc', budget: '350000' };
-  for (const extra of [{ budget: '10000' }, { budget: '550000' }, { sender: 'vtb' }, { conditions: ['night'] }]) {
+  for (const extra of [{ budget: '14999,99' }, { sender: 'vtb' }, { conditions: ['night'] }]) {
     assert.equal(getUsdtOffers({ ...params, ...extra }, 'complete').status, 'empty');
+  }
+  assert.match(getUsdtOffers({ ...params, budget: '14999,99' }).message, /15\s000/);
+  for (const [budget, expected] of [['15000', 46459], ['15000,01', 46459], ['550000', 1703585], ['99999999,99', 309742976]]) {
+    const input = { ...params, budget };
+    const { offers } = getUsdtOffers(input);
+    assert.equal(offers.length, 1);
+    assert.equal(offers[0].platform, 'Учебное объявление');
+    assert.ok(offers[0].paymentMinor <= parseBudget(budget));
+    assert.equal(getUsdtDetail(offers[0], 'cash', input).amountMinor, expected);
+    assert.equal(referenceComparison(input).results.find(row => row.id === 'usdt').evaluation.received.value.minor, expected);
   }
   assert.equal(getUsdtOffers(params, 'verified').status, 'unavailable');
   assert.equal(getUsdtOffers({ ...params, budget: '150000' }, 'complete').offers.length, 9);

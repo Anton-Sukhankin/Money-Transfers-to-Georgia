@@ -18,7 +18,7 @@ test('Учебный бюджет от суммы в GEL согласован с
   assert.equal(snapshot.parameters.currency, 'GEL');
   assert.equal(snapshot.koronaForms.account.requiredRubMinor, 3281960);
   assert.equal(snapshot.koronaForms.cash.requiredRubMinor, 3333334);
-  assert.equal(snapshot.usdtTargetOffer.budgetMinor, 5000078);
+  assert.equal(snapshot.usdtTargetOffer.budgetMinor, 3234343);
   for (const result of [...snapshot.results, snapshot.koronaForms.cash]) {
     assert.ok(parseBudget(result.amount) >= 100000);
     assert.equal(result.evaluation.comparison.budget.minor, result.requiredRubMinor);
@@ -28,7 +28,12 @@ test('Учебный бюджет от суммы в GEL согласован с
   assert.equal(partial.results.find(item => item.id === 'korona').requiredRubMinor, 3333334);
   assert.equal(routeDataComparison(query, { ...modes, mode: 'verified' }).state, 'unsupported');
   assert.equal(routeDataComparison({ ...query, conditions: ['night'] }, modes).state, 'unsupported');
-  assert.equal(routeDataComparison({ ...query, budget: '20000' }, modes).results.some(item => item.id === 'usdt'), false);
+  const lowTarget = routeDataComparison({ ...query, budget: '100' }, modes);
+  assert.equal(lowTarget.usdtTargetOffer.budgetMinor, 1500000);
+  assert.equal(lowTarget.results.find(item => item.id === 'usdt').evaluation.received.value.minor, 46459);
+  const highTarget = routeDataComparison({ ...query, budget: '20000' }, modes);
+  assert.equal(highTarget.usdtTargetOffer.platform, 'Учебное объявление');
+  assert.ok(parseBudget(highTarget.results.find(item => item.id === 'usdt').amount) >= 2000000);
 });
 const accountRoute = createRoute({ methodId: 'test', channel: 'transfer', recipientId: 'tbc', delivery: 'account' });
 const comparison = { budget: { minor: 15000000, currency: 'RUB' }, dataMode: 'verified', calculatedAt: '2026-12-01T06:00:00Z' };

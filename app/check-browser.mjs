@@ -872,10 +872,18 @@ try {
       }
       await edit();
       if (name === 'Золотая Корона') {
-        const chips = amountDialog.getByRole('group', { name: 'Быстрые суммы' }).getByRole('button');
+        const quickAmounts = amountDialog.getByRole('group', { name: 'Быстрые суммы' });
+        const chips = quickAmounts.getByRole('button');
+        assert.deepEqual((await chips.allTextContents()).map(value => value.replace(/\s/g, '')),
+          ['15000₽', '30000₽', '50000₽']);
         const positions = await chips.evaluateAll(buttons => buttons.map(chip => chip.offsetTop));
-        assert.deepEqual(positions.slice(0, 3), Array(3).fill(positions[0]), 'Три чипа помещаются в ряд при 390 px');
-        assert.ok(positions[3] > positions[0], 'Четвёртая сумма начинает следующий ряд');
+        assert.deepEqual(positions, Array(3).fill(positions[0]), 'Три чипа помещаются в ряд при 390 px');
+        const preset = quickAmounts.getByRole('button', { name: /^30\s000/ });
+        await preset.click();
+        assert.equal(await editorAmount.inputValue(), '30\u00a0000');
+        assert.equal(await preset.getAttribute('aria-pressed'), 'true');
+        await preset.click();
+        assert.equal(await editorAmount.inputValue(), '');
       }
       await editorAmount.fill('76543');
       await closeAmount();

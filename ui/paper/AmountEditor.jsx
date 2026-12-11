@@ -131,7 +131,7 @@ export function AmountEditor({ budget, initialCurrency = 'RUB', onApply, onClose
           error={unavailable ? '' : error} receiveTarget={receiveTarget} amountRef={input} currencyRef={currencyButton} />
         {unavailable
           ? <PaperNotice>Расчёт по сумме получения пока недоступен. Укажите сумму отправки в рублях.</PaperNotice>
-          : <QuickAmounts variant="entry" extended amount={draft} currency={currency} receiveTarget={receiveTarget}
+          : <QuickAmounts variant="entry" amount={draft} currency={currency} receiveTarget={receiveTarget}
             onSelect={changeDraft} amountRef={input} />}
         <PaperButton type="submit" disabled={sendingOnly && Boolean(validate({ budget: draft }))}>
           {unavailable ? 'Выбрать валюту' : 'Применить'}

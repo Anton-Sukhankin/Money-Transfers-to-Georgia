@@ -40,7 +40,7 @@ export async function checkLocationMap(page, phone, directory, row, coordinates,
       return [header.top - dialog.top, map.top - header.bottom, map.left - dialog.left,
         dialog.right - map.right, dialog.bottom - map.bottom].map(Math.round);
     });
-    assert.deepEqual(spacing, [12, 32, 16, 16, 8], 'Карта использует отступы полноэкранного окна');
+    assert.deepEqual(spacing, [12, 32, 0, 0, 8], 'Карта доходит до боковых краёв полноэкранного окна');
     assert.equal(context.pages().length, tabs);
     assert.equal(page.url(), browserUrl);
     assert.equal(await dialog.evaluate(() => location.href), phoneUrl);

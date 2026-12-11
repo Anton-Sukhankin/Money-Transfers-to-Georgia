@@ -227,11 +227,8 @@ export function PaperFlow({ reference = false, routeData = false, initialParamet
     if (item.id === 'korona' && snapshot.koronaForms) return snapshot.koronaForms[koronaForm];
     if (item.id === 'usdt' && usdtResult) {
       const referenceMinor = item.evaluation?.referenceAmount?.value?.minor;
-      let lossPercent = usdtResult.amount ? item.lossPercent : null;
-      if (usdtForm === 'account') {
-        lossPercent = usdtResult.amountMinor != null && referenceMinor > 0
-          ? percent.format((referenceMinor - usdtResult.amountMinor) * 100 / referenceMinor) : null;
-      }
+      const lossPercent = usdtResult.amountMinor != null && referenceMinor > 0
+        ? percent.format((referenceMinor - usdtResult.amountMinor) * 100 / referenceMinor) : null;
       return { ...item, amount: usdtResult.amount, amountUnknown: !usdtResult.amount, listTime: usdtResult.timing,
         lossPercent };
     }

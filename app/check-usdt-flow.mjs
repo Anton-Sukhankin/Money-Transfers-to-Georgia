@@ -246,6 +246,12 @@ export async function checkUsdtFlow(page, base) {
   assert.match(normalize(await dialog.innerText()), /10 706,28/);
   assert.doesNotMatch(normalize(await dialog.innerText()), /Atlas Desk|4 242,42|10 840,99/);
   await closeDialog(dialog, calculation);
+  await phone.getByRole('radio', { name: 'Наличными' }).check();
+  assert.match(normalize(await phone.locator('.pd-money').innerText()), /10 775,55 GEL/);
+  await calculation.click();
+  assert.match(normalize(await dialog.innerText()), /10 775,55 GEL/);
+  await closeDialog(dialog, calculation);
+  await phone.getByRole('radio', { name: 'На счёт' }).check();
   await button('Назад').click();
   await offers.waitFor();
   assert.ok(await sellerButton('Mira Trade').evaluate(el => document.activeElement === el));
