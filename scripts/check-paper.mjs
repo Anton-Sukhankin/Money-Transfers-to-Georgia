@@ -271,13 +271,13 @@ try {
       if (id === 'paper-flow--launch') {
         const splash = page.getByRole('status', { name: 'Запускаем приложение' });
         await splash.waitFor();
-        const logo = splash.locator('img');
+        const logo = splash.locator('.app-launch-logo img');
         assert.equal(await splash.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(120, 207, 108)');
-        assert.deepEqual(await logo.evaluate(async image => {
+        assert.deepEqual(await logo.evaluateAll(images => Promise.all(images.map(async image => {
           await image.decode();
           const style = getComputedStyle(image);
           return [image.naturalWidth, image.naturalHeight, style.animationName, style.animationDuration];
-        }), [128, 26, 'launch-logo-grow', '1.04s']);
+        }))), Array(2).fill([128, 26, 'launch-unfold', '0.93s']));
         assert.equal(await page.locator('main[inert]').count(), 1);
         await splash.waitFor({ state: 'detached' });
         await page.getByRole('heading', { name: 'Параметры перевода' }).waitFor();
@@ -353,10 +353,11 @@ try {
       if (fullscreenLoading) {
         const loading = await page.locator('[data-transfer-loading]').evaluate(node => {
           const bounds = node.getBoundingClientRect();
-          const dots = Array.from(node.querySelectorAll('.transfer-loading-dot'), dot => getComputedStyle(dot).backgroundColor);
-          return [bounds.width, bounds.height, getComputedStyle(node).backgroundColor, dots];
+          const cards = Array.from(node.querySelectorAll('.transfer-loading-card'), card =>
+            card.querySelector('stop').getAttribute('stop-color'));
+          return [bounds.width, bounds.height, getComputedStyle(node).backgroundColor, cards];
         });
-        assert.deepEqual(loading, [page.viewportSize().width, page.viewportSize().height, 'rgb(255, 255, 255)', Array(3).fill('rgb(120, 207, 108)')], id + ' — экран загрузки');
+        assert.deepEqual(loading, [page.viewportSize().width, page.viewportSize().height, 'rgb(255, 255, 255)', ['#a9eb86', '#80db9b', '#ceef93']], id + ' — экран загрузки');
       }
       if (id === 'paper-entry--subscription') {
         const toggle = page.getByRole('switch', { name: 'Есть подписка в банке отправителя' });

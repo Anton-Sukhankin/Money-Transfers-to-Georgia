@@ -17,7 +17,10 @@ function LaunchPreview() {
 
   return <>
     {launching && <div ref={splash} className="transfer-loading" data-transfer-loading="launch" role="status" aria-label="Запускаем приложение">
-      <img className="app-launch-logo" src={launchWordmark} width={128} height={26} alt="" />
+      <div className="app-launch-logo" aria-hidden="true">
+        <span><img src={launchWordmark} width={128} height={26} alt="" /></span>
+        <span><img src={launchWordmark} width={128} height={26} alt="" /></span>
+      </div>
     </div>}
     <main id="root" inert={launching}><AppFlowPreview /></main>
   </>;

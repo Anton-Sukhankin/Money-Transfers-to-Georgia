@@ -9,30 +9,34 @@ const click = locator => locator.evaluate(button => button.click());
 async function checkLaunchMotion(page, preference) {
   const logo = page.locator('[data-transfer-loading="launch"] .app-launch-logo');
   const state = await logo.evaluate(node => {
-    const animations = node.getAnimations();
-    const animation = animations[0];
-    const sample = () => {
-      const style = getComputedStyle(node);
-      return [Number(style.opacity), new DOMMatrix(style.transform).a];
+    const halves = [...node.querySelectorAll('img')];
+    const animations = node.getAnimations({ subtree: true });
+    const sample = time => {
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = time;
+      }
+      return halves.map(image => new DOMMatrix(getComputedStyle(image).transform).e);
     };
-    if (!animation) return { count: 0, end: sample() };
-    const { duration, iterations } = animation.effect.getTiming();
-    animation.pause();
-    animation.currentTime = 0;
-    const start = sample();
-    animation.currentTime = duration / 2;
-    const middle = sample();
-    animation.finish();
-    return { count: animations.length, duration, iterations, start, middle, end: sample() };
+    const seam = () => new DOMMatrix(getComputedStyle(node, '::after').transform);
+    const start = sample(0);
+    const middle = sample(670);
+    const line = seam().d;
+    const end = sample(1135);
+    const closed = seam().a;
+    animations.forEach(animation => animation.finish());
+    return { count: animations.length, start, middle, end, line, closed };
   });
-  assert.deepEqual(state.end, [1, 1]);
+  assert.deepEqual(state.end, [0, 0]);
   if (preference === 'reduce') {
     assert.equal(state.count, 0);
     return;
   }
-  assert.deepEqual([state.count, state.duration, state.iterations], [1, 1040, 1]);
-  assert.deepEqual(state.start, [0, .86]);
-  assert.ok(state.middle[0] > 0 && state.middle[0] < 1 && state.middle[1] > .86 && state.middle[1] < 1);
+  assert.equal(state.count, 3);
+  assert.deepEqual(state.start, [66, -66]);
+  assert.deepEqual(state.middle, [33, -33]);
+  assert.equal(state.line, 1);
+  assert.equal(state.closed, 0);
 }
 
 async function checkLaunchReveal(page, preference) {
@@ -48,6 +52,36 @@ async function checkLaunchReveal(page, preference) {
   await page.locator('[data-transfer-loading="launch"]').waitFor({ state: 'detached' });
   assert.equal(await page.locator('#root').evaluate(root => root.inert), false);
   await page.getByRole('heading', { name: 'Параметры перевода', exact: true }).waitFor();
+}
+
+async function checkCascade(page) {
+  const samples = await page.locator('.transfer-loading-deck').evaluate(deck => {
+    const cards = [...deck.children];
+    const animations = cards.map(card => card.getAnimations()[0]);
+    const sample = fraction => {
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = fraction * 3500;
+      }
+      return cards.map(card => {
+        const style = getComputedStyle(card);
+        const matrix = new DOMMatrix(style.transform);
+        // A sine crossing can approach the same pixel from either side of zero.
+        return [Math.round(matrix.e) + 0, Math.round(matrix.f) + 0, Number(style.zIndex)];
+      });
+    };
+    const poses = Array.from({ length: 7 }, (_, step) => sample(step / 6));
+    animations.forEach(animation => animation.finish());
+    return poses;
+  });
+  assert.deepEqual(samples[0], [[0, -12, 3], [0, 0, 2], [0, 12, 1]]);
+  for (let i = 0; i < 3; i++) {
+    const half = samples[2 * i + 1];
+    assert.deepEqual(half[i], [38, 0, 0]);
+    assert.equal(half[(i + 1) % 3][0], -27);
+    assert.deepEqual(samples[2 * i + 2][i], [0, 12, 1]);
+  }
+  assert.deepEqual(samples[6], samples[0]);
 }
 
 async function checkEntryMotion(page, preference) {
@@ -166,6 +200,7 @@ try {
     await page.getByRole('button', { name: 'TBC Bank', exact: true }).click();
     await dialog.waitFor({ state: 'hidden' });
     await click(button('Сравнить варианты'));
+    if (preference !== 'reduce') await checkCascade(page);
     const row = page.locator('.pr-row').last();
     await row.waitFor();
     await row.scrollIntoViewIfNeeded();

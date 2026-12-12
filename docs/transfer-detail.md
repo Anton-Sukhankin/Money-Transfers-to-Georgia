@@ -2,7 +2,7 @@
 
 **Назначение.** После сравнения человек открывает один способ, чтобы понять сумму к получению, порядок зачисления или выдачи и подготовку. Источник параметров — применённое сравнение на [экране 02](mobile-screen.md#results). Идентификатор нажатой строки определяет способ для всей страницы и каждого окна. Состав сверен с рабочим холстом Paper 28.11.2026 по поручению пользователя документировать путь 01–03.
 
-При открытии карточки в React показывается [общий индикатор с тремя зелёными точками](design-system.md#paper-motion). В ветке USDT он появляется при переходе от списка объявлений к карточке выбранного предложения. [Статичное состояние в Paper](https://app.paper.design/file/01M6J38DD9H9GFNEWH86Q7DD82/p-6-0/1ILY-0).
+При открытии карточки в React показывается [общий индикатор «Каскад»](design-system.md#paper-motion). В ветке USDT он появляется при переходе от списка объявлений к карточке выбранного предложения. [Прежнее статичное состояние с точками в Paper](https://app.paper.design/file/01M6J38DD9H9GFNEWH86Q7DD82/p-6-0/1ILY-0).
 
 [Компоненты](component-contracts.md#paper-comparison) · [Начертание суммы перевода](design-system.md#transfer-stage-spacing) · [Верхняя панель](design-system.md#device-status) · [Заголовки экранов и окон](design-system.md#navigation-header) · [Боковые поля экрана и открытых окон](design-system.md#screen-inline-inset) · [Входы и возвраты](ux-scenario.md#paper-journey) · [Эталон «Золотая Корона»](https://app.paper.design/file/01M6J38DD9H9GFNEWH86Q7DD82/p-6-0/1DPA-0) · [Содержание по пяти способам](../prototype/paper-details-handoff.md#method-frames).
 

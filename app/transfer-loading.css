@@ -12,18 +12,14 @@
 
 .transfer-loading:focus { outline: 0; }
 
-.transfer-loading-dots {
-  position: relative;
-  width: 8px;
-  height: 8px;
+.transfer-loading-deck {
+  display: grid;
+  isolation: isolate;
 }
 
-.transfer-loading-dot {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--color-paper-launch);
+.transfer-loading-card {
+  grid-area: 1 / 1;
+  width: 64px;
+  height: 64px;
+  overflow: visible;
 }
-
-.transfer-loading-dot:first-child { transform: translateX(-14px); }
-.transfer-loading-dot:last-child { transform: translateX(14px); }

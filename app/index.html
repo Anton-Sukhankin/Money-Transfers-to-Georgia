@@ -9,7 +9,10 @@
 </head>
 <body>
   <div class="transfer-loading" data-transfer-loading="launch" role="status" aria-label="Запускаем приложение">
-    <img class="app-launch-logo" src="./launch-wordmark.svg" width="128" height="26" alt="" fetchpriority="high" />
+    <div class="app-launch-logo" aria-hidden="true">
+      <span><img src="./launch-wordmark.svg" width="128" height="26" alt="" fetchpriority="high" /></span>
+      <span><img src="./launch-wordmark.svg" width="128" height="26" alt="" /></span>
+    </div>
   </div>
   <main id="root" inert></main>
   <script type="module" src="./bootstrap.mjs"></script>

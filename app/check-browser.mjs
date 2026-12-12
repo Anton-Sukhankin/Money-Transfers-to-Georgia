@@ -182,8 +182,8 @@ async function checkLaunchLogo() {
   const splash = page.getByRole('status', { name: 'Запускаем приложение' });
   const appearance = await splash.evaluate(async node => {
     const logo = node.querySelector('.app-launch-logo');
-    await logo.decode();
-    await Promise.all(logo.getAnimations().map(animation => animation.finished));
+    await Promise.all([...logo.querySelectorAll('img')].map(image => image.decode()));
+    await Promise.all(logo.getAnimations({ subtree: true }).map(animation => animation.finished));
     const frame = node.getBoundingClientRect();
     const mark = logo.getBoundingClientRect();
     return {
@@ -192,10 +192,10 @@ async function checkLaunchLogo() {
       centered: Math.abs(mark.left + mark.width / 2 - innerWidth / 2) < 0.02
         && Math.abs(mark.top + mark.height / 2 - innerHeight / 2) < 0.02,
       logoSize: [mark.width, mark.height],
-      dots: node.querySelectorAll('.transfer-loading-dot').length,
+      cards: node.querySelectorAll('.transfer-loading-card').length,
     };
   });
-  assert.deepEqual(appearance, { fillsViewport: true, background: 'rgb(120, 207, 108)', centered: true, logoSize: [128, 26], dots: 0 });
+  assert.deepEqual(appearance, { fillsViewport: true, background: 'rgb(120, 207, 108)', centered: true, logoSize: [128, 26], cards: 0 });
   await splash.waitFor({ state: 'hidden' });
 }
 async function checkTransferLoading(kind) {
@@ -207,15 +207,16 @@ async function checkTransferLoading(kind) {
     return {
       fillsViewport: width === innerWidth && height === innerHeight,
       background: getComputedStyle(node).backgroundColor,
-      dotColors: Array.from(node.querySelectorAll('.transfer-loading-dot'), dot => getComputedStyle(dot).backgroundColor),
+      cards: Array.from(node.querySelectorAll('.transfer-loading-card'), card =>
+        card.querySelector('stop').getAttribute('stop-color')),
       logos: node.querySelectorAll('.app-launch-logo').length,
       text: node.textContent.trim(),
       durations: node.getAnimations({ subtree: true }).map(animation => animation.effect.getTiming().duration),
     };
   });
   assert.deepEqual(appearance, {
-    fillsViewport: true, background: 'rgb(255, 255, 255)', dotColors: Array(3).fill('rgb(120, 207, 108)'),
-    logos: 0, text: '', durations: [2500, 2500, 2500],
+    fillsViewport: true, background: 'rgb(255, 255, 255)', cards: ['#a9eb86', '#80db9b', '#ceef93'],
+    logos: 0, text: '', durations: [3500, 3500, 3500],
   });
 }
 async function check(name, test) {

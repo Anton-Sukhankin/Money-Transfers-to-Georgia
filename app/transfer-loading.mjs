@@ -1,38 +1,36 @@
-const duration = 2500;
-const referenceDuration = 1340;
-const starts = [25, 170, 325];
-const arrivals = [425, 330, 265];
-const departures = [675, 800, 955];
-const exits = [280, 260, 255];
+const duration = 3500;
+const stepsPerTurn = 60;
 
-const clamp = value => Math.min(1, Math.max(0, value));
-const ease = value => value * value * (3 - 2 * value);
+// Each card takes one turn on top, then rises two levels as its neighbours move.
+function cardPose(index, turn, progress) {
+  const level = (index - turn + 3) % 3;
+  const u = (1 - Math.cos(Math.PI * progress)) / 2;
+  const wave = Math.sin(Math.PI * u);
+  const travel = 65 * wave;
+  const slide = -0.42 * travel;
+  const moving = level === 0;
+  const x = moving ? slide + travel : slide;
+  const y = moving ? -12 + 24 * u - 10 * Math.sin(2 * Math.PI * u) : 12 * (level - 1 - u);
+  const angle = moving ? -0.37 * wave : 0;
+  const tilt = moving ? 0.56 + 0.21 * wave : 0.56;
 
-function dotFrames(index) {
-  const steps = Math.ceil(duration / 12);
-  return Array.from({ length: steps + 1 }, (_, step) => {
-    const offset = step / steps;
-    const time = offset * referenceDuration;
-    const arrival = clamp((time - starts[index]) / arrivals[index]);
-    const exit = clamp((time - departures[index]) / exits[index]);
-    // Shared drift keeps all three dots moving while they are in a row.
-    const drift = (0.5 - offset) * 24;
-    const x = (index - 1) * 14 + drift + 22 * (1 - ease(arrival)) - 43 * exit ** 2.7;
-    const stretch = 1 + 0.24 * Math.sin(Math.PI * arrival) + 0.83 * ease(exit);
-    return {
-      offset,
-      opacity: ease(clamp(arrival / 0.64)) * (1 - ease(exit)),
-      transform: `translateX(${x}px) scale(${stretch}, ${1 / Math.sqrt(stretch)})`,
-    };
-  });
+  return {
+    transform: `translate(${x}px, ${y}px) rotate(${angle}rad) scaleY(${tilt}) rotate(-0.55rad)`,
+    // Change depth only when the moving card is clear of the stack.
+    zIndex: moving ? (progress < 0.5 ? 3 : 0) : 3 - level,
+  };
 }
 
-const frames = starts.map((_, index) => dotFrames(index));
+const frames = [0, 1, 2].map(index =>
+  Array.from({ length: 3 * stepsPerTurn + 1 }, (_, step) =>
+    cardPose(index, Math.floor(step / stepsPerTurn), (step % stepsPerTurn) / stepsPerTurn)));
+
+export const restingCards = frames.map(poses => poses[0]);
 
 export function playTransferLoading(surface) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
-  const animations = Array.from(surface.querySelectorAll('.transfer-loading-dot'), (dot, index) =>
-    dot.animate(frames[index], { duration }));
+  const animations = Array.from(surface.querySelectorAll('.transfer-loading-card'), (card, index) =>
+    card.animate(frames[index], { duration }));
   return {
     finished: Promise.allSettled(animations.map(animation => animation.finished)),
     cancel: () => animations.forEach(animation => animation.cancel()),
