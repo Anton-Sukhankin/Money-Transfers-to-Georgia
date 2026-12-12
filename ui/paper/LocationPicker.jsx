@@ -2,11 +2,22 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { PaperHeader, PaperScreen } from './base.jsx';
 import { PickerDialog, PickerTools } from './PickerDialog.jsx';
 import { useModalStep } from './useModalStep.js';
+import { MapLoading } from './MapLoading.jsx';
 
 function mapSource(point) {
   const location = point.coordinates?.join(',') || new URL(point.mapUrl).searchParams.get('query');
   const parameters = new URLSearchParams({ q: location, z: '17', hl: 'ru', output: 'embed' });
   return 'https://www.google.com/maps?' + parameters;
+}
+
+function LocationMap({ selection }) {
+  const [loading, setLoading] = useState(true);
+  return <div className="pd-map-area">
+    <iframe title={'Google Карты · ' + selection.name + ' · ' + selection.address}
+      src={mapSource(selection)} sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin"
+      onLoad={() => setLoading(false)} />
+    {loading && <MapLoading />}
+  </div>;
 }
 
 export function LocationPicker({ title, description, points, renderMark, emptyText, onClose, trigger }) {
@@ -43,8 +54,7 @@ export function LocationPicker({ title, description, points, renderMark, emptyTe
     {selection && <div className="paper-map-step" ref={mapSurface}>
       <PaperScreen className="pd-location-map"
         pinnedHeader={<PaperHeader title={selection.name} description={selection.address} headingRef={mapHeading} onBack={closeMap} />}>
-        <iframe title={'Google Карты · ' + selection.name + ' · ' + selection.address}
-          src={mapSource(selection)} sandbox="allow-scripts allow-same-origin" referrerPolicy="strict-origin-when-cross-origin" />
+        <LocationMap key={selection.id} selection={selection} />
       </PaperScreen>
     </div>}</>}
   </PickerDialog>;
